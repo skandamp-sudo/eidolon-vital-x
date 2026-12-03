@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import {snapshot} from '../../state/investigation'
+import {PinBoard} from './PinBoard'
 import { api } from '../../api/client'
 import type { Perturbation, Scenario, StabilityReport, Timeline, Vital } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
@@ -26,7 +28,13 @@ function preferredView(): View {
   return defaultView
 }
 
-function MeasurementComparison({tl, hour, scenario, paused}: {tl: Timeline; hour: number; scenario: Scenario; paused: boolean}) {
+function MeasurementComparison({tl, hour, scenario, paused, panel}: {tl: Timeline; hour: number; scenario: Scenario; paused: boolean; panel:StabilityReport}) {
+  const {pins,pin,setLatest}=useApp()
+  const [attempt,retryComparison]=useState(0)
+  const [pinState,setPinState]=useState('')
+  const request=useRef<AbortController|null>(null)
+  useEffect(()=>()=>request.current?.abort(),[])
+  const same=pins.filter(p=>p.model===tl.model_id&&p.patient===tl.patient_ref&&p.hour===hour)
   const [load,setLoad] = useState<Load<Perturbation>>({state:'loading'})
   useEffect(()=>{
     if (paused) return
@@ -35,24 +43,40 @@ function MeasurementComparison({tl, hour, scenario, paused}: {tl: Timeline; hour
     api.perturb(tl.model_id, tl.patient_ref, hour, {measurement,kind,params}, controller.signal).then(data=>{
       if (controller.signal.aborted) return
       if (data.scenario_id !== scenario.id || data.patient_ref !== tl.patient_ref || data.hour !== hour || data.model_id !== tl.model_id) throw Error('Measurement comparison context changed')
+      setLatest(snapshot(data,panel,faultLabel(scenario)+' · '+scenario.rationale))
       setLoad({state:'ready',data})
     }).catch(e=>{if(!controller.signal.aborted)setLoad(errorOf(e))})
     return ()=>controller.abort()
-  },[tl.model_id,tl.patient_ref,hour,scenario,paused])
-  if (load.state !== 'ready') return <p className="t-small">{load.state === 'loading' ? 'Loading measurement comparison…' : 'Measurement comparison unavailable.'}</p>
+  },[tl.model_id,tl.patient_ref,hour,scenario,paused,panel,setLatest,attempt])
+  if (load.state !== 'ready') return <p className="t-small">{load.state === 'loading' ? 'Loading measurement comparison…' : 'Measurement comparison unavailable.'}{load.state==='error' && <Button onClick={()=>{setLoad({state:'loading'});retryComparison(n=>n+1)}}>Retry measurements</Button>}</p>
   const data = load.data
+  async function pinResult(){
+    request.current?.abort()
+    const controller=new AbortController();request.current=controller;setPinState('Scoring single fault…')
+    try{
+      const {measurement,kind,params}=scenario
+      const report=await api.stability(tl.model_id,tl.patient_ref,hour,[{measurement,kind,params}],controller.signal)
+      if(controller.signal.aborted)return
+      if(report.model_id!==tl.model_id||report.patient_ref!==tl.patient_ref||report.hour!==hour||!Object.hasOwn(report.scenario_risks,scenario.id))throw Error('Scenario identity mismatch')
+      const item=snapshot(data,report,faultLabel(scenario)+' · '+scenario.rationale)
+      pin(item);setLatest(item);setPinState('')
+    }catch{if(!controller.signal.aborted)setPinState('Could not score this pin. Retry.')}
+  }
   const row = data.hours.indexOf(hour)
   const changed = data.hours.reduce((last, h, i) =>
     h >= scenario.params.start_hour && h <= hour && data.baseline_values[i] !== data.perturbed_values[i] ? i : last, -1)
   return <div className="vx-pair t-small"><b>{scenario.measurement} at hour {hour}</b> ({UNITS[scenario.measurement]})
     <div>Recorded {num(data.baseline_values[row],2)} · Perturbed {num(data.perturbed_values[row],2)}</div>
     {changed >= 0 && changed !== row && <div>Last change at hour {data.hours[changed]}: {num(data.baseline_values[changed],2)} → {num(data.perturbed_values[changed],2)} {UNITS[scenario.measurement]}.</div>}
+    <Button onClick={pinResult} disabled={paused||same.length>=3||same.some(p=>p.id===scenario.id)||pinState==='Scoring single fault…'}>Pin scenario</Button>
+    {pinState && <small role="status">{pinState}</small>}
   </div>
 }
 
 export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; paused?: boolean }) {
-  const { hour,setHour }=useApp()
-  const [angle,setAngle]=useState(-.73),[zoom,setZoom]=useState(1)
+  const {hour,setHour,measurement,setMeasurement,family,setFamily,cameras,saveCamera,playing:play,setPlaying:setPlay,speed,setSpeed}=useApp()
+  const [angle,setAngle]=useState(()=>cameras.current.risk.angle),[zoom,setZoom]=useState(()=>cameras.current.risk.zoom)
+  useEffect(()=>{saveCamera('risk',angle,zoom)},[angle,zoom,saveCamera])
   const universe=useRef<HTMLElement>(null)
   const [expanded,setExpanded]=useState(false)
   const [viewError,setViewError]=useState('')
@@ -72,14 +96,14 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
   const [retry,setRetry]=useState(0)
   const [response,setResponse]=useState<{ hour:number; load:Load<Frame> }|null>(null)
   const cache=useRef(new Map<number, Frame>())
-  const [play,setPlay]=useState(false)
-  const [speed,setSpeed]=useState('1')
-  const [choice,setChoice]=useState({measurement:'Temp',fault:'Under-read'})
+  const [filter,setFilter]=useState(false)
+  const choice={measurement,fault:family}
+  const setChoice=(next:{measurement:string;fault:string})=>{setMeasurement(next.measurement as Vital);setFamily(next.fault)}
   const [hover,setHover]=useState<number|null>(null)
   const index=tl.hours.indexOf(hour)
   const load = response?.hour===hour ? response.load : null
   const frame=load?.state==='ready' ? load.data : null
-  if(paused && play)setPlay(false)
+
   useEffect(()=>{
     if(paused)return
     const hit=cache.current.get(hour)
@@ -105,7 +129,7 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
       }
     },230)
     return ()=>{clearTimeout(delay);controller.abort()}
-  },[tl.model_id,tl.patient_ref,hour,retry,paused])
+  },[tl.model_id,tl.patient_ref,hour,retry,paused,setPlay])
   useEffect(()=>{
     if(paused || !play || !frame || index<0)return
     if(index>=tl.hours.length-1)return
@@ -115,7 +139,7 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
       setHour(tl.hours[index+1])
     },1300/Number(speed))
     return ()=>clearTimeout(timer)
-  },[index,play,frame,speed,setHour,tl.hours,paused])
+  },[index,play,frame,speed,setHour,tl.hours,paused,setPlay])
 
   const s=frame?.scenarios.find(s=>s.measurement===choice.measurement && faultLabel(s)===choice.fault) ?? frame?.scenarios[0]
   const choose=(s:Scenario)=>setChoice({measurement:s.measurement,fault:faultLabel(s)})
@@ -139,7 +163,7 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
           if(!play && index===tl.hours.length-1)setHour(tl.hours[0])
           setPlay(!play)
         }}>{play?'Pause':'Play hours'}</Button>
-        <label className="t-small">Speed <select aria-label="Landscape playback speed" className="rounded border border-line bg-surface px-2 py-1" value={speed} onChange={e=>setSpeed(e.target.value)}>{['1','2','4'].map(v=><option key={v} value={v}>{v}×</option>)}</select></label>
+        <label className="t-small">Speed <select aria-label="Landscape playback speed" className="rounded border border-line bg-surface px-2 py-1" value={speed} onChange={e=>setSpeed(e.target.value as typeof speed)}>{['1','2','4'].map(v=><option key={v} value={v}>{v}×</option>)}</select></label>
         <label className="flex min-w-0 flex-1 items-center gap-2"><span className="t-small whitespace-nowrap">Hour {hour}</span><input type="range" min={0} max={Math.max(0,tl.hours.length-1)} value={Math.max(0,index)} aria-label="Landscape hour" aria-valuetext={`ICU hour ${hour}`} onChange={e=>{setPlay(false);setHour(tl.hours[Number(e.target.value)])}} /></label>
       </div>
     </div>
@@ -148,8 +172,9 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
     {frame && report && s && <><div className="vx-universe-layout">
       <div className="vx-space">
         <Segmented label="Landscape view" value={view} onChange={setView} options={[{value:'spatial',label:'3D landscape'},{value:'matrix',label:'2D matrix'}]}/>
-        {view==='spatial' ? <SpatialPlot angle={angle} setAngle={setAngle} zoom={zoom} setZoom={setZoom} scenarios={frame.scenarios} report={report} selected={s} choose={choose} /> :
-          <ScenarioMatrix scenarios={frame.scenarios} report={report} selected={s} choose={choose}/>}
+        <label className="syn-filter"><input type="checkbox" checked={filter} onChange={e=>setFilter(e.target.checked)}/> Only show {family} faults</label>
+        {view==='spatial' ? <SpatialPlot angle={angle} setAngle={setAngle} zoom={zoom} setZoom={setZoom} visibleFamily={filter?family:undefined} scenarios={frame.scenarios} report={report} selected={s} choose={choose} /> :
+          <ScenarioMatrix visibleFamily={filter?family:undefined} scenarios={frame.scenarios} report={report} selected={s} choose={choose}/>}
         <div className="vx-plot-legend"><span><b>◆</b> Original</span><span><b className="text-alert">┄</b> Threshold {pct(report.threshold,3)}</span><span><b className="text-amber-ink">↕</b> Crosses threshold</span></div>
         {view==='spatial' && <p className="t-small">Drag to orbit. Select a point, or use the scenario selectors.</p>}
       </div>
@@ -158,7 +183,7 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
         <label className="t-small mt-2 block">Measurement <select className="mt-1 block w-full rounded border border-line bg-surface p-2 text-ink" value={s.measurement} onChange={e=>setChoice({...choice,measurement:e.target.value})}>{[...new Set(frame.scenarios.map(s=>s.measurement))].map(v=><option key={v} value={v}>{NAMES[v] ?? v}</option>)}</select></label>
         <label className="t-small mt-2 block">Fault <select className="mt-1 block w-full rounded border border-line bg-surface p-2 text-ink" value={faultLabel(s)} onChange={e=>setChoice({...choice,fault:e.target.value})}>{[...new Set(frame.scenarios.map(faultLabel))].map(v=><option key={v}>{v}</option>)}</select></label>
         <dl className="vx-stats"><div><dt>Scenario risk</dt><dd>{pct(value,3)}</dd></div><div><dt>Original risk</dt><dd>{pct(report.baseline_risk,3)}</dd></div></dl>
-        <MeasurementComparison key={hour+':'+s.id} tl={tl} hour={hour} scenario={s} paused={paused}/>
+        <MeasurementComparison key={hour+':'+s.id} tl={tl} hour={hour} scenario={s} paused={paused} panel={report}/>
         <p className="t-small">{s.rationale}.</p>
         <p className="t-small mt-2">{crosses==null ? 'Threshold comparison unavailable at reported precision.' : crosses ? 'This fault changes the alert decision.' : 'The alert decision holds for this fault.'}</p>
         <hr className="my-3 border-line"/>
@@ -167,6 +192,7 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
         <p className="vx-verdict">{report.verdict.replaceAll('_',' ')}</p>
       </aside>
     </div>
+    <PinBoard tl={tl} hour={hour}/>
     <div className="vx-temporal">
       <h3 className="font-semibold">Patient history at hour {hour}</h3>
       <TimeChart title="Recorded risk" compact height={110} hours={tl.hours} cursor={hour} revealTo={hour} hoverHour={hover} onHoverHour={setHover} lines={[{key:'risk',label:'Original risk',values:tl.risk,color:'var(--teal-mark)'}]} threshold={{value:report.threshold,label:'Threshold'}} yFormat={v=>pct(v,1)} />

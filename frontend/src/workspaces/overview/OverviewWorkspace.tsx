@@ -1,5 +1,6 @@
 import { PrismCore } from '../../components/ui/PrismCore'
 import { SignalAtlas } from './SignalAtlas'
+import {ChannelOrbit} from './ChannelOrbit'
 import { api } from '../../api/client'
 import type { DatasetSummary, EvidenceSummary } from '../../api/types'
 import { activeOf } from '../../lib/evidence'
@@ -17,13 +18,19 @@ const NAV: { route: Route; title: string; body: string }[] = [
 ]
 
 export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => void; onExperiment: () => void }) {
-  const { model, patients, select, go, reloadAll, timeline, lastExperiment, hour, setHour } = useApp()
-  const [evidence] = useLoad(api.evidence)
-  const [dataset] = useLoad(api.dataset)
+  const { model, patients, select, go, reloadAll, timeline, latest, measurement, hour, setHour } = useApp()
+  const [evidence, reloadEvidence] = useLoad(api.evidence)
+  const [dataset, reloadDataset] = useLoad(api.dataset)
+  const failure = [model, patients, timeline, evidence, dataset].find(load => load?.state === 'error')
+  function retry() {
+    if (model.state === 'error' || patients.state === 'error' || timeline?.state === 'error') reloadAll()
+    if (evidence.state === 'error') reloadEvidence()
+    if (dataset.state === 'error') reloadDataset()
+  }
 
   const active = evidence.state === 'ready' ? activeOf(evidence.data) : null
   const tl = timeline?.state === 'ready' && model.state === 'ready' ? timeline.data : null
-  const reviewed = tl && lastExperiment?.model_id === tl.model_id && lastExperiment.patient_ref === tl.patient_ref && lastExperiment.hour === hour ? lastExperiment : null
+  const reviewed = tl && latest?.model === tl.model_id && latest.patient === tl.patient_ref && latest.hour === hour && latest.measurement===measurement ? latest : null
   return (
     <div className="space-y-6">
       <section className="overview-lead">
@@ -34,11 +41,12 @@ export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => v
           <div className="story-actions">{onJudge && <Button variant="primary" onClick={onJudge}><Icon name="play" className="h-4 w-4"/>Judge experience</Button>}
           <Button onClick={onExperiment}><Icon name="flask" className="h-4 w-4"/>Signature experiment</Button></div>
         </div>
-        <PrismCore phase={reviewed?.verdict === 'verification_recommended' ? 'review' : tl && tl.risk[tl.hours.indexOf(hour)] != null ? 'ready' : timeline?.state === 'loading' ? 'processing' : 'unavailable'}
-          status={reviewed ? 'Temperature experiment · '+reviewed.verdict.replaceAll('_',' ') : tl ? tl.risk[tl.hours.indexOf(hour)] != null ? 'Prediction returned' : 'Risk unavailable' : timeline?.state === 'loading' ? 'Loading replay' : 'Replay unavailable'}
+        <PrismCore orbit={Boolean(tl)} phase={reviewed?.verdict === 'verification_recommended' ? 'review' : tl && tl.risk[tl.hours.indexOf(hour)] != null ? 'ready' : timeline?.state === 'loading' ? 'processing' : 'unavailable'}
+          status={reviewed ? reviewed.scope+' · '+reviewed.verdict.replaceAll('_',' ') : tl ? tl.risk[tl.hours.indexOf(hour)] != null ? 'Prediction returned' : 'Risk unavailable' : timeline?.state === 'loading' ? 'Loading replay' : 'Replay unavailable'}
           detail={tl ? tl.patient_ref+' · '+tl.source+' · Hour '+hour : undefined}/>
       </section>
-      {model.state === 'error' && <LoadError message={model.message} status={model.status} onRetry={reloadAll} />}
+      <ChannelOrbit tl={tl}/>
+      {failure?.state === 'error' && <LoadError message={failure.message} status={failure.status} onRetry={retry} />}
       <dl className="study-strip">
         <Metric label="ICU stays" value={dataset.state==='ready'?dataset.data.overall.patients.toLocaleString():'—'} note="PhysioNet / CinC 2019"/>
         <Metric label="Patient-hours" value={dataset.state==='ready'?dataset.data.overall.hourly_rows.toLocaleString():'—'} note="Recorded observations"/>
@@ -147,7 +155,7 @@ function DatasetPanel({ dataset }: { dataset: Load<DatasetSummary> }) {
   const { go } = useApp()
   if (dataset.state === 'loading') return <Skeleton className="h-36" />
   if (dataset.state === 'error')
-    return <Notice tone="amber" title="Dataset summary unavailable">{dataset.message} Synthetic cases still work.</Notice>
+    return <Notice tone="amber" title="Dataset summary unavailable">{dataset.message}</Notice>
   const d = dataset.data
   const o = d.overall
   return (

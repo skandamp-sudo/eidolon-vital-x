@@ -19,6 +19,7 @@ type Props = {
   flags?: IntegrityFlag[]
   compact?: boolean
   /** synchronized inspection across charts */
+  onSelectHour?:(h:number)=>void
   hoverHour?: number | null
   onHoverHour?: (h: number | null) => void
   /** tween between consecutive datasets of equal length; the last frame is the exact data */
@@ -82,7 +83,7 @@ function useTweened(lines: Line[], enabled: boolean): Line[] {
 
 export function TimeChart({
   title, hours, lines: rawLines, height = 200, yDomain, yFormat = (v) => v.toFixed(1), threshold, outcome,
-  revealTo, cursor, flags = [], compact = false, hoverHour, onHoverHour, animate = false,
+  revealTo, cursor, flags = [], compact = false, hoverHour, onHoverHour, onSelectHour, animate = false,
 }: Props) {
   const [ref, width] = useWidth<HTMLDivElement>()
   const [localHover, setLocalHover] = useState<number | null>(null)
@@ -137,10 +138,10 @@ export function TimeChart({
   const hiOk = hi != null && hi >= 0 && hi <= last ? hi : null
   const setHover = (h: number | null) => { setLocalHover(h); onHoverHour?.(h) }
 
-  function onMove(e: React.PointerEvent<SVGRectElement>) {
+  function pointedHour(e: React.MouseEvent<SVGRectElement>) {
     const rect = e.currentTarget.getBoundingClientRect()
     const h = hMin + ((e.clientX - rect.left) / rect.width) * (hMax - hMin)
-    setHover(Math.round(Math.min(Math.max(h, hMin), hMax)))
+    return Math.round(Math.min(Math.max(h, hMin), hMax))
   }
 
   const yt = ticks([dLo, dHi], compact ? 3 : 4).filter((t) => t >= dLo && t <= dHi)
@@ -207,7 +208,7 @@ export function TimeChart({
           return v == null ? null : <circle key={`h${p.key}`} cx={sx(hours[hiOk])} cy={sy(v)} r={4} fill="var(--surface)" stroke={p.color} strokeWidth={2} />
         })}
         <rect x={x0} y={y0} width={x1 - x0} height={H - y0} fill="transparent"
-          onPointerMove={onMove} onPointerLeave={() => setHover(null)} />
+          onPointerMove={e=>setHover(pointedHour(e))} onClick={e=>onSelectHour?.(pointedHour(e))} onPointerLeave={() => setHover(null)} />
       </svg>
       {hiOk != null && (
         <div className="tooltip" style={{ left: Math.min(sx(hours[hiOk]) + 12, W - 190), top: 2 }}>

@@ -1,3 +1,5 @@
+import {VITALS} from '../../api/types'
+import {NAMES} from '../../lib/format'
 import { useId } from 'react'
 import { useApp } from '../../state/context'
 
@@ -21,16 +23,16 @@ const flutes = Array.from({length: 108}, (_, i) => {
   return {edge, tone: (i / 108 * 360 + 160) % 360, depth: project(a, 0).depth, i}
 }).sort((a,b)=>a.depth-b.depth)
 
-export function PrismCore({ phase, status, detail, miniature = false }: {
-  phase: Phase; status: string; detail?: string; miniature?: boolean
+export function PrismCore({ phase, status, detail, miniature = false, orbit=false }: {
+  phase: Phase; status: string; detail?: string; miniature?: boolean; orbit?: boolean
 }) {
   const id = useId()
-  const { connection, model } = useApp()
+  const { connection, model,measurement,setMeasurement } = useApp()
   const mode = connection === 'online' && model.state === 'ready' ? phase : 'unavailable'
   const label = connection === 'offline' ? 'API offline' : connection === 'checking' ? 'Connecting'
     : model.state !== 'ready' ? 'Model unavailable' : status
   return <figure className={'prism-core' + (miniature ? ' prism-mini' : '')} data-phase={mode}>
-    <svg viewBox="0 0 400 266" aria-hidden="true">
+    <svg viewBox="0 0 400 266" aria-hidden={orbit?undefined:true} role={orbit?'group':undefined} aria-label={orbit?'Measurement orbits':undefined}>
       <defs><linearGradient id={id} x1="0%" y1="0%" x2="85%" y2="100%">
         <stop stopColor="#fff0d0"/><stop offset=".27" stopColor="#a8efd6"/><stop offset=".54" stopColor="#92b5bc"/><stop offset=".73" stopColor="#c1a0ec"/><stop offset="1" stopColor="#ffbaae"/>
       </linearGradient></defs>
@@ -40,6 +42,13 @@ export function PrismCore({ phase, status, detail, miniature = false }: {
       </g>
       <g className="prism-shell">{flutes.map(({edge,tone,i})=><polygon key={i} points={edge}
         fill={'url(#'+id+')'} stroke={'hsl('+tone+' 38% 37%)'} strokeWidth=".85" />)}</g>
+      {orbit && VITALS.map((v,i)=>{
+        const theta=(i+.35)*Math.PI/3,x=200+160*Math.cos(theta),y=134+91*Math.sin(theta)
+        return <g key={v} transform={`translate(${x} ${y})`} className="syn-orbit-pin" role="button" tabIndex={0}
+          aria-label={'Select '+NAMES[v]+' orbit'} aria-pressed={measurement===v} onClick={()=>setMeasurement(v)}
+          onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setMeasurement(v)}}}>
+          <rect x="-18" y="-10" rx="10" width="36" height="20"/><text textAnchor="middle" y="3.5">{v}</text></g>
+      })}
     </svg>
     <figcaption><span className="prism-key">{miniature ? 'Conceptual core' : 'Intelligence core · conceptual'}</span>
       <strong>{label}</strong>{detail && <small>{detail}</small>}</figcaption>

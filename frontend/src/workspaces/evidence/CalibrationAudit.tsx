@@ -9,7 +9,9 @@ const charts = {
 } as const
 
 export function CalibrationAudit() {
+  const [fault,setFault]=useState(0),[signal,setSignal]=useState(0)
   const [chart, setChart] = useState<keyof typeof charts>('roc')
+  const [point, setPoint] = useState(0)
   const points = report[chart]
   const [title, horizontal, vertical] = charts[chart]
   return <section className="research-plate space-y-4" aria-labelledby="audit-heading">
@@ -30,20 +32,27 @@ export function CalibrationAudit() {
       <thead><tr><th>Model and input</th><th>AUROC</th><th>AUPRC</th></tr></thead>
       <tbody>{([['Recorded logistic', report.recorded_logistic], ['Recorded HGB', report.recorded_hgb], ['Corrupted HGB', report.corrupted_hgb]] as const).map(([label,item])=>
         <tr key={label}><th scope="row">{label}</th><td>{item.auroc.toFixed(3)}</td><td>{item.auprc.toFixed(3)}</td></tr>)}</tbody></table>
-    <label>Figure <select aria-label="Figure" className="rounded border border-line bg-surface p-2" value={chart} onChange={e=>setChart(e.target.value as keyof typeof charts)}>
+    <div className="syn-config"><label>Calibration fault <select value={fault} onChange={e=>setFault(Number(e.target.value))}>{report.faults.map((f,i)=><option value={i} key={f}>{f}</option>)}</select></label>
+    <label>Signal <select value={signal} onChange={e=>setSignal(Number(e.target.value))}>{report.measurements.map((v,i)=><option value={i} key={v}>{v}</option>)}</select></label>
+    <p>{(100*report.mean_absolute_shift[signal][fault]).toFixed(3)} percentage points mean absolute risk change · {report.measurements[signal]} under {report.faults[fault]} · 24 selected calibration stays.</p>
+    <p>Recorded HGB AUROC {report.recorded_hgb.auroc} ({report.recorded_hgb.n} hours) · corrupted HGB AUROC {report.corrupted_hgb.auroc} ({report.corrupted_hgb.n} scenario decisions).</p></div>
+    <label>Figure <select aria-label="Figure" className="rounded border border-line bg-surface p-2" value={chart} onChange={e=>{setChart(e.target.value as keyof typeof charts); setPoint(0)}}>
       {Object.entries(charts).map(([key,[label]])=><option key={key} value={key}>{label}</option>)}</select></label>
     <figure><figcaption>{vertical} by {horizontal.toLowerCase()}</figcaption>
       <svg viewBox="0 0 360 150" className="w-full max-w-xl" role="img" aria-label={title + '. Both axes range from zero to one. Exact values follow.'}>
         <path d="M26 8 V128 H350" fill="none" stroke="currentColor"/>
         <text x="3" y="18" fill="currentColor" fontSize="12">1</text><text x="13" y="143" fill="currentColor" fontSize="12">0</text><text x="339" y="143" fill="currentColor" fontSize="12">1</text>
         {chart!=='calibration' && <polyline points={points.map(([x,y])=>[26+324*x,128-120*y].join(',')).join(' ')} fill="none" stroke="var(--teal-mark)" strokeWidth="2"/>}
-        {points.map(([x,y],i)=><circle key={i} cx={26+324*x} cy={128-120*y} r="2.6" fill="var(--teal-mark)"/>)}
-      </svg></figure>
+        {points.map(([x,y],i)=><circle key={i} cx={26+324*x} cy={128-120*y} r={point === i ? 4.5 : 2.6} fill={point === i ? 'currentColor' : 'var(--teal-mark)'} onPointerEnter={()=>setPoint(i)} onClick={()=>setPoint(i)}/>)}
+      </svg>
+      <label className="syn-field">Inspect recorded point <input type="range" min="0" max={points.length-1} value={point} onChange={e=>setPoint(Number(e.target.value))}/></label>
+      <p>{horizontal} {points[point][0].toFixed(4)} · {vertical} {points[point][1].toFixed(4)}</p>
+    </figure>
     <details><summary>Read figure values</summary><table className="w-full text-sm"><thead><tr><th>{horizontal}</th><th>{vertical}</th></tr></thead><tbody>
       {points.map(([x,y],i)=><tr key={i}><td>{x.toFixed(4)}</td><td>{y.toFixed(4)}</td></tr>)}</tbody></table></details>
     <div className="overflow-x-auto"><table className="w-full text-sm"><caption className="text-left font-semibold">Mean absolute risk shift, percentage points per stay</caption>
       <thead><tr><th>Signal</th>{report.faults.map(f=><th key={f}>{f}</th>)}</tr></thead>
-      <tbody>{report.mean_absolute_shift.map((row,i)=><tr key={i}><th>{report.measurements[i]}</th>{row.map((v,j)=><td key={j} className="p-1 text-center" style={{backgroundColor:`color-mix(in srgb, var(--teal-mark) ${Math.min(40,1000*v)}%, transparent)`}}>{(100*v).toFixed(2)}</td>)}</tr>)}</tbody></table></div>
+      <tbody>{report.mean_absolute_shift.map((row,i)=><tr key={i}><th>{report.measurements[i]}</th>{row.map((v,j)=><td key={j} className="p-1 text-center" style={{backgroundColor:`color-mix(in srgb, var(--teal-mark) ${Math.min(40,1000*v)}%, transparent)`}}><button type="button" aria-pressed={signal===i && fault===j} aria-label={report.measurements[i]+' '+report.faults[j]} onClick={()=>{setSignal(i);setFault(j)}}>{(100*v).toFixed(2)}</button></td>)}</tr>)}</tbody></table></div>
     <p className="t-small">Across the full recorded histories, all {report.patient_level.septic_patients} septic stays had a pre-onset alert. Never-positive stays had {report.patient_level.non_septic_flagged_hours_per_24h} flagged hours per 24 recorded hours. Independent clinical performance remains unknown.</p>
   </section>
 }

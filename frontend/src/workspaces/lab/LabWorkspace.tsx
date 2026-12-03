@@ -1,4 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import {snapshot} from '../../state/investigation'
+import {PinBoard} from './PinBoard'
+import {VITALS} from '../../api/types'
 import { api } from '../../api/client'
 import type { FaultKind, Perturbation, Scenario, ScenarioPanel, Series, StabilityReport, Timeline } from '../../api/types'
 import { TimeChart, type Line } from '../../charts/TimeChart'
@@ -65,16 +68,17 @@ export function LabWorkspace(props: LabProps) {
 
 function LabConsole({ presentation, paused = false }: LabProps) {
   const { tl, fallback } = useTimeline()
-  const { hour, selected, select, setHour } = useApp()
+  const { hour, selected, select, setHour,setPlaying,setMeasurement,setFamily } = useApp()
   const [mode, setMode] = useState<LabMode>(presentation ?? 'universe')
   const [preset, setPreset] = useState(Boolean(presentation))
 
   if (preset && selected === 'SYN-002' && tl?.patient_ref === 'SYN-002' && hour === 48) setPreset(false)
   useEffect(() => {
     if (!preset) return
+    setPlaying(false);setMeasurement('Temp');setFamily('Under-read')
     if (selected !== 'SYN-002') select('SYN-002')
     else if (tl?.patient_ref === 'SYN-002' && hour !== 48) setHour(48)
-  }, [preset, select, selected, setHour, tl, hour])
+  }, [preset, select, selected, setHour,setPlaying,setMeasurement,setFamily, tl, hour])
 
   const open = (next: LabMode) => {
     setMode(next)
@@ -87,33 +91,36 @@ function LabConsole({ presentation, paused = false }: LabProps) {
     </div>}
     {!presentation && mode !== 'signature' && <PatientPicker />}
     {!tl ? fallback : preset ? <p role="status">Loading the synthetic experiment…</p> :
-      mode==='signature' && tl.patient_ref==='SYN-002' ? <SignatureExperiment paused={paused} key={tl.model_id} tl={tl} reveal={()=>{setHour(48);setMode('universe')}} /> :
-      mode==='designer' ? <Designer key={tl.patient_ref} tl={tl}/> :
+      mode==='signature' && tl.patient_ref==='SYN-002' ? <SignatureExperiment paused={paused} key={tl.model_id} tl={tl} reveal={()=>{setHour(48);setMeasurement('Temp');setFamily('Under-read');setMode('universe')}} /> :
+      mode==='designer' ? <Designer key={tl.patient_ref} tl={tl} explore={()=>open('universe')}/> :
       <Suspense fallback={<Skeleton className="h-72"/>}><RiskUniverse key={tl.model_id+'@'+tl.patient_ref} tl={tl} paused={paused}/></Suspense>}
   </div>
 }
 
-function Designer({ tl }: { tl: Timeline }) {
+function Designer({ tl,explore }: { tl: Timeline; explore:()=>void }) {
   const { hour } = useApp()
-  const [panel] = useLoad(() => api.scenarios(hour), [hour])
-  return <LabView tl={tl} panel={panel}/>
+  const [panel, retryPanel] = useLoad(signal => api.scenarios(hour,signal), [hour], 200)
+  return <LabView tl={tl} panel={panel} retryPanel={retryPanel} explore={explore}/>
 }
 
-function LabView({ tl, panel }: { tl: Timeline; panel: Load<ScenarioPanel> }) {
+function LabView({ tl, panel, retryPanel, explore }: { tl: Timeline; panel: Load<ScenarioPanel>; retryPanel:()=>void; explore:()=>void }) {
   const { hour } = useApp()
-  const [fault, setFault] = useState<Fault>(() => ({ measurement: 'HR', kind: 'stale', params: defaults('stale', hour) }))
+  const {measurement,setMeasurement}=useApp()
+  const [config, setConfig] = useState<Fault>(() => ({ measurement, kind: 'stale', params: defaults('stale', hour) }))
 
+  const fault=VITALS.some(v=>v===config.measurement)?{...config,measurement}:config
+  const setFault=(f:Fault)=>{if(VITALS.some(v=>v===f.measurement))setMeasurement(f.measurement as typeof measurement);setConfig(f)}
   return (
     <div className="space-y-8">
       <SourceNotice tl={tl} />
       <TwoQuestions />
       <ReplayControls tl={tl} playable={false} />
       {panel.state === 'loading' && <Skeleton className="h-72" />}
-      {panel.state === 'error' && <LoadError message={panel.message} status={panel.status} />}
+      {panel.state === 'error' && <LoadError message={panel.message} status={panel.status} onRetry={retryPanel} />}
       {panel.state === 'ready' && panel.data.hour !== hour && <Skeleton className="h-72" />}
       {panel.state === 'ready' && panel.data.hour === hour && (
         // results belong to one patient and hour; the designed fault persists across them
-        <LabAtHour key={`${tl.patient_ref}@${hour}`} tl={tl} hour={hour} panel={panel.data} fault={fault} setFault={setFault} />
+        <LabAtHour key={`${tl.patient_ref}@${hour}`} tl={tl} hour={hour} panel={panel.data} explore={explore} fault={fault} setFault={setFault} />
       )}
       <p className="t-small">{tl.disclaimer}</p>
     </div>
@@ -142,11 +149,15 @@ function TwoQuestions() {
 
 type Single = { fault: Fault; perturb: Perturbation; report: StabilityReport }
 
-function LabAtHour({ tl, hour, panel, fault, setFault }: {
-  tl: Timeline; hour: number; panel: ScenarioPanel; fault: Fault; setFault: (f: Fault) => void
+function LabAtHour({ tl, hour, panel, fault, setFault, explore }: {
+  tl: Timeline; hour: number; panel: ScenarioPanel; fault: Fault; setFault: (f: Fault) => void; explore:()=>void
 }) {
   const [single, setSingle] = useState<Load<Single> | null>(null)
   const [sweep, setSweep] = useState<Load<StabilityReport> | null>(null)
+  const {pins,pin,setLatest}=useApp()
+  const [animation,setAnimation]=useState(0),[message,setMessage]=useState('')
+  const active=useRef<AbortController|null>(null),bulk=useRef<AbortController|null>(null)
+  useEffect(()=>()=>{active.current?.abort();bulk.current?.abort()},[])
   const resultRef = useRef<HTMLDivElement>(null)
 
   // a fault must start at or before the hour being assessed to influence it
@@ -161,13 +172,17 @@ function LabAtHour({ tl, hour, panel, fault, setFault }: {
   }, [fault, panel.bounds, hour])
 
   function simulate(f: Fault = effective) {
+    active.current?.abort();const controller=new AbortController();active.current=controller
     setSingle({ state: 'loading' })
     Promise.all([
-      api.perturb(tl.model_id, tl.patient_ref, hour, f),
-      api.stability(tl.model_id, tl.patient_ref, hour, [f]),
+      api.perturb(tl.model_id, tl.patient_ref, hour, f,controller.signal),
+      api.stability(tl.model_id, tl.patient_ref, hour, [f],controller.signal),
     ]).then(([perturb, report]) => {
+      if(controller.signal.aborted)return
+      if([report,perturb].some(r=>r.model_id!==tl.model_id||r.patient_ref!==tl.patient_ref||r.hour!==hour)||!Object.hasOwn(report.scenario_risks,perturb.scenario_id))throw Error('Fault result identity mismatch')
+      setLatest(snapshot(perturb,report,describe(f)))
       setSingle({ state: 'ready', data: { fault: f, perturb, report } })
-    }, (e) => setSingle(errorOf(e)))
+    }).catch(e=>{if(!controller.signal.aborted)setSingle(errorOf(e));controller.abort()})
   }
 
   function inspect(s: Scenario) {
@@ -178,9 +193,17 @@ function LabAtHour({ tl, hour, panel, fault, setFault }: {
   }
 
   function runSweep() {
+    bulk.current?.abort();const controller=new AbortController();bulk.current=controller
     setSweep({ state: 'loading' })
-    api.stability(tl.model_id, tl.patient_ref, hour, panel.scenarios.map(({ measurement, kind, params }) => ({ measurement, kind, params })))
-      .then((data) => setSweep({ state: 'ready', data }), (e) => setSweep(errorOf(e)))
+    api.stability(tl.model_id, tl.patient_ref, hour, panel.scenarios.map(({ measurement, kind, params }) => ({ measurement, kind, params })),controller.signal)
+      .then(data => {
+        if (controller.signal.aborted) return
+        if (data.model_id !== tl.model_id || data.patient_ref !== tl.patient_ref || data.hour !== hour ||
+            !panel.scenarios.every(scenario => Object.hasOwn(data.scenario_risks, scenario.id))) {
+          throw Error('Fault panel does not match the selected experiment')
+        }
+        setSweep({state:'ready',data})
+      }).catch(e => { if (!controller.signal.aborted) setSweep(errorOf(e)) })
   }
 
   const vitals = panel.measurements.filter((m) => m in NAMES)
@@ -225,18 +248,21 @@ function LabAtHour({ tl, hour, panel, fault, setFault }: {
                 </label>
               )
             })}
+            <p className="syn-config"><b>{effective.measurement}</b> · {describe(effective)}</p>
+            <button className="syn-button" onClick={async()=>{try{await navigator.clipboard.writeText(JSON.stringify({model_id:tl.model_id,patient_ref:tl.patient_ref,hour,scenario:effective},null,2));setMessage('Configuration copied')}catch{setMessage('Clipboard unavailable. '+JSON.stringify(effective))}}}>Copy experiment configuration</button>
+            <button className="syn-button" onClick={()=>{active.current?.abort();bulk.current?.abort();setSingle(null);setSweep(null);setMessage('');setFault({measurement:fault.measurement,kind:'stale',params:defaults('stale',hour)})}}>Reset experiment</button>
+            {message && <p role="status">{message}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
               <Button variant="primary" onClick={() => simulate()} disabled={single?.state === 'loading'}>
                 <Icon name="flask" className="h-4 w-4" />{single?.state === 'loading' ? 'Simulating…' : 'Simulate this fault'}
               </Button>
-              <Button variant="quiet" onClick={() => { setFault({ measurement: 'HR', kind: 'stale', params: defaults('stale', hour) }); setSingle(null) }}>
-                <Icon name="reset" className="h-4 w-4" />Reset
-              </Button>
+
             </div>
           </div>
         </div>
       </Section>
 
+      {single?.state==='ready' && <p className="t-small">Last executed · {single.data.fault.measurement} · {describe(single.data.fault)} · Hour {hour}</p>}
       <div ref={resultRef} className="scroll-mt-24">
         {single == null && (
           <div className="rounded-xl border border-dashed border-line-strong p-8 text-center">
@@ -245,7 +271,11 @@ function LabAtHour({ tl, hour, panel, fault, setFault }: {
           </div>
         )}
         {single?.state === 'error' && <Notice tone="alert" title="The simulation did not run">{single.message}</Notice>}
-        {single && single.state !== 'error' && <SingleResult tl={tl} hour={hour} load={single} />}
+        {single?.state==='ready' && <div className="syn-actions"><Button disabled={pins.filter(p=>p.model===tl.model_id&&p.hour===hour&&p.patient===tl.patient_ref).length>=3} onClick={()=>pin(snapshot(single.data.perturb,single.data.report,describe(single.data.fault)))}>Pin result</Button>
+          <Button onClick={()=>setAnimation(n=>n+1)}>Replay result reveal</Button><Button onClick={explore}>Explore all scenarios</Button></div>}
+        {single?.state==='loading' && <p role="status">Scoring the selected transformation…</p>}
+        {single?.state==='ready' && <div className="syn-reveal" key={animation}><SingleResult tl={tl} hour={hour} load={single} /></div>}
+        <PinBoard tl={tl} hour={hour}/>
       </div>
 
       <Section id="sweep-h" title="Standard stress test"

@@ -1,14 +1,15 @@
 import { createContext, useContext } from 'react'
-import type { ActiveModel, PatientList, StabilityReport, Timeline } from '../api/types'
+import type { ActiveModel, PatientList, Timeline } from '../api/types'
 import type { Load, Route, Theme } from './load'
 
-export type Ctx = {
+import type {useInvestigation} from './investigation'
+
+export type Ctx = ReturnType<typeof useInvestigation> & {
   route: Route; go: (r: Route) => void
   theme: Theme; setTheme: (t: Theme) => void
   connection: 'checking' | 'online' | 'offline'
   model: Load<ActiveModel>; patients: Load<PatientList>; reloadAll: () => void
   selected: string | null; select: (ref: string) => void
-  lastExperiment: StabilityReport | null; setLastExperiment: (report: StabilityReport | null) => void
   timeline: Load<Timeline> | null
   hour: number; setHour: (h: number) => void
 }

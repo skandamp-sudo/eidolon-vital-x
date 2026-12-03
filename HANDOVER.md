@@ -2,6 +2,10 @@
 
 The state of the project for the next engineer or agent (including a future Codex takeover). Read this, then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md).
 
+## SYNAPSE operator checkpoint · 3 December 2026
+
+Open the [local preview](http://127.0.0.1:4173) and select Temperature on the Overview orbit. Monitor and Guard follow that channel and hour. The [investigation guide](docs/design/synapse/README.md) records the controls, exact three-scenario comparison, failure recovery, Intel browser checks and screenshots. The [recording](docs/design/synapse/investigation.webm) contains the synthetic case and aggregate evidence. Local branch `recovery/pre-synapse` preserves Genesis at `d28dd6f1bc4958f62413eee068f2fd9ac4beaa3e`.
+
 ## Genesis operator checkpoint · 3 December 2026
 
 Open [the running local console](http://127.0.0.1:4173). **Monitor** opens the full-body atlas. Select **Side view** or **Rear view**, inspect a channel, then press **Play** to advance the recorded hour. **Guard** shares the hour and adds cell-level missingness and integrity inspection. In **Lab**, **Fullscreen landscape** expands the 36 returned fault scores. Changing the hour preserves the camera and fetches that hour’s panel. **Judge experience** now includes the interactive anatomy in scene three.

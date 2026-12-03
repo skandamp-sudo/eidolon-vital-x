@@ -1,3 +1,4 @@
+import {track} from './activity'
 import type {
   ActiveModel, DatasetSummary, EvidenceSummary, GuardConfig, PatientList, Perturbation,
   ScenarioPanel, StabilityReport, Timeline,
@@ -14,13 +15,16 @@ export class ApiError extends Error {
 const UNREACHABLE = 'The backend is not reachable on 127.0.0.1:8000. Start it, then retry.'
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const finish=track(path)
   let r: Response
   try {
     r = await fetch(path, { ...init, headers: { 'content-type': 'application/json' } })
   } catch (e) {
+    finish(init?.signal?.aborted?'Cancelled':'Unreachable')
     if (init?.signal?.aborted) throw e
     throw new ApiError(0, UNREACHABLE)
   }
+  if (!r.ok)finish('HTTP '+r.status)
   if (r.status === 502 || r.status === 504) throw new ApiError(0, UNREACHABLE) // dev proxy: no backend
   if (!r.ok) {
     let detail = r.statusText
@@ -30,7 +34,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
     } catch { /* non-JSON error body */ }
     throw new ApiError(r.status, detail)
   }
-  return r.json() as Promise<T>
+  try {const data=await r.json() as T;finish('Returned');return data}
+  catch(e){finish(init?.signal?.aborted?'Cancelled':'Unreadable response');throw e}
 }
 
 // Compare aggregate JSON independently of object key order. No patient records enter the UI.
@@ -68,8 +73,8 @@ export const api = {
   evidence,
   guard: () => call<GuardConfig>('/api/guard/config'),
   patients: () => call<PatientList>('/api/monitor/patients'),
-  timeline: (model_id: string, patient_ref: string) =>
-    call<Timeline>(`/api/monitor/timeline?${q({ model_id, patient_ref })}`),
+  timeline: (model_id: string, patient_ref: string, signal?: AbortSignal) =>
+    call<Timeline>(`/api/monitor/timeline?${q({ model_id, patient_ref })}`,{signal}),
   scenarios: (hour: number, signal?: AbortSignal) => call<ScenarioPanel>(`/api/lab/scenarios?${q({ hour })}`, { signal }),
   stability: (model_id: string, patient_ref: string, hour: number, scenarios: ScenarioIn[], signal?: AbortSignal) =>
     call<StabilityReport>('/api/lab/stability', {

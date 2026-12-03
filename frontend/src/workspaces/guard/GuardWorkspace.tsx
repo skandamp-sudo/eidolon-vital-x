@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { api } from '../../api/client'
 import { VITALS, type GuardConfig, type IntegrityFlag, type IntegrityKind, type Timeline, type Vital } from '../../api/types'
+import {EventInspector} from './EventInspector'
 import { SignalComparison } from './SignalComparison'
 import { PatientPicker } from '../../components/shell/PatientDrawer'
 import { Icon, Notice, Pill, Section, Skeleton } from '../../components/ui/kit'
@@ -33,8 +34,9 @@ export function GuardWorkspace() {
 }
 
 function GuardView({ tl }: { tl: Timeline }) {
-  const { hour, setHour } = useApp()
-  const [channel, selectChannel] = useState<Vital>('Temp')
+  const {hour,setHour,setPlaying}=useApp()
+  const inspectHour=(h:number)=>{setPlaying(false);setHour(h)}
+  const {measurement:channel,setMeasurement:selectChannel}=useApp()
   const counts = useMemo(() => {
     const c: Record<string, Record<string, number>> = {}
     for (const v of VITALS) c[v] = { missing: 0, stale: 0, frozen: 0 }
@@ -54,11 +56,12 @@ function GuardView({ tl }: { tl: Timeline }) {
         description="Select a cell to inspect its measurement and hour. Use the channel selector and hour slider for keyboard inspection."
         actions={<MatrixLegend />}>
         <div className="surface p-4 sm:p-5">
-          <IntegrityMatrix tl={tl} hour={hour} onHour={setHour} channel={channel} onChannel={selectChannel} />
+          <IntegrityMatrix tl={tl} hour={hour} onHour={inspectHour} channel={channel} onChannel={selectChannel} />
         </div>
       </Section>
 
-      <SignalComparison tl={tl} hour={hour} selectHour={setHour} channel={channel} selectChannel={selectChannel} />
+      <EventInspector tl={tl}/>
+      <SignalComparison tl={tl} hour={hour} selectHour={inspectHour} channel={channel} selectChannel={selectChannel} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="surface p-5 sm:p-6" aria-labelledby="ghour-h" aria-live="polite">
           <h2 id="ghour-h" className="t-heading">At hour {hour}</h2>

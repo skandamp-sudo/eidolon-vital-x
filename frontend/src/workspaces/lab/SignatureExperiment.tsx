@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import {snapshot} from '../../state/investigation'
 import { api } from '../../api/client'
 import type { Perturbation, StabilityReport, Timeline } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
@@ -15,7 +16,7 @@ export function SignatureExperiment({ tl, reveal, paused = false }: { tl: Timeli
   const request = useRef<AbortController | null>(null)
   useEffect(() => () => request.current?.abort(), [])
 
-  const { setLastExperiment } = useApp()
+  const {setLatest,setMeasurement,setFamily,setPlaying} = useApp()
   const observation = tl.hours.reduce((last, h, i) => h >= 43 && h <= 48 && tl.vitals.Temp[i] != null ? i : last, -1)
   const observedHour = tl.hours[observation]
   const [step, setStep] = useState(0)
@@ -27,11 +28,12 @@ export function SignatureExperiment({ tl, reveal, paused = false }: { tl: Timeli
   }, [step, state, paused])
 
   async function apply() {
+    setPlaying(false);setMeasurement('Temp');setFamily('Under-read')
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
     skip.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    setLastExperiment(null)
+    setLatest(null)
     setStep(0)
     setState({ state: 'loading' })
     try {
@@ -42,7 +44,7 @@ export function SignatureExperiment({ tl, reveal, paused = false }: { tl: Timeli
       if (!controller.signal.aborted) {
         if ([report, perturbed].some(r => r.model_id !== tl.model_id || r.patient_ref !== 'SYN-002' || r.hour !== 48) ||
             !Object.hasOwn(report.scenario_risks, perturbed.scenario_id)) throw Error('Experiment response does not match this case')
-        setLastExperiment(report)
+        setLatest(snapshot(perturbed,report,'Temperature under-read ×0.85 from hour 43'))
         setState({ state: 'ready', data: { report, perturbed } })
         setStep(skip.current ? 3 : 1)
       }

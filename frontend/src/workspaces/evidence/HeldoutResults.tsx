@@ -13,9 +13,14 @@ const metrics = {auroc:'AUROC', auprc:'Average precision', brier:'Brier score', 
 
 export function HeldoutResults({ev}: {ev: EvidenceSummary}) {
   const [group,setGroup] = useState<keyof typeof groups>('all')
+  const [metric,setMetric]=useState<keyof typeof metrics>('auroc')
+  const [modelIndex,setModelIndex]=useState(1)
   const models = Object.values(result.models)
   const matches = models.every(m=>ev.models.some(live=>live.model_id===m.model_id && live.test?.freeze_sha256===result.freeze_sha256))
   if (!matches) return <section className="research-plate"><h2>Independent evaluation</h2><p>The connected API has no matching pair of frozen reports.</p></section>
+  const chosen=models[modelIndex], estimate=chosen.subsets[group].metrics[metric]
+  const bounds=models.flatMap(m=>m.subsets[group].metrics[metric].ci95)
+  const lo=Math.min(...bounds),hi=Math.max(...bounds),pos=(v:number)=>8+84*(v-lo)/(hi-lo||1)
   const secondary = result.secondary
   const v1 = secondary.policies.A
   return <section className="research-plate space-y-4" aria-labelledby="independent-results">
@@ -24,6 +29,13 @@ export function HeldoutResults({ev}: {ev: EvidenceSummary}) {
     <label>Patient subset <select className="rounded border border-line bg-surface p-2" value={group} onChange={e=>setGroup(e.target.value as keyof typeof groups)}>
       {Object.entries(groups).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
     <p>{models[0].subsets[group].patients.toLocaleString()} stays and {models[0].subsets[group].hours.toLocaleString()} recorded hours. Parentheses show 95% intervals from 1,000 whole-patient bootstrap samples.</p>
+    <div className="syn-evidence"><div><label>Inspect metric <select value={metric} onChange={e=>setMetric(e.target.value as keyof typeof metrics)}>{Object.entries(metrics).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+      <label>Inspect model <select value={modelIndex} onChange={e=>setModelIndex(Number(e.target.value))}>{models.map((m,i)=><option value={i} key={m.model_id}>{m.model_id.split('-')[0]}</option>)}</select></label>
+      <strong>{estimate.point.toFixed(4)}</strong><p>95% patient-cluster interval {estimate.ci95.map(v=>v.toFixed(4)).join(' – ')}</p></div>
+      <div aria-label="Model confidence intervals">{models.map((m,i)=>{const e=m.subsets[group].metrics[metric];return <button key={m.model_id} aria-pressed={i===modelIndex} onPointerEnter={()=>setModelIndex(i)} onFocus={()=>setModelIndex(i)} onClick={()=>setModelIndex(i)} className="syn-whisker">
+      <span>{m.model_id.split('-')[0]} · {e.point.toFixed(4)}</span><i><b style={{left:pos(e.ci95[0])+'%',width:pos(e.ci95[1])-pos(e.ci95[0])+'%'}}/><em style={{left:pos(e.point)+'%'}}/></i></button>})}
+      <small>Shared scale {lo.toFixed(4)} – {hi.toFixed(4)} · points are estimates</small></div></div>
+    <details className="syn-provenance"><summary>Metric provenance</summary><p>{groups[group]} · {chosen.subsets[group].hours.toLocaleString()} recorded hours · 1,000 patient-cluster bootstrap draws.</p><p>Model {chosen.model_id}</p><p>Freeze SHA-256 {result.freeze_sha256}</p><p>Model SHA-256 {chosen.artifact_sha256}</p></details>
     <div className="overflow-x-auto"><table className="w-full text-sm text-left">
       <thead><tr><th>Measure</th>{models.map(m=><th key={m.model_id}>{m.model_id.startsWith('hgb')?'HGB':'Logistic regression'}</th>)}</tr></thead>
       <tbody>{(Object.keys(metrics) as (keyof typeof metrics)[]).map(k=><tr key={k}><th scope="row">{metrics[k]}</th>

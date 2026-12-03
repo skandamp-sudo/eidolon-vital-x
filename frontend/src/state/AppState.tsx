@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api } from '../api/client'
-import type { ActiveModel, StabilityReport, Timeline } from '../api/types'
+import type { ActiveModel, Timeline } from '../api/types'
 import { AppCtx, type Ctx } from './context'
 import { errorOf, ROUTES, useLoad, type Load, type Route, type Theme } from './load'
+
+import {useInvestigation} from './investigation'
 
 function readRoute(): Route {
   const r = window.location.hash.replace(/^#\/?/, '').split('/')[0] as Route
@@ -18,6 +20,7 @@ function readTheme(): Theme {
 }
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
+  const investigation=useInvestigation()
   const [route, setRoute] = useState<Route>(readRoute)
   const [theme, setThemeState] = useState<Theme>(readTheme)
   const [probe, setProbe] = useState<{ connection: Ctx['connection']; model: Load<ActiveModel> }>({
@@ -45,7 +48,6 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [patients, reloadPatients] = useLoad(api.patients)
   const [chosen, setChosen] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<{ ref: string; modelId: string; attempt: number; load: Load<Timeline> } | null>(null)
-  const [lastExperiment,setLastExperiment] = useState<StabilityReport | null>(null)
   const [hour, setHour] = useState(1)
 
   useEffect(() => {
@@ -61,25 +63,26 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!modelId || !selected) return
     let live = true
-    api.timeline(modelId, selected).then((data) => {
+    const controller=new AbortController()
+    api.timeline(modelId, selected, controller.signal).then((data) => {
       if (!live) return
       setLoaded({ ref: selected, modelId, attempt, load: { state: 'ready', data } })
       setHour(data.hours[data.hours.length - 1] ?? 1)
     }, (e) => live && setLoaded({ ref: selected, modelId, attempt, load: errorOf(e) }))
-    return () => { live = false }
+    return () => { live = false; controller.abort() }
   }, [modelId, selected, attempt])
 
   const value = useMemo<Ctx>(() => ({
-    route,
+    ...investigation, route,
     go: (r) => { window.location.hash = `/${r}`; setRoute(r); window.scrollTo({ top: 0 }) },
     theme,
     setTheme: (t) => { setThemeState(t); try { localStorage.setItem('vx-theme', t) } catch { /* ignore */ } },
     model, connection, patients,
     reloadAll: () => { reloadModel(); reloadPatients() },
-    selected, select: setChosen,
+    selected, select: ref=>{if(ref!==selected){investigation.setPlaying(false);setChosen(ref)}},
     timeline: loaded && loaded.ref === selected && loaded.modelId === modelId && loaded.attempt === attempt ? loaded.load : selected && modelId ? { state: 'loading' } : null,
-    hour, setHour, lastExperiment, setLastExperiment,
-  }), [route, theme, model, connection, patients, reloadModel, reloadPatients, selected, loaded, modelId, attempt, hour, lastExperiment])
+    hour, setHour,
+  }), [investigation, route, theme, model, connection, patients, reloadModel, reloadPatients, selected, loaded, modelId, attempt, hour])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

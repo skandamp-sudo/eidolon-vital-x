@@ -6,9 +6,9 @@ An ICU monitor reports one temperature. What happens to a sepsis alert if that r
 
 [Three-minute judge walkthrough](ROUND-1-DEMO.md) · [Engineering verification](docs/design/TRANSCENDENCE.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation protocol](docs/EVALUATION_PROTOCOL.md)
 
-![VITAL-X PRISM Overview with its conceptual intelligence core and synthetic replay.](docs/design/genesis/01-overview-daylight.jpg)
+![VITAL-X PRISM Overview with its conceptual intelligence core and synthetic replay.](docs/design/synapse/01-signal-orbits.jpg)
 
-[Explore the twelve-screen PRISM Genesis gallery](docs/design/genesis/README.md).
+[Try the SYNAPSE investigation and see the before-and-after gallery](docs/design/synapse/README.md) · [Watch the recorded investigation](docs/design/synapse/investigation.webm).
 
 > **Research use only.** Clinical validation is pending. Do not use VITAL-X for patient care.
 

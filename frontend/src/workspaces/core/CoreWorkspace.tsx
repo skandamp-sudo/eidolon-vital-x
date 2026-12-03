@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import { Pipeline } from './Pipeline'
 import { api } from '../../api/client'
 import type { DatasetSummary, EvidenceModel, EvidenceSummary } from '../../api/types'
@@ -105,6 +106,7 @@ function ActiveModel({ m }: { m: EvidenceModel }) {
 }
 
 function Comparison({ ev }: { ev: EvidenceSummary }) {
+  const [inspected,setInspected]=useState(ev.active_model??'')
   const models = ev.models.filter((m) => m.development)
   if (models.length < 2) return null
   const max = 1
@@ -113,6 +115,8 @@ function Comparison({ ev }: { ev: EvidenceSummary }) {
   return (
     <Section id="cmp-h" title="Why gradient-boosted trees" description="Both families were trained on the same patients and features. Selection used development results only.">
       <div className="surface p-5 sm:p-6">
+        <label className="syn-field">Inspect training folds <select value={inspected} onChange={e=>setInspected(e.target.value)}>{models.map(m=><option key={m.model_id} value={m.model_id}>{FAMILY[m.family]??m.family}</option>)}</select></label>
+        <p className="t-small">{models.find(m=>m.model_id===inspected)?.development?.cv_folds.map(f=>'Fold '+f.fold+' · '+fixed(f.auroc)).join(' / ')}</p>
         <p className="t-label">Development AUROC per cross-validation fold (0.5 = chance, 1 = perfect)</p>
         <div className="mt-4 space-y-5">
           {models.map((m) => {
@@ -144,11 +148,14 @@ function Comparison({ ev }: { ev: EvidenceSummary }) {
 }
 
 function Isolation({ dataset }: { dataset: Load<DatasetSummary> }) {
+  const [partition,setPartition]=useState<'train'|'calibration'|'test'>('train')
   if (dataset.state !== 'ready') return null
   const s = dataset.data.splits
   return (
     <Section id="iso-h" title="Patient isolation" description="Patients, not hours, are assigned to one partition. No patient appears in two.">
       <div className="surface grid gap-6 p-5 sm:p-6 md:grid-cols-[1fr_auto]">
+        <div><label className="syn-field">Explore partition <select value={partition} onChange={e=>setPartition(e.target.value as typeof partition)}><option value="train">Training</option><option value="calibration">Calibration</option><option value="test">Held-out</option></select></label>
+        <p>{s.detail[partition].patients.toLocaleString()} stays · {s.detail[partition].sepsis_patients.toLocaleString()} ever septic · Hospital A {s.detail[partition].by_hospital.A.toLocaleString()} / B {s.detail[partition].by_hospital.B.toLocaleString()}</p></div>
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Metric label="Training" value={s.detail.train.patients.toLocaleString()} note="Fits the model" />
           <Metric label="Calibration" value={s.detail.calibration.patients.toLocaleString()} note="Fits calibration and threshold; replayed in Monitor" />

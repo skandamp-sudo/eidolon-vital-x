@@ -9,6 +9,7 @@ import { fixed, NAMES, pct } from '../../lib/format'
 import { useApp } from '../../state/context'
 import { useLoad, type Load, type Route } from '../../state/load'
 import { Pipeline } from '../core/Pipeline'
+import {HeldoutResults} from '../evidence/HeldoutResults'
 import { StudyFigures } from '../evidence/StudyFigures'
 import { PatientAtlas } from '../monitor/PatientAtlas'
 import { PrismCore } from '../../components/ui/PrismCore'
@@ -84,7 +85,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
   const [fullError,setFullError]=useState('')
   const [fullscreen,setFullscreen]=useState(false)
   const [evidence,reloadEvidence]=useLoad(api.evidence)
-  const [channel,setChannel]=useState<Vital>('HR')
+  const {measurement:channel,setMeasurement:setChannel}=app
   const dialog=useRef<HTMLDialogElement>(null)
   const scene=useRef<HTMLDivElement>(null)
   const pauseButton=useRef<HTMLButtonElement>(null)
@@ -167,7 +168,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
             <HistoricalReplay key={m.model_id+historical.patient_ref} model={m.model_id} patientRef={historical.patient_ref} integrity={stage===4} index={replayIndex} setIndex={setReplayIndex}/> :
             <Notice tone="amber">Historical replay requires the prepared local calibration sample. You can continue to the synthetic experiment.</Notice>}</Reading>}</Reading>}
           {(stage===5 || stage===6) && <Suspense fallback={<Loading>Opening the live laboratory…</Loading>}><Lab presentation={stage===5?'signature':'universe'} paused={paused}/></Suspense>}
-          {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. On the 24 calibration demonstration stays, {calibrationAudit.crossings} of {calibrationAudit.scenarios} fault decisions crossed threshold. The policy requested verification for {calibrationAudit.requests} stays, leaving one automatic decision. On the independent 200-stay panel, V1 requested review for 172 stays. No development candidate qualified for testing.</Notice></div></>}</Reading>}
+          {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><HeldoutResults ev={ev}/><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. On the 24 calibration demonstration stays, {calibrationAudit.crossings} of {calibrationAudit.scenarios} fault decisions crossed threshold. The policy requested verification for {calibrationAudit.requests} stays, leaving one automatic decision. On the independent 200-stay panel, V1 requested review for 172 stays. No development candidate qualified for testing.</Notice></div></>}</Reading>}
           {stage===8 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Closing ev={ev}/>}</Reading>}
           </div>
       </div></div>

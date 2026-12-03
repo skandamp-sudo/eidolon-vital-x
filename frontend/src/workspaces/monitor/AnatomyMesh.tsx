@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import type {Vital} from '../../api/types'
+import { useEffect, useRef, useImperativeHandle, type RefObject } from 'react'
 
 // An original, fixed atlas mesh; the replay never changes this geometry.
 type Ring = [y:number, x:number, rx:number, rz:number, z?:number]
@@ -91,12 +92,22 @@ for(const side of [-1,1]){
   shell([[11,3,.6,.8,0],[13,4,3.4,6,0],[17,5,5.8,10,-1],[21,5,5.8,10,-1],[24,5,4.7,8,-2],[26,4,3,5,-3]],side)
 }
 const data=new Float32Array(vertices)
-const vertex=`attribute vec3 p,n; attribute float m; uniform float a,zoom; varying vec3 normal; varying float part;
+const vertex=`attribute vec3 p,n; attribute float m; uniform float a,zoom; varying vec3 normal,position; varying float part;
 void main(){float s=sin(a),c=cos(a); vec3 q=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z);
-normal=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);part=m;
+normal=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);part=m;position=p;
 gl_Position=vec4(q.x*zoom/175.,-(q.y-133.)*zoom/149.,-q.z/120.,1.);}`
-const fragment=`precision mediump float; varying vec3 normal; varying float part;
-void main(){vec3 n=normalize(normal);float diffuse=max(0.,dot(n,normalize(vec3(-.6,-.45,.8))));
+const fragment=`precision mediump float; uniform bool picking; varying vec3 normal,position; varying float part;
+void main(){
+if(picking){
+ float id=0.;
+ if(part==2.)id=1.;else if(part==1. || part==4.)id=2.;
+ else if(position.y<37.)id=3.;
+ else if(abs(position.x)>45. && position.y>126.)id=4.;
+ else if(abs(position.x)>25. && position.y<105.)id=position.x<0.?5.:6.;
+ if(id==0.)discard;
+ gl_FragColor=vec4(id*32./255.,0.,0.,1.);return;
+}
+vec3 n=normalize(normal);float diffuse=max(0.,dot(n,normalize(vec3(-.6,-.45,.8))));
 float rim=pow(1.-abs(n.z),1.6);float shine=pow(max(dot(n,normalize(vec3(-.3,-.24,1.))),0.),18.);
 vec3 color;float alpha=1.;
 if(part<.5){color=mix(vec3(.53,.46,.72),vec3(.80,.91,.90),diffuse);alpha=.27+.54*rim;}
@@ -107,10 +118,12 @@ else if(part<4.5)color=vec3(.19,.48,.46);
 else if(part<5.5)color=vec3(.95,.80,.65);else color=vec3(.69,.52,.73);
 gl_FragColor=vec4(color*(.66+.36*diffuse)+.10*shine+.07*rim,alpha);}`
 
-export default function AnatomyMesh({angle,zoom,onUnavailable}:{angle:number;zoom:number;onUnavailable:()=>void}){
+export default function AnatomyMesh({angle,zoom,layer,picker,onUnavailable}:{angle:number;zoom:number;layer:string;picker:RefObject<((x:number,y:number)=>Vital|null)|null>;onUnavailable:()=>void}){
   const ref=useRef<HTMLCanvasElement>(null)
+  const hit=useRef<((x:number,y:number)=>Vital|null)|null>(null)
+  useImperativeHandle(picker,()=>(x:number,y:number)=>hit.current?.(x,y)??null,[])
   const draw=useRef<((a:number,z:number)=>void)|null>(null)
-  const camera=useRef({angle,zoom})
+  const camera=useRef({angle,zoom,layer})
   useEffect(()=>{
     const canvas=ref.current
     if(!canvas)return
@@ -131,14 +144,29 @@ export default function AnatomyMesh({angle,zoom,onUnavailable}:{angle:number;zoo
       const loc=gl.getAttribLocation(program,key);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,key==='m'?1:3,gl.FLOAT,false,28,offset)
     }
     const orbit=gl.getUniformLocation(program,'a'),scale=gl.getUniformLocation(program,'zoom')
+    const pickUniform=gl.getUniformLocation(program,'picking')
     gl.enable(gl.DEPTH_TEST)
     draw.current=(a,z)=>{
       gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
       gl.uniform1f(orbit,a*Math.PI/180);gl.uniform1f(scale,z);gl.enable(gl.CULL_FACE);gl.frontFace(gl.CW)
       gl.disable(gl.BLEND);gl.depthMask(true)
-      gl.drawArrays(gl.TRIANGLES,skinCount,data.length/7-skinCount)
+      if(camera.current.layer!=='Shell')gl.drawArrays(gl.TRIANGLES,skinCount,data.length/7-skinCount)
       gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
-      gl.depthMask(false);gl.drawArrays(gl.TRIANGLES,0,skinCount);gl.depthMask(true)
+      gl.depthMask(false);if(camera.current.layer!=='Internal')gl.drawArrays(gl.TRIANGLES,0,skinCount);gl.depthMask(true)
+    }
+    // One color-ID pass per click, using the displayed geometry and camera. Restore before paint.
+    hit.current=(x,y)=>{
+      const rect=canvas.getBoundingClientRect()
+      if(!rect.width||!rect.height||gl.isContextLost())return null
+      const pixel=new Uint8Array(4)
+      gl.uniform1i(pickUniform,1)
+      draw.current?.(camera.current.angle,camera.current.zoom)
+      gl.readPixels(Math.min(canvas.width-1,Math.max(0,Math.floor((x-rect.left)/rect.width*canvas.width))),
+        Math.min(canvas.height-1,Math.max(0,Math.floor((rect.bottom-y)/rect.height*canvas.height))),1,1,gl.RGBA,gl.UNSIGNED_BYTE,pixel)
+      gl.uniform1i(pickUniform,0)
+      draw.current?.(camera.current.angle,camera.current.zoom)
+      const channels:Vital[]=['HR','Resp','Temp','O2Sat','SBP','MAP']
+      return pixel[3]===255 && pixel[0]%32===0?channels[pixel[0]/32-1]??null:null
     }
     const resize=()=>{
       const dpr=Math.min(window.devicePixelRatio||1,1.5)
@@ -152,6 +180,7 @@ export default function AnatomyMesh({angle,zoom,onUnavailable}:{angle:number;zoo
     return ()=>{
       observer.disconnect()
       canvas.removeEventListener('webglcontextlost',lost)
+      hit.current=null
       draw.current=null
       release()
       // StrictMode replays this effect with the same connected canvas. Only relinquish
@@ -159,6 +188,6 @@ export default function AnatomyMesh({angle,zoom,onUnavailable}:{angle:number;zoo
       queueMicrotask(()=>{if(!canvas.isConnected)gl.getExtension('WEBGL_lose_context')?.loseContext()})
     }
   },[onUnavailable])
-  useEffect(()=>{camera.current={angle,zoom};draw.current?.(angle,zoom)},[angle,zoom])
+  useEffect(()=>{camera.current={angle,zoom,layer};draw.current?.(angle,zoom)},[angle,zoom,layer])
   return <canvas ref={ref} className="absolute inset-0 h-full w-full" aria-hidden="true"/>
 }

@@ -12,17 +12,22 @@ type Speed = '1' | '2' | '4'
 const SPEEDS: { value: Speed; label: string }[] = [{ value: '1', label: '1×' }, { value: '2', label: '2×' }, { value: '4', label: '4×' }]
 
 export function ReplayControls({ tl, playable = true }: { tl: Timeline; playable?: boolean }) {
-  const { hour, setHour } = useApp()
-  const [wantPlay, setPlaying] = useState(false)
-  const [speed, setSpeed] = useState<Speed>('1')
+  const {hour,setHour,playing:wantPlay,setPlaying,speed,setSpeed,measurement}=useApp()
   const first = tl.hours[0] ?? 1
   const last = tl.hours[tl.hours.length - 1] ?? 1
   const playing = wantPlay && hour < last
   useEffect(() => {
-    if (!playing) return
-    const t = setTimeout(() => setHour(hour + 1), (reducedMotion() ? 900 : 550) / Number(speed))
+    if (!playable || !playing) return
+    const next=tl.hours[tl.hours.indexOf(hour)+1]
+    if(next==null)return
+    const t = setTimeout(() => {setHour(next);if(next===last)setPlaying(false)}, (reducedMotion() ? 900 : 550) / Number(speed))
     return () => clearTimeout(t)
-  }, [playing, hour, speed, setHour])
+  }, [playable, playing, tl.hours, hour, speed, setHour,last,setPlaying])
+  function jump(h:number){setPlaying(false);setHour(h)}
+  const after=tl.hours.filter(h=>h>hour)
+  const event=tl.flags.find(f=>f.measurement===measurement && f.hour>hour)
+  const nextReading=after.find(h=>tl.vitals[measurement][tl.hours.indexOf(h)]!=null)
+  const nextCross=after.find(h=>{const i=tl.hours.indexOf(h),a=tl.risk[i-1],b=tl.risk[i];return a!=null&&b!=null&&(a>=tl.policy.threshold)!==(b>=tl.policy.threshold)})
   return (
     <div className="surface flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3">
       {playable && (
@@ -43,6 +48,11 @@ export function ReplayControls({ tl, playable = true }: { tl: Timeline; playable
           onChange={(e) => { setPlaying(false); setHour(Number(e.target.value)) }} aria-valuetext={`Hour ${hour} of ${last}`} />
         <span className="t-figure whitespace-nowrap text-right text-lg">{hour}<span className="t-small font-sans"> of {last}</span></span>
       </label>
+      <div className="syn-jumps">
+        <Button disabled={hour<=first} onClick={()=>jump(tl.hours[tl.hours.indexOf(hour)-1])}>Previous hour</Button><Button disabled={hour>=last} onClick={()=>jump(tl.hours[tl.hours.indexOf(hour)+1])}>Next hour</Button>
+        <Button disabled={!event} onClick={()=>event&&jump(event.hour)}>Next {measurement} flag</Button><Button disabled={nextReading==null} onClick={()=>nextReading!=null&&jump(nextReading)}>Next {measurement} reading</Button>
+        <Button disabled={nextCross==null} onClick={()=>nextCross!=null&&jump(nextCross)}>Next alert crossing</Button>
+      </div>
     </div>
   )
 }
@@ -60,8 +70,8 @@ export function MonitorWorkspace() {
 }
 
 function MonitorView({ tl }: { tl: Timeline }) {
-  const { hour, go } = useApp()
-  const [vital, selectVital] = useState<Vital>('HR')
+  const { hour, go,setHour,setPlaying } = useApp()
+  const {measurement:vital,setMeasurement:selectVital}=useApp()
   const [hover, setHover] = useState<number | null>(null)
   const i = indexAt(tl.hours, hour)
   const risk = i >= 0 ? tl.risk[i] : null
@@ -91,7 +101,7 @@ function MonitorView({ tl }: { tl: Timeline }) {
           <TimeChart title={`Model risk by hour for ${tl.patient_ref}, alert threshold ${pct(t)}`} hours={tl.hours} height={360}
             lines={[{ key: 'risk', label: 'Model risk', values: tl.risk, color: 'var(--teal-mark)', width: 2.75 }]}
             yDomain={[0, riskMax]} yFormat={(v) => pct(v, 1)} threshold={{ value: t, label: `threshold ${pct(t)}` }}
-            outcome={tl.dataset_label} revealTo={hour} cursor={hour} hoverHour={hover} onHoverHour={setHover} />
+            outcome={tl.dataset_label} revealTo={hour} cursor={hour} onSelectHour={h=>{setPlaying(false);setHour(h)}} hoverHour={hover} onHoverHour={setHover} />
           <p className="t-small prose-measure mt-3">
             Each hour’s estimate uses only measurements recorded up to that hour.
             {tl.dataset_label && ' The label lane is the dataset’s outcome annotation (positive from 6 h before sepsis onset). It is shown for research replay and is never an input to the model.'}
@@ -159,12 +169,13 @@ function MonitorView({ tl }: { tl: Timeline }) {
 function VitalPanel({ v, selected, tl, i, hour, hover, setHover, flags }: {
   selected: boolean; v: Vital; tl: Timeline; i: number; hour: number; hover: number | null; setHover: (h: number | null) => void; flags: Timeline['flags']
 }) {
+  const {setMeasurement,setHour,setPlaying}=useApp()
   const last = lastRecorded(tl.vitals[v], tl.hours, i)
   return (
-    <div className={`surface min-w-0 p-4 ${selected ? 'ring-2 ring-teal' : ''}`}>
+    <div onClick={()=>setMeasurement(v)} className={`surface min-w-0 p-4 ${selected ? 'ring-2 ring-teal' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold">{NAMES[v]}{selected && <span className="t-small ml-2">Selected</span>}</h3>
+          <h3 className="font-semibold"><button onClick={()=>setMeasurement(v)} aria-pressed={selected}>{NAMES[v]}</button>{selected && <span className="t-small ml-2">Selected</span>}</h3>
           <p className="t-small">{UNITS[v]}</p>
         </div>
         <div className="text-right">
@@ -181,7 +192,7 @@ function VitalPanel({ v, selected, tl, i, hour, hover, setHover, flags }: {
       <TimeChart compact title={`${NAMES[v]} by hour up to hour ${hour}`} hours={tl.hours} height={150}
         lines={[{ key: v, label: NAMES[v], values: tl.vitals[v], color: {HR:'var(--coral-ink)',Resp:'var(--orchid-ink)',O2Sat:'var(--turquoise-ink)',MAP:'var(--rose-ink)',SBP:'var(--peach-ink)',Temp:'var(--teal-mark)'}[v], width: 2 }]}
         revealTo={hour} cursor={hour} flags={flags} yFormat={(x) => x.toFixed(v === 'Temp' ? 1 : 0)}
-        hoverHour={hover} onHoverHour={setHover} />
+        onSelectHour={h=>{setPlaying(false);setHour(h)}} hoverHour={hover} onHoverHour={setHover} />
     </div>
   )
 }

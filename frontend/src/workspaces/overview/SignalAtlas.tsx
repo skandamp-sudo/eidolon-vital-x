@@ -1,5 +1,6 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import type { Timeline, Vital } from '../../api/types'
+import {useApp} from '../../state/context'
 import { NAMES, num, UNITS } from '../../lib/format'
 
 const channels: Vital[] = ['HR', 'MAP', 'SBP', 'O2Sat', 'Resp', 'Temp']
@@ -7,7 +8,7 @@ const channels: Vital[] = ['HR', 'MAP', 'SBP', 'O2Sat', 'Resp', 'Temp']
 /** A separate vertical scale per vital keeps the projection independent of unit choice.
  * Missing samples break the ribbon. Only contiguous observations are connected. */
 export function SignalAtlas({ tl, hour, onHour }: { tl: Timeline; hour: number; onHour: (hour: number) => void }) {
-  const [selected, setSelected] = useState<Vital>('HR')
+  const {measurement:selected,setMeasurement:setSelected}=useApp()
   const id = useId()
   const first = tl.hours[0], last = tl.hours.at(-1) ?? first
   const x = (h: number) => 44 + (h - first) / Math.max(1, last - first) * 266

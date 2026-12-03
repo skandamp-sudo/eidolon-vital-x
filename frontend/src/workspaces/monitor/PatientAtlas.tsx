@@ -3,6 +3,7 @@ import { VITALS, type Timeline, type Vital } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
 import { NAMES, UNITS, num, pct } from '../../lib/format'
 import { lastRecorded } from './timeline'
+import {useApp} from '../../state/context'
 import './patient-atlas.css'
 
 const Mesh = lazy(() => import('./AnatomyMesh'))
@@ -25,7 +26,10 @@ function FlatBody() {
 
 function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void;tl:Timeline;i:number}){
   const [flat,setFlat]=useState(false),[unavailable,setUnavailable]=useState(false)
-  const [angle,setAngle]=useState(10),[zoom,setZoom]=useState(1)
+  const {cameras,saveCamera}=useApp()
+  const [angle,setAngle]=useState(()=>cameras.current.body.angle),[zoom,setZoom]=useState(()=>cameras.current.body.zoom)
+  useEffect(()=>{saveCamera('body',angle,zoom)},[angle,zoom,saveCamera])
+  const [layer,setLayer]=useState('All layers'),[isolated,setIsolated]=useState(false)
   const orbitFrame = useRef(0)
   const stopOrbit = () => cancelAnimationFrame(orbitFrame.current)
   useEffect(() => () => cancelAnimationFrame(orbitFrame.current), [])
@@ -42,21 +46,22 @@ function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void
   }
   const fail=useCallback(()=>setUnavailable(true),[])
   const planar=flat||unavailable
-  const drag=useRef<{x:number;a:number}|null>(null)
+  const picker=useRef<((x:number,y:number)=>Vital|null)|null>(null)
+  const drag=useRef<{x:number;y:number;a:number;moved:boolean}|null>(null)
   const a=(planar?0:angle)*Math.PI/180,z=planar?1:zoom
   return <div className="patient-body-plate">
     <div className="atlas-caption"><span>Illustrative anatomical atlas</span><span>{planar?'Anterior · 2D':'Orbit · 3D'}</span></div>
     <div className="atlas-camera" onPointerDown={e=>{
       if(planar||e.target instanceof Element && e.target.closest('[data-pin]'))return
       stopOrbit()
-      e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,a:angle}
-    }} onPointerMove={e=>{if(drag.current)setAngle(Math.round(((drag.current.a+(e.clientX-drag.current.x)*.8+540)%360)-180))}}
-    onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
+      e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,a:angle,moved:false}
+    }} onPointerMove={e=>{if(drag.current && Math.hypot(e.clientX-drag.current.x,e.clientY-drag.current.y)>4){drag.current.moved=true;setAngle(Math.round(((drag.current.a+(e.clientX-drag.current.x)*.8+540)%360)-180))}}}
+    onPointerUp={e=>{if(drag.current&&!drag.current.moved){const v=picker.current?.(e.clientX,e.clientY);if(v&&(!isolated||v===selected))select(v)}drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
       <svg className="atlas-guides" viewBox="0 0 350 298" aria-hidden="true"><ellipse cx="175" cy="278" rx="48" ry="7"/><path d="M175 9v273 M117 278h116"/><circle cx="175" cy="124" r="85" strokeDasharray="1 7"/></svg>
-      {!planar && <Suspense fallback={null}><Mesh angle={angle} zoom={zoom} onUnavailable={fail}/></Suspense>}
+      {!planar && <Suspense fallback={null}><Mesh picker={picker} layer={layer} angle={angle} zoom={zoom} onUnavailable={fail}/></Suspense>}
       <svg viewBox="0 0 350 298" className="absolute inset-0 h-full w-full" role="group" aria-label="Illustrative anatomy measurement channels">
         {planar && <FlatBody/>}
-        {VITALS.map(v=>{
+        {VITALS.filter(v=>!isolated||v===selected).map(v=>{
           const [x,y,depth,tx,ty]=markers[v]
           const px=175+(x*Math.cos(a)+depth*Math.sin(a))*z,py=149+(y-133)*z
           const picked = v === selected
@@ -70,6 +75,7 @@ function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void
             aria-pressed={picked} onClick={()=>select(v)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(v)}}}>
             <rect x={tx-29} y={ty-16} width="58" height="32" fill="transparent"/>
             <path key={picked && !missing ? tl.hours[i] : v} className={picked && !missing ? "atlas-observed-path" : undefined} pathLength="1" d={`M${px},${py} L${(px+edge)/2},${ty} H${edge}`} fill="none" stroke="currentColor" opacity={picked ? 0.95 : 0.57}/>
+            <circle cx={px} cy={py} r="7" fill="transparent"/>
             <circle cx={px} cy={py} r={picked?4:2.7} fill={missing?'#10232d':'currentColor'} stroke="currentColor"/>
             {picked && <circle key={tl.hours[i]} cx={px} cy={py} r="8" className="atlas-active-ring" fill="none" stroke="currentColor"/>}
             <rect strokeDasharray={missing?'3 2':undefined} x={tx-23} y={ty-10} width="46" height="20" rx="5" className="pin-label" stroke="currentColor"/>
@@ -80,7 +86,10 @@ function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void
     </div>
     <div className="atlas-legend"><span>Heart</span><span>Lungs</span><span>Skeleton</span></div>
     <div className="atlas-controls">
+      <button type="button" aria-pressed={isolated} onClick={()=>setIsolated(!isolated)}>Isolate {selected}</button>
       {!planar && <>
+        <label>Layers <select value={layer} onChange={e=>setLayer(e.target.value)}>{['All layers','Internal','Shell'].map(l=><option key={l}>{l}</option>)}</select></label>
+        <button onClick={()=>{face(selected==='O2Sat'?38:selected==='SBP'?-25:10);setZoom(1.12)}}>Focus {selected}</button>
         <label>Rotate <input type="range" aria-label="Rotate anatomy" min="-180" max="180" value={angle} onChange={e=>{stopOrbit();setAngle(Number(e.target.value))}}/></label>
         {([['Front',0],['Side',90],['Rear',180]] as const).map(([name,target])=><button key={name} type="button" aria-pressed={angle===target} onClick={()=>face(target)}>{name} view</button>)}
         <label>Zoom <input type="range" aria-label="Zoom anatomy" min=".80" max="1.12" step=".01" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label>
@@ -91,14 +100,19 @@ function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void
 }
 
 export function PatientAtlas({tl,i,v,select}:{tl:Timeline;i:number;v:Vital;select:(v:Vital)=>void}){
+  const {setHour,setPlaying}=useApp()
+  const atlas=useRef<HTMLElement>(null)
+  const [screenMessage,setScreenMessage]=useState('')
   const [reference,setReference]=useState(0)
   const refIndex=Math.min(reference,i),hour=tl.hours[i]
   const current=tl.vitals[v][i],earlier=tl.vitals[v][refIndex],last=lastRecorded(tl.vitals[v],tl.hours,i)
   const flags=tl.flags.filter(f=>f.measurement===v),now=flags.filter(f=>f.hour===hour)
   const precision=v==='Temp'?1:0
-  return <section className="surface genesis-atlas overflow-hidden" aria-labelledby="atlas-h">
+  return <section ref={atlas} className="surface genesis-atlas overflow-hidden" aria-labelledby="atlas-h">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-5 py-3">
       <h2 id="atlas-h" className="t-heading">Patient signal atlas</h2>
+      {document.fullscreenEnabled && <button className="syn-button" onClick={()=>{const task=document.fullscreenElement===atlas.current?document.exitFullscreen():atlas.current?.requestFullscreen();task?.catch(()=>setScreenMessage('Full screen unavailable in this browser.'))}}>Toggle atlas fullscreen</button>}
+      {screenMessage && <small role="status">{screenMessage}</small>}
       <span className="t-small tabular">{tl.patient_ref} · Hour {hour}</span>
     </div>
     <div className="atlas-layout">
@@ -115,6 +129,7 @@ export function PatientAtlas({tl,i,v,select}:{tl:Timeline;i:number;v:Vital;selec
         <p className="t-small">{current!=null?`Recorded at hour ${hour}`:last?`Last recorded ${num(last.v,precision)} ${UNITS[v]} at hour ${hour-last.age}`:'No earlier observation'} · {now.length?now.map(f=>f.kind).join(', '):'No integrity flag'}</p>
         <TimeChart title={`${NAMES[v]} selected channel history`} hours={tl.hours} lines={[{key:v,label:NAMES[v],values:tl.vitals[v],color:'var(--teal-mark)'}]}
           height={135} compact cursor={hour} revealTo={hour} flags={flags} yFormat={x=>x.toFixed(precision)}/>
+        <label className="syn-time">Patient hour {hour}<input type="range" aria-label="Atlas patient hour" min={0} max={tl.hours.length-1} value={i} onChange={e=>{setPlaying(false);setHour(tl.hours[Number(e.target.value)])}}/></label>
         <div className="channel-board" aria-label="Recorded vital signs">{VITALS.map(m=><button key={m} type="button" aria-pressed={m===v} onClick={()=>select(m)}>
           <small>{NAMES[m]}</small><strong>{tl.vitals[m][i]==null?'No reading':num(tl.vitals[m][i],m==='Temp'?1:0)} <em>{tl.vitals[m][i]!=null && UNITS[m]}</em></strong></button>)}</div>
         <label className="t-small mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-3">Compare with hour
@@ -126,6 +141,6 @@ export function PatientAtlas({tl,i,v,select}:{tl:Timeline;i:number;v:Vital;selec
         </label>
       </div>
     </div>
-    <p className="t-small border-t border-line px-5 py-2">Illustrative anatomy. Dashed tags mark missing readings. An exclamation mark indicates an integrity warning. The figure is independent of patient anatomy and physiology.</p>
+    <p className="t-small border-t border-line px-5 py-2">Pick the heart, lungs or a measurement site to inspect a channel. Illustrative anatomy. Dashed tags mark missing readings. An exclamation mark indicates an integrity warning. The figure is independent of patient anatomy and physiology.</p>
   </section>
 }

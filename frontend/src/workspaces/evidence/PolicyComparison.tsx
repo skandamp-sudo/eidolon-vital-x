@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import development from '../../../../experiments/equilibrium/development.json'
 import { pct } from '../../lib/format'
 
@@ -7,10 +8,14 @@ const labels = {
 }
 
 export function PolicyComparison() {
+  const [rule,setRule]=useState<keyof typeof labels>('A')
+  const row=development.policies[rule]
   return <section className="research-plate space-y-4" aria-labelledby="policy-comparison">
     <p className="research-label">Exploratory calibration study · {development.stays} additional stays</p>
     <h2 id="policy-comparison">What did fewer reviews cost?</h2>
     <p>Each stay contributed one hour and 36 simulated faults. The crossing-only rule kept all {development.induced} newly incorrect decisions in review, but many more already-incorrect predictions remained automatic. No candidate met the prespecified selection criteria.</p>
+    <label className="syn-field">Inspect review policy <select value={rule} onChange={e=>setRule(e.target.value as typeof rule)}>{Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+    <p>{row.requests} reviews · {pct(row.coverage.point,2)} automatic coverage · {row.retained_errors} incorrect of {row.retained_scorable} retained fault decisions · {row.missed} newly wrong decisions missed.</p>
     <div className="overflow-x-auto"><table className="w-full text-left text-sm">
       <caption className="text-left font-semibold">Verification workload and errors on retained fault decisions</caption>
       <thead><tr>{['Rule','Reviews','Automatic coverage','New errors missed','Retained error'].map(h=><th scope="col" key={h}>{h}</th>)}</tr></thead>

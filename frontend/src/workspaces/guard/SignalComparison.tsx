@@ -38,7 +38,7 @@ export function SignalComparison({tl,hour,selectHour,channel,selectChannel}:Prop
             </label>
             <strong className="tabular text-sm">{reading==null?'No reading':`${num(reading,v==='Temp'?1:0)} ${UNITS[v]}`}</strong>
           </div>
-          <TimeChart compact title={`${NAMES[v]} signal with integrity flags`} hours={tl.hours} height={130}
+          <TimeChart onSelectHour={h=>{selectChannel(v);selectHour(h)}} compact title={`${NAMES[v]} signal with integrity flags`} hours={tl.hours} height={130}
             lines={[{key:v,label:NAMES[v],values:tl.vitals[v],color:track===0?'var(--teal-mark)':'var(--ink-muted)'}]}
             cursor={hour} revealTo={hour} onHoverHour={setHover} hoverHour={hover} flags={flags} yFormat={n=>n.toFixed(v==='Temp'?1:0)}/>
         </div>

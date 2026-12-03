@@ -6,14 +6,14 @@ import { pct } from '../../lib/format'
 import { crossing, faultLabel } from './scenarioView'
 
 type Props = {
-  scenarios: Scenario[]; report: StabilityReport; selected: Scenario; choose: (s: Scenario) => void
+  visibleFamily?:string; scenarios: Scenario[]; report: StabilityReport; selected: Scenario; choose: (s: Scenario) => void
 }
 const FAMILY_INK: Record<string,string> = {Dropout:'var(--orchid-ink)', Stuck:'var(--peach-ink)', 'Under-read':'var(--turquoise-ink)', 'Over-read':'var(--rose-ink)', Drift:'var(--teal-mark)', Spike:'var(--coral-ink)'}
 const INITIAL = -0.73
 const FAULT_ABBREV: Record<string,string> = {Dropout:'Drop', Stuck:'Stuck','Under-read':'−15%','Over-read':'+15%',Drift:'Drift',Spike:'Spike'}
 
 type Camera = {angle:number;zoom:number;setAngle:Dispatch<SetStateAction<number>>;setZoom:Dispatch<SetStateAction<number>>}
-export function SpatialPlot({ scenarios, report, selected, choose, angle, zoom, setAngle, setZoom }: Props & Camera) {
+export function SpatialPlot({ scenarios, report, selected, choose, visibleFamily, angle, zoom, setAngle, setZoom }: Props & Camera) {
   const animation=useRef(0)
   useEffect(()=>()=>cancelAnimationFrame(animation.current),[])
   function orbit(target:number) {
@@ -69,11 +69,12 @@ export function SpatialPlot({ scenarios, report, selected, choose, angle, zoom, 
         return <g key={fraction}><line x1={p.x-4} x2={p.x} y1={p.y} y2={p.y} stroke="var(--ink-muted)"/><text x={p.x-8} y={p.y+3} textAnchor="end">{pct(v,1)}</text></g>
       })}
       {nodes.map(({s,base,top,v})=>{
-        if(v==null)return null
+        if(v==null || (visibleFamily && faultLabel(s)!==visibleFamily))return null
         const active=s.id===selected.id
         const crossed=crossing(v,report) === true
         const c=FAMILY_INK[faultLabel(s)]
-        return <g key={s.id} data-scenario={s.id} onClick={()=>choose(s)} style={{cursor:'pointer'}} aria-hidden="true">
+        return <g key={s.id} role="button" tabIndex={0} aria-label={s.measurement+' '+faultLabel(s)+' '+pct(v,3)} aria-pressed={active}
+          onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(s)}}} data-scenario={s.id} onClick={()=>choose(s)} style={{cursor:'pointer'}}>
           <title>{s.measurement} · {faultLabel(s)} · {pct(v,3)}</title>
           <ellipse cx={base.x+2} cy={base.y+1} rx="8" ry="2.5" fill={c} opacity=".22"/>
           <path d={`M${base.x-3.5} ${base.y}V${top.y}l3.5 1v${base.y-top.y}z`} fill={c} opacity={active ? .96:.76}/>
@@ -98,9 +99,9 @@ export function SpatialPlot({ scenarios, report, selected, choose, angle, zoom, 
   </>
 }
 
-export function ScenarioMatrix({ scenarios, report, selected, choose }: Props) {
+export function ScenarioMatrix({ scenarios, report, selected, choose, visibleFamily }: Props) {
   const measurements=[...new Set(scenarios.map(s=>s.measurement))]
-  const faults=[...new Set(scenarios.map(faultLabel))]
+  const faults=[...new Set(scenarios.map(faultLabel))].filter(f=>!visibleFamily||f===visibleFamily)
   return <div className="vx-matrix"><table><caption className="sr-only">Scenario risks by measurement and fault. Arrows indicate a change in alert decision.</caption>
     <thead><tr><th scope="col">Signal</th>{faults.map(f=><th key={f} scope="col">{f}</th>)}</tr></thead>
     <tbody>{measurements.map(m=><tr key={m}><th scope="row">{m}</th>{faults.map(f=>{
