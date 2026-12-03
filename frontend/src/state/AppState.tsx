@@ -44,7 +44,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const { model, connection } = probe
   const [patients, reloadPatients] = useLoad(api.patients)
   const [chosen, setChosen] = useState<string | null>(null)
-  const [loaded, setLoaded] = useState<{ ref: string; load: Load<Timeline> } | null>(null)
+  const [loaded, setLoaded] = useState<{ ref: string; modelId: string; attempt: number; load: Load<Timeline> } | null>(null)
   const [hour, setHour] = useState(1)
 
   useEffect(() => {
@@ -62,11 +62,11 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     let live = true
     api.timeline(modelId, selected).then((data) => {
       if (!live) return
-      setLoaded({ ref: selected, load: { state: 'ready', data } })
+      setLoaded({ ref: selected, modelId, attempt, load: { state: 'ready', data } })
       setHour(data.hours[data.hours.length - 1] ?? 1)
-    }, (e) => live && setLoaded({ ref: selected, load: errorOf(e) }))
+    }, (e) => live && setLoaded({ ref: selected, modelId, attempt, load: errorOf(e) }))
     return () => { live = false }
-  }, [modelId, selected])
+  }, [modelId, selected, attempt])
 
   const value = useMemo<Ctx>(() => ({
     route,
@@ -76,9 +76,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     model, connection, patients,
     reloadAll: () => { reloadModel(); reloadPatients() },
     selected, select: setChosen,
-    timeline: loaded && loaded.ref === selected ? loaded.load : selected && modelId ? { state: 'loading' } : null,
+    timeline: loaded && loaded.ref === selected && loaded.modelId === modelId && loaded.attempt === attempt ? loaded.load : selected && modelId ? { state: 'loading' } : null,
     hour, setHour,
-  }), [route, theme, model, connection, patients, reloadModel, reloadPatients, selected, loaded, modelId, hour])
+  }), [route, theme, model, connection, patients, reloadModel, reloadPatients, selected, loaded, modelId, attempt, hour])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

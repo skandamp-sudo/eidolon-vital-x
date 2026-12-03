@@ -1,0 +1,151 @@
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { api } from '../../api/client'
+import type { EvidenceSummary, Timeline } from '../../api/types'
+import { TimeChart } from '../../charts/TimeChart'
+import { Button, LoadError, Metric, Notice } from '../../components/ui/kit'
+import { activeOf } from '../../lib/evidence'
+import { fixed, NAMES, pct } from '../../lib/format'
+import { useApp } from '../../state/context'
+import { useLoad, type Load, type Route } from '../../state/load'
+import { Pipeline } from '../core/Pipeline'
+import { StudyFigures } from '../evidence/StudyFigures'
+import './judge.css'
+
+const Lab = lazy(() => import('../lab/LabWorkspace').then(module => ({ default: module.LabWorkspace })))
+const STAGES: { title: string; workspace: Route; cue: string }[] = [
+  {title:'Can the measurement change the alert?',workspace:'overview',cue:'Start with the operating threshold. A small change around it can reverse the model’s alert decision.'},
+  {title:'Inside the prediction pipeline',workspace:'core',cue:'Select an operation to follow the recorded history from causal features to a calibrated prediction.'},
+  {title:'Three partitions, three purposes',workspace:'evidence',cue:'Point out which patients supplied training, calibration and the pending held-out evaluation.'},
+  {title:'Replay a calibration stay',workspace:'monitor',cue:'Move the hour control. The curve reveals only estimates available through the selected hour.'},
+  {title:'Inspect signal integrity',workspace:'guard',cue:'Step to a flagged hour. Read the observed pattern before offering an explanation.'},
+  {title:'Change one sensor reading',workspace:'lab',cue:'Run the temperature under-read on a copy of SYN-002. Compare both returned estimates with the same operating threshold.'},
+  {title:'Explore the risk landscape',workspace:'lab',cue:'Inspect one of the controlled faults, then move to another hour to compare the model’s sensitivity.'},
+  {title:'What the evidence supports',workspace:'evidence',cue:'Compare the development metrics. Point out the limits of calibration and simulated faults.'},
+  {title:'What would justify a clinical study?',workspace:'evidence',cue:'Close with the open research questions: generalization, verification burden and uncertainty.'},
+]
+
+function Loading({ children }: { children: string }) {
+  return <p className="surface p-6" role="status">{children}</p>
+}
+
+function Reading<T>({ load, retry, children }: { load: Load<T>; retry: () => void; children: (data:T) => React.ReactNode }) {
+  if (load.state==='error') return <LoadError message={load.message} status={load.status} onRetry={retry}/>
+  if (load.state==='loading') return <Loading>Loading research data…</Loading>
+  return <>{children(load.data)}</>
+}
+
+function HistoricalReplay({ patientRef, model, integrity, index, setIndex }: {
+  patientRef:string; model:string; integrity:boolean; index:number; setIndex:(v:number)=>void
+}) {
+  const [timeline,retry] = useLoad(()=>api.timeline(model,patientRef),[model,patientRef])
+  return <Reading load={timeline} retry={retry}>{tl=><ReplayChart tl={tl} index={index} setIndex={setIndex} integrity={integrity}/>}</Reading>
+}
+
+function ReplayChart({ tl, index, setIndex, integrity }: {tl:Timeline;index:number;setIndex:(v:number)=>void;integrity:boolean}) {
+  const i=Math.min(index,tl.hours.length-1)
+  const hour=tl.hours[i]
+  if (hour==null) return <Notice tone="amber">The calibration stay has no recorded hours.</Notice>
+  const flags=tl.flags.filter(f=>f.hour===hour && f.origin==='observed')
+  const next=tl.flags.find(f=>f.hour>hour && f.origin==='observed')
+  return <section className="judge-replay">
+    <header><div><p className="research-label">Calibration replay</p><b>{tl.patient_ref}</b></div><div><p className="research-label">Risk at hour {hour}</p><b>{pct(tl.risk[i])}</b></div></header>
+    <TimeChart title="Recorded calibrated risk through the selected hour" hours={tl.hours} lines={[{key:'risk',label:'Risk',values:tl.risk,color:'var(--teal-mark)'}]} revealTo={hour} cursor={hour} threshold={{value:tl.policy.threshold,label:'Alert threshold'}} height={174} yFormat={v=>pct(v,1)} />
+    <label className="judge-hour">Hour {hour}<input aria-label="Judge replay hour" type="range" min={0} max={tl.hours.length-1} value={i} onChange={e=>setIndex(Number(e.target.value))}/><span>{tl.hours.at(-1)} h</span></label>
+    {integrity && <div className="mt-3"><div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Observed flags at hour {hour}</h3>{next && <Button onClick={()=>setIndex(tl.hours.indexOf(next.hour))}>Next flagged hour</Button>}</div>
+      {flags.length ? <ul className="mt-2 divide-y divide-line">{flags.map((f,n)=><li className="py-1.5" key={n}><strong>{NAMES[f.measurement] ?? f.measurement} · {f.kind}</strong><span className="t-small block">{f.detail}</span></li>)}</ul> : <p className="t-small">No observed flags at this hour.</p>}</div>}
+  </section>
+}
+
+function Opening({ ev }: {ev:EvidenceSummary}) {
+  const active=activeOf(ev)
+  return <div className="judge-opening">
+    <div><p className="research-label">Experimental alert threshold</p><strong>{pct(active?.policy?.threshold,3)}</strong><p className="t-small break-all">{active?.model_id ?? 'Model unavailable'}</p></div>
+    <div><h3>Would the decision hold?</h3><p>One copy of a stay keeps its recorded measurements. A second copy receives a controlled sensor fault. The same calibrated model scores both.</p><p className="t-small mt-3">Research prototype · Clinical benefit remains unmeasured.</p></div>
+  </div>
+}
+
+function Closing({ev}:{ev:EvidenceSummary}) {
+  const model=activeOf(ev)
+  return <div className="judge-opening"><div><p className="research-label">Held-out evaluation</p><h3>{ev.test_evaluation==='pending'?'Pending':'Reported'}</h3><p>Judge the system on a sealed patient partition using the frozen policy.</p></div>
+    <div><h3>What needs measuring</h3><ul className="list-disc space-y-2 pl-5"><li>How well scores generalize to new patients.</li><li>How much verification the policy asks of an operator.</li><li>How patient-level uncertainty affects each result.</li></ul>
+    {model?.policy && <p className="t-small mt-4">Frozen alert threshold {pct(model.policy.threshold,3)} · Instability margin {pct(model.policy.instability_delta,3)}</p>}</div></div>
+}
+
+export default function JudgeExperience({onClose}:{onClose:()=>void}) {
+  const app=useApp()
+  const [stage,setStage]=useState(0)
+  const [paused,setPaused]=useState(false)
+  const [replayIndex,setReplayIndex]=useState(1)
+  const [fullError,setFullError]=useState('')
+  const [fullscreen,setFullscreen]=useState(false)
+  const [evidence,reloadEvidence]=useLoad(api.evidence)
+  const [dataset,reloadDataset]=useLoad(api.dataset)
+  const dialog=useRef<HTMLDialogElement>(null)
+  const scene=useRef<HTMLDivElement>(null)
+  const didFullscreen=useRef(false)
+  const current=STAGES[stage]
+  const historical=app.patients.state==='ready'?app.patients.data.historical[0]:undefined
+  useEffect(()=>{
+    const element=dialog.current
+    const focused=document.activeElement
+    element?.showModal()
+    const update=()=>setFullscreen(Boolean(document.fullscreenElement))
+    document.addEventListener('fullscreenchange',update)
+    return ()=>{
+      document.removeEventListener('fullscreenchange',update)
+      element?.close()
+      if(didFullscreen.current && document.fullscreenElement) void document.exitFullscreen().catch(()=>{})
+      if(focused instanceof HTMLElement && focused.isConnected) focused.focus()
+    }
+  },[])
+  useEffect(()=>{scene.current?.scrollTo(0,0)},[stage])
+  const advance=(by:number)=>setStage(s=>Math.max(0,Math.min(STAGES.length-1,s+by)))
+  const retry=()=>{app.reloadAll();reloadEvidence();reloadDataset()}
+  const openWorkspace=()=>{
+    if((stage===3 || stage===4) && historical) app.select(historical.patient_ref)
+    app.go(current.workspace);onClose()
+  }
+  const toggleFullscreen=async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen()
+      else {await document.documentElement.requestFullscreen();didFullscreen.current=true}
+      setFullError('')
+    } catch {setFullError('Browser fullscreen is unavailable. The presentation still fills this window.')}
+  }
+  return <dialog className="judge-dialog" ref={dialog} aria-label="Judge experience" onCancel={e=>{e.preventDefault();onClose()}}
+    onKeyDown={e=>{
+      if(e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement || (e.target instanceof Element && e.target.closest('[role="radiogroup"],[role="slider"],[contenteditable="true"]'))) return
+      if(e.key==='p' || e.key==='P'){e.preventDefault();setPaused(p=>!p);return}
+      if(!paused && ['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advance(e.key==='ArrowRight'?1:-1)}
+    }}>
+    <header className="judge-bar"><div><span className="judge-brand">VITAL-X</span><span className="research-label">Judge experience</span></div>
+      <div>{document.fullscreenEnabled && <button type="button" onClick={()=>void toggleFullscreen()}>{fullscreen?'Window':'Fullscreen'}</button>}
+        <button type="button" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'Resume':'Pause'}</button><button type="button" onClick={onClose}>Exit</button></div>
+    </header>
+    <div className="judge-scroll" ref={scene}>
+      <div className="judge-content">
+        <div className="judge-heading"><span className="judge-number">{String(stage+1).padStart(2,'0')}<small> / 09</small></span>
+          <div><p className="research-label">{current.workspace} · guided presentation</p><h1>{current.title}</h1></div></div>
+        {fullError && <p role="status" className="t-small mb-3">{fullError}</p>}
+        {paused ? <section className="judge-paused"><h2>Presentation paused</h2><Button onClick={()=>setPaused(false)}>Resume this stage</Button></section> :
+          <div className="judge-stage" key={stage}>
+          <p className="judge-cue">{current.cue}</p>
+          {(app.connection==='offline' || app.model.state==='error') && <div className="mb-3 flex flex-wrap items-center gap-3" role="status"><span>{app.connection==='offline'?'API offline':'Model unavailable'}</span><Button onClick={retry}>Retry connection</Button></div>}
+          {stage===0 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Opening ev={ev}/>}</Reading>}
+          {stage===1 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Pipeline ev={ev}/>}</Reading>}
+          {stage===2 && <Reading load={dataset} retry={reloadDataset}>{d=><section className="research-plate"><p className="research-label">{d.dataset_version}</p><h2>{d.overall.patients.toLocaleString()} patient stays</h2><p>{d.overall.hourly_rows.toLocaleString()} hourly records from two hospitals. All observations for a stay follow the same partition assignment.</p>
+            <dl className="judge-splits">{(['train','calibration','test'] as const).map((part,i)=><Metric key={part} emphasis label={['Training','Calibration','Held-out'][i]} value={d.splits.detail[part].patients.toLocaleString()} note={['Grouped CV and fitting','Isotonic mapping and policy','Reserved for frozen evaluation'][i]}/>)}</dl></section>}</Reading>}
+          {(stage===3 || stage===4) && <Reading load={app.patients} retry={app.reloadAll}>{()=><Reading load={app.model} retry={app.reloadAll}>{m=>historical ?
+            <HistoricalReplay key={m.model_id+historical.patient_ref} model={m.model_id} patientRef={historical.patient_ref} integrity={stage===4} index={replayIndex} setIndex={setReplayIndex}/> :
+            <Notice tone="amber">Historical replay requires the prepared local calibration sample. You can continue to the synthetic experiment.</Notice>}</Reading>}</Reading>}
+          {(stage===5 || stage===6) && <Suspense fallback={<Loading>Opening the live laboratory…</Loading>}><Lab presentation={stage===5?'signature':'universe'}/></Suspense>}
+          {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. The demonstration uses engineering fault scenarios and retrospective data from two hospitals.</Notice></div></>}</Reading>}
+          {stage===8 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Closing ev={ev}/>}</Reading>}
+          </div>}
+      </div></div>
+    <footer className="judge-controls"><div><Button disabled={paused || stage===0} onClick={()=>advance(-1)}>Previous</Button>
+      <Button variant="primary" disabled={paused} onClick={()=>stage===8?onClose():advance(1)}>{stage===8?'Finish':'Next stage'}</Button></div>
+      <span className="judge-keys">← → stages · P pause · Esc exit</span><Button variant="quiet" onClick={openWorkspace}>Open {current.workspace}</Button>
+    </footer>
+  </dialog>
+}
