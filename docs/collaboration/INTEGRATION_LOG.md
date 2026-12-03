@@ -70,3 +70,8 @@ All three pull requests committed the unzipped package folder to the repository 
 ## Process note
 
 All three pull requests were merged by their authors without review, because `main` has no branch protection. Enabling "Require a pull request review before merging" on `main` would stop unreviewed merges. It is an operator decision and has not been changed.
+
+
+## Team-lead cleanup after b1c4815
+
+The three historic PRs and Jeevan's subsequent direct uploads remain in Git history. The authorized cleanup removed 54 files matching the old project at 562f66a, eight Kavana package files matching the original distribution, and ten Namratha package files. Two wording corrections in Namratha's copied task sheets already appear in the canonical task sheets. Jeevan's two later uploads at the assigned paths matched the distributed starters after line-ending normalization and had no production importers. Current contributor work begins from the canonical Phase 1 starters. The preceding deletion requests have been fulfilled by the team lead.
