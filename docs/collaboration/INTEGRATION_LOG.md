@@ -1,0 +1,53 @@
+# Integration log
+
+Each incoming contribution is reviewed here for correctness, security, temporal leakage and architectural fit before it is wired into the application. Teammates' commits are never rewritten. Corrections come as new commits from their authors.
+
+## 2026-12-03 review (main at `8a3ea31`)
+
+### Jeevan T G: PR #1 `jeevan/phase1-trend-features`
+
+| Item | Finding |
+|---|---|
+| Commit | `7c9cce8b16aca88dac563be8ff185feea67a50e5`, author Jeevan T G; merged by jeevan-stack as `e7e2768` |
+| Files | 54 files under a new top-level folder `eidolon-vital-x/` |
+| Content | A copy of the repository as of commit `562f66a` (Phase 0B), with Windows CRLF line endings. Ignoring line endings, it is identical to that commit. |
+| Expected (Phase 1 task) | `backend/src/vitalx/core/trend_features.py` and `backend/tests/test_trend_features.py` |
+| Trend features present | **No.** There is no trend-feature code anywhere in the commit. |
+| Security | No credentials, `.env` files, model binaries or patient data found. |
+| Leakage | Not applicable (no feature code). |
+| Effect on the app | None: the folder is outside the paths that tests, lint, type checks and the build use. All checks pass on `8a3ea31`. |
+| Status | **Not integrated: needs correction.** |
+
+Correction requested:
+1. In a new commit on a new branch, delete the `eidolon-vital-x/` folder (it duplicates old code and will confuse readers and search).
+2. Add the two Phase 1 files at the paths above, following `docs/collaboration/JEEVAN/PHASE-1/TASK.md`. Run `assert_causal` on the new features.
+3. Set `git config core.autocrlf input` (Windows) so files keep LF line endings.
+4. Open a pull request and wait for review before merging.
+
+### Kavana Y M: PR #2 `kavana/phase1-risk-status`
+
+| Item | Finding |
+|---|---|
+| Commit | `26c6039fbd5fe46765255a483f53718bd6e711cf`, author kavana305; merged by kavana305 as `8a3ea31` |
+| Files | 8 files under a new top-level folder `VITAL-X-KAVANA/`: the distributed task package |
+| `RiskStatus.tsx` | Identical to the starter. All five TODOs are open: `formatPercent` returns `''`, and the message and tone are empty. |
+| `IntegrityTimeline.tsx` | Identical to the Phase 2 starter |
+| Expected (Phase 1 task) | One file: `frontend/src/components/risk/RiskStatus.tsx`, with the TODOs completed |
+| Security | No credentials or data. The package's own guide files are now public in the repository; they contain no secrets. |
+| Effect on the app | None: the folder is outside `frontend/src`, so the build and type checks pass. |
+| Status | **Not integrated: needs correction.** |
+
+Correction requested:
+1. In a new commit on a new branch, move your work to `frontend/src/components/risk/RiskStatus.tsx` and complete TODO 1–5 (`docs/collaboration/KAVANA/PHASE-1/TASK.md`).
+2. Delete the `VITAL-X-KAVANA/` folder from the repository in the same pull request.
+3. Run `npm run build` and `npm run lint` in `frontend/` before pushing.
+4. Open a pull request and wait for review before merging.
+5. Integration point when ready: `frontend/src/workspaces/monitor/MonitorWorkspace.tsx` has a marked inline readout that `RiskStatus` replaces.
+
+### Namratha G R
+
+No incoming branch or pull request as of this review.
+
+## Process note
+
+Both pull requests were merged by their authors without review, because `main` has no branch protection. Enabling "Require a pull request review before merging" on `main` would stop unreviewed merges. It is an operator decision and has not been changed.

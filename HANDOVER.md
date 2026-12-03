@@ -24,6 +24,8 @@ Teammates' official-phase tasks are in `docs/collaboration/<NAME>/PHASE-n/`. **D
 
 The organizers' three **official competition phases** are tracked separately in [docs/collaboration/README.md](docs/collaboration/README.md).
 
+Teammate contribution reviews are in [docs/collaboration/INTEGRATION_LOG.md](docs/collaboration/INTEGRATION_LOG.md). As of 2026-12-03, PR #1 (Jeevan) and PR #2 (Kavana) are merged into `main` but contain no working implementation, so they are not wired in. Their top-level `eidolon-vital-x/` and `VITAL-X-KAVANA/` folders are inert and await removal by their authors.
+
 ## Code map
 
 | Path | What it does |
