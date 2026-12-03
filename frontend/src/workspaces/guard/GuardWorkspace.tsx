@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { api } from '../../api/client'
-import { VITALS, type GuardConfig, type IntegrityFlag, type IntegrityKind, type Timeline } from '../../api/types'
+import { VITALS, type GuardConfig, type IntegrityFlag, type IntegrityKind, type Timeline, type Vital } from '../../api/types'
+import { SignalComparison } from './SignalComparison'
 import { PatientPicker } from '../../components/shell/PatientDrawer'
 import { Icon, Notice, Pill, Section, Skeleton } from '../../components/ui/kit'
 import { indexAt, NAMES, num, UNITS, useWidth } from '../../lib/format'
@@ -33,6 +34,7 @@ export function GuardWorkspace() {
 
 function GuardView({ tl }: { tl: Timeline }) {
   const { hour, setHour } = useApp()
+  const [channel, selectChannel] = useState<Vital>('Temp')
   const counts = useMemo(() => {
     const c: Record<string, Record<string, number>> = {}
     for (const v of VITALS) c[v] = { missing: 0, stale: 0, frozen: 0 }
@@ -46,16 +48,17 @@ function GuardView({ tl }: { tl: Timeline }) {
       <SourceNotice tl={tl} />
       <ReplayControls tl={tl} playable={false} />
       {/* Integration slot: Kavana's IntegrityTimeline
-          (frontend/src/components/integrity/IntegrityTimeline.tsx, official phase 1) can replace
+          (frontend/src/components/integrity/IntegrityTimeline.tsx, official phase 2) can replace
           this matrix once merged. Inputs: flags, hours, selected hour, onSelectHour. */}
       <Section id="matrix-h" title="Integrity timeline"
-        description="One row per monitored vital, one column per hour. Select any column to see what was found at that hour."
+        description="Select a cell to inspect its measurement and hour. Use the channel selector and hour slider for keyboard inspection."
         actions={<MatrixLegend />}>
         <div className="surface p-4 sm:p-5">
-          <IntegrityMatrix tl={tl} hour={hour} onHour={setHour} />
+          <IntegrityMatrix tl={tl} hour={hour} onHour={setHour} channel={channel} onChannel={selectChannel} />
         </div>
       </Section>
 
+      <SignalComparison tl={tl} hour={hour} selectHour={setHour} channel={channel} selectChannel={selectChannel} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <section className="surface p-5 sm:p-6" aria-labelledby="ghour-h" aria-live="polite">
           <h2 id="ghour-h" className="t-heading">At hour {hour}</h2>
@@ -114,10 +117,11 @@ function GuardView({ tl }: { tl: Timeline }) {
 const ROW_H = 22
 const LABEL_W = 132
 
-function IntegrityMatrix({ tl, hour, onHour }: { tl: Timeline; hour: number; onHour: (h: number) => void }) {
+function IntegrityMatrix({ tl, hour, onHour, channel, onChannel }: { tl: Timeline; hour: number; onHour: (h: number) => void; channel: Vital; onChannel:(v:Vital)=>void }) {
+  const stripeId=useId().replace(/:/g,'')
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)
-  const W = Math.max(width, 300)
+  const W = Math.max(width, 220)
   const n = tl.hours.length
   const cw = (W - LABEL_W) / Math.max(n, 1)
   const H = VITALS.length * ROW_H + 26
@@ -129,7 +133,8 @@ function IntegrityMatrix({ tl, hour, onHour }: { tl: Timeline; hour: number; onH
     }
     return m
   }, [tl])
-  const col = (h: number) => LABEL_W + (h - (tl.hours[0] ?? 1)) * cw
+  const columnIndex = useMemo(() => new Map(tl.hours.map((h, i) => [h, i])), [tl.hours])
+  const col = (h: number) => LABEL_W + (columnIndex.get(h) ?? 0) * cw
   const step = Math.max(1, Math.ceil(n / Math.floor((W - LABEL_W) / 56)))
   const xt = tl.hours.filter((_, i) => i % step === 0)
   const shown = hover ?? hour
@@ -137,23 +142,31 @@ function IntegrityMatrix({ tl, hour, onHour }: { tl: Timeline; hour: number; onH
   function pick(e: React.MouseEvent<SVGRectElement>, commit: boolean) {
     const r = e.currentTarget.getBoundingClientRect()
     const i = Math.min(n - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * n)))
-    if (commit) onHour(tl.hours[i]); else setHover(tl.hours[i])
+    if (commit) {
+      const row=Math.min(VITALS.length-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*VITALS.length)))
+      onChannel(VITALS[row])
+      onHour(tl.hours[i])
+    } else setHover(tl.hours[i])
   }
 
   return (
     <div ref={ref} className="relative">
       <svg width={W} height={H} role="img" className="block select-none"
         aria-label={`Integrity flags for six vital signs over ${n} hours. The table "Across the whole stay" gives the same counts.`}>
+        <defs><pattern id={stripeId} width="4" height="4" patternUnits="userSpaceOnUse">
+          <rect width="4" height="4" fill="var(--amber-wash)" />
+          <path d="M-1 1L1 -1 M0 4L4 0 M3 5L5 3" stroke="var(--amber-ink)" strokeWidth="1.7"/>
+        </pattern></defs>
         {VITALS.map((v, r) => (
           <g key={v}>
-            <text x={0} y={r * ROW_H + ROW_H / 2} dy="0.32em" className="axis-text">{NAMES[v]}</text>
+            <text x={0} y={r * ROW_H + ROW_H / 2} dy="0.32em" className="axis-text" fontWeight={v===channel?700:400}>{NAMES[v]}</text>
             <rect x={LABEL_W} y={r * ROW_H + 2} width={W - LABEL_W} height={ROW_H - 4} rx={3} fill="var(--sunken)" />
             {tl.hours.map((h) => {
               const fl = byCell.get(`${v}@${h}`)
               if (!fl) return null
               const warn = fl.some((f) => f.kind !== 'missing')
               return <rect key={h} x={col(h) + (cw > 3 ? 0.5 : 0)} y={r * ROW_H + 2} width={Math.max(cw - (cw > 3 ? 1 : 0), 1)} height={ROW_H - 4}
-                className={warn ? 'flag-stale' : 'flag-missing'} opacity={warn ? 1 : 0.55} />
+                fill={fl.some(f=>f.kind==='frozen') ? `url(#${stripeId})` : warn ? 'var(--amber-mark)' : 'var(--missing)'} opacity={warn ? 1 : 0.65} />
             })}
           </g>
         ))}
@@ -171,7 +184,8 @@ function MatrixLegend() {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-ink-muted">
       <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-[var(--missing)] opacity-60" />Not recorded</li>
-      <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-amber-mark" />Stale or frozen</li>
+      <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-amber-mark" />Stale / other flag</li>
+      <li className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm" style={{background:'repeating-linear-gradient(135deg,var(--amber-ink) 0 2px,var(--amber-wash) 2px 4px)'}}/>Frozen</li>
       <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm border-2 border-ink" />Selected hour</li>
     </ul>
   )

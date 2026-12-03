@@ -5,6 +5,7 @@ import { PatientPicker } from '../../components/shell/PatientDrawer'
 import { Button, Icon, Notice, Pill, Section, Segmented } from '../../components/ui/kit'
 import { indexAt, NAMES, num, pct, reducedMotion, UNITS } from '../../lib/format'
 import { useApp } from '../../state/context'
+import { PatientAtlas } from './PatientAtlas'
 import { lastRecorded, useTimeline } from './timeline'
 
 type Speed = '1' | '2' | '4'
@@ -60,6 +61,7 @@ export function MonitorWorkspace() {
 
 function MonitorView({ tl }: { tl: Timeline }) {
   const { hour, go } = useApp()
+  const [vital, selectVital] = useState<Vital>('HR')
   const [hover, setHover] = useState<number | null>(null)
   const i = indexAt(tl.hours, hour)
   const risk = i >= 0 ? tl.risk[i] : null
@@ -75,6 +77,7 @@ function MonitorView({ tl }: { tl: Timeline }) {
       <PatientPicker />
       <SourceNotice tl={tl} />
       <ReplayControls tl={tl} />
+      {i >= 0 && <PatientAtlas key={tl.patient_ref} tl={tl} i={i} v={vital} select={selectVital} />}
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section className="surface min-w-0 p-5 sm:p-6" aria-labelledby="risk-h">
@@ -145,7 +148,7 @@ function MonitorView({ tl }: { tl: Timeline }) {
         description="Hover a chart to inspect that hour across all six. Ticks under each chart: grey means not recorded that hour; amber marks a stale or frozen pattern."
         actions={<FlagLegend />}>
         <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {VITALS.map((v) => <VitalPanel key={v} v={v} tl={tl} i={i} hour={hour} hover={hover} setHover={setHover} flags={byVital[v]} />)}
+          {VITALS.map((v) => <VitalPanel key={v} selected={v===vital} v={v} tl={tl} i={i} hour={hour} hover={hover} setHover={setHover} flags={byVital[v]} />)}
         </div>
       </Section>
       {tl.notes.length > 0 && <ul className="t-small list-disc space-y-1 pl-5">{tl.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
@@ -154,15 +157,15 @@ function MonitorView({ tl }: { tl: Timeline }) {
   )
 }
 
-function VitalPanel({ v, tl, i, hour, hover, setHover, flags }: {
-  v: Vital; tl: Timeline; i: number; hour: number; hover: number | null; setHover: (h: number | null) => void; flags: Timeline['flags']
+function VitalPanel({ v, selected, tl, i, hour, hover, setHover, flags }: {
+  selected: boolean; v: Vital; tl: Timeline; i: number; hour: number; hover: number | null; setHover: (h: number | null) => void; flags: Timeline['flags']
 }) {
   const last = lastRecorded(tl.vitals[v], tl.hours, i)
   return (
-    <div className="surface min-w-0 p-4">
+    <div className={`surface min-w-0 p-4 ${selected ? 'ring-2 ring-teal' : ''}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold">{NAMES[v]}</h3>
+          <h3 className="font-semibold">{NAMES[v]}{selected && <span className="t-small ml-2">Selected</span>}</h3>
           <p className="t-small">{UNITS[v]}</p>
         </div>
         <div className="text-right">

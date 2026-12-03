@@ -1,0 +1,15 @@
+.patient-body-plate{background-color:#10212b;background-image:linear-gradient(#30515b35 1px,transparent 1px),linear-gradient(90deg,#30515b35 1px,transparent 1px);background-size:30px 30px;color:#b9d3d9;display:flex;flex-direction:column;min-width:0;align-items:stretch;justify-content:center}
+.atlas-caption,.atlas-controls{display:flex;align-items:center;justify-content:space-between;gap:.65rem;padding:.65rem 1rem;font-size:.75rem}
+.atlas-caption{font-weight:650;letter-spacing:.035em}
+.atlas-camera{width:min(100%,380px);aspect-ratio:350/298;margin:auto;position:relative;touch-action:pan-y;cursor:grab}
+.atlas-camera:active{cursor:grabbing}
+.atlas-pin{color:#a5c4cc;cursor:pointer}
+.atlas-pin[data-picked=true],.atlas-pin:focus-visible{color:#67efdb}
+.atlas-pin[data-warning=true]{color:#f5c476}
+.atlas-pin:focus-visible rect{stroke-width:3}
+.atlas-active-ring{transform-box:fill-box;transform-origin:center;animation:atlas-read 500ms ease-out 1}
+@keyframes atlas-read{from{transform:scale(.6);opacity:.2}to{transform:scale(1);opacity:1}}
+.atlas-controls{border-top:1px solid #304650;flex-wrap:wrap}
+.atlas-controls label{display:flex;align-items:center;gap:.35rem}
+.atlas-controls input{width:50px;accent-color:#7de0d0}
+.atlas-controls button{padding:.15rem .45rem;border:1px solid #6d8990;border-radius:.3rem;color:white}
