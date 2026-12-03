@@ -1,3 +1,4 @@
+<!-- package JEEVAN revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Jeevan · Official Phase 2 · Challenge utility score and bootstrap confidence intervals
 
 **Goal:** implement the official PhysioNet 2019 **normalized utility score**, plus patient-level bootstrap confidence intervals for metrics. The core already has AUROC, AUPRC, Brier score and ECE in `vitalx/core/metrics.py`. Your module adds the challenge's own metric and the uncertainty around all of them.

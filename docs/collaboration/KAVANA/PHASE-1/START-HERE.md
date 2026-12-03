@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r2, source commit e3ffc9a -->
+<!-- package KAVANA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Kavana · Official Phase 1 · Risk status component
 
 > **This is the current official phase.** Do this work now.
@@ -16,4 +16,4 @@ Read these in order:
 
 **Starter status:** Measured at r2: the unfinished starter makes `npm run build` FAIL with TypeScript error TS6133 ('formatPercent', 'threshold', 'unavailable', 'unstable' declared but never read). This is expected and disappears once your TODOs use them.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r2, built from commit `e3ffc9a`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r3, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`.

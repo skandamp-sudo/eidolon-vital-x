@@ -5,7 +5,7 @@
 
 
 
-> **Package revision r2**, built from commit `e3ffc9a`. **Current official phase: 1.** Phases 2 and 3 are included for reading only; do not commit them until the team lead announces that phase.
+> **Package revision r3**, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`. **Current official phase: 1.** Phases 2 and 3 are included for reading only; do not commit them until the team lead announces that phase.
 
 Welcome! This package contains everything for **your own** contributions to EIDOLON VITAL-X, a research prototype that estimates early sepsis risk and checks how stable that estimate is when hospital sensors fail. It is not a clinical tool.
 

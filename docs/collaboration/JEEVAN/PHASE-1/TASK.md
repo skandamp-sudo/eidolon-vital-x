@@ -1,3 +1,4 @@
+<!-- package JEEVAN revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Jeevan · Official Phase 1 · Causal trend features
 
 **Goal:** add short-term trend features for vital signs (how much a vital rose or fell, its recent minimum and maximum) **without ever using future hours**. The core feature builder already provides last values and time since measurement; your module adds trends on top.

@@ -70,7 +70,9 @@ cd backend && PYTHONPATH=src uv run python -m vitalx.core.train --model hgb --tr
 cd backend && PYTHONPATH=src uv run python -m vitalx.core.policy --model-id hgb-fa94417d2666aacf
 ```
 
-Start the demo (two terminals, localhost only, no authentication):
+For Round 1 use [ROUND-1-DEMO.md](ROUND-1-DEMO.md) for calibration-isolated startup and the verified Chrome sequence.
+
+Start the general development demo (two terminals, localhost only, no authentication):
 
 ```bash
 cd backend && VITALX_ACTIVE_MODEL=hgb-fa94417d2666aacf PYTHONPATH=src uv run uvicorn vitalx.api.app:app --app-dir src --host 127.0.0.1 --port 8000
@@ -143,5 +145,5 @@ This shows the pipeline runs end to end on real data. **It is not a performance 
 
 **Before release:** cross-check every destination against the repository (and flag any file that already exists as an ownership conflict); place the starters in a clean worktree and run the build and tests, recording the *measured* starter result (expected failures included); extract each ZIP to a temp folder and check for the expected files, empty files, `.git`, `.env`, datasets, models, binaries, patient IDs and secrets; write `docs/collaboration/DISTRIBUTION-REPORT.md`. Never tell anyone to upload the whole repository, a ZIP or the distribution folder.
 
-Current release: **r2**, built from e3ffc9a; see [docs/collaboration/DISTRIBUTION-REPORT.md](docs/collaboration/DISTRIBUTION-REPORT.md).
+Current release: **r3**, built from 9b00e84; see [docs/collaboration/DISTRIBUTION-REPORT.md](docs/collaboration/DISTRIBUTION-REPORT.md).
 

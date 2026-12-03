@@ -1,4 +1,4 @@
-<!-- package NAMRATHA revision r2, source commit e3ffc9a -->
+<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Namratha · Official Phase 1 · API and schema validation tests
 
 > **This is the current official phase.** Do this work now.
@@ -16,4 +16,4 @@ Read these in order:
 
 **Starter status:** Measured at r2: the starter's 5 example tests pass. You add the remaining cases from TASK.md.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r2, built from commit `e3ffc9a`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r3, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`.

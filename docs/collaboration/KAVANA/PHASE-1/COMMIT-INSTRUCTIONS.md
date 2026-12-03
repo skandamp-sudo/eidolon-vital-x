@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r2, source commit e3ffc9a -->
+<!-- package KAVANA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Commit instructions · Kavana · Official Phase 1
 
 > **This is the current official phase.** Do this work now.
@@ -7,7 +7,7 @@ You commit from **your own** GitHub account, **@kavana305**. Nobody else may com
 
 ## The 11 steps
 
-1. **ZIP:** use `VITAL-X-KAVANA.zip`, revision r2, from the team Google Drive. Unzip it outside the repository folder.
+1. **ZIP:** use `VITAL-X-KAVANA.zip`, revision r3, from the team Google Drive. Unzip it outside the repository folder.
 2. **Phase folder:** open `PHASE-1/`.
 3. **Starter files:** complete these here before uploading:
    - `RiskStatus.tsx` → folder `frontend/src/components/risk/`

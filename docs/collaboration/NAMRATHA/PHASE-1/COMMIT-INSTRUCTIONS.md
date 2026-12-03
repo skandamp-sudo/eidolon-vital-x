@@ -1,4 +1,4 @@
-<!-- package NAMRATHA revision r2, source commit e3ffc9a -->
+<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Commit instructions · Namratha · Official Phase 1
 
 > **This is the current official phase.** Do this work now.
@@ -7,7 +7,7 @@ You commit from **your own** GitHub account, **@namrathagr2005**. Nobody else ma
 
 ## The 11 steps
 
-1. **ZIP:** use `VITAL-X-NAMRATHA.zip`, revision r2, from the team Google Drive. Unzip it outside the repository folder.
+1. **ZIP:** use `VITAL-X-NAMRATHA.zip`, revision r3, from the team Google Drive. Unzip it outside the repository folder.
 2. **Phase folder:** open `PHASE-1/`.
 3. **Starter files:** complete these here before uploading:
    - `__init__.py` → folder `backend/tests/qa/`

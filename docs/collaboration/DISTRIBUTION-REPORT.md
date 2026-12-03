@@ -1,3 +1,17 @@
+# Distribution report · revision r3
+
+Source commit `9b00e843d040521602f05fa5cf7828f9d5da4980`. Redistribute all three ZIPs. Each now includes its own distribution security report. Phase 1 tasks, destinations and acceptance criteria carry forward from r2.
+
+| Archive | Nonempty files | SHA-256 |
+|---|---:|---|
+| VITAL-X-KAVANA.zip | 21 | `7dcf06722c980dade1bc996a54482eaf9c46671cabb154500430e8e0c283ca65` |
+| VITAL-X-JEEVAN.zip | 24 | `2796884c704af3242c047c600a3671f1a65f4ab3f2072bfa100dcea846cfdec6` |
+| VITAL-X-NAMRATHA.zip | 23 | `6610665326a2cf30e6e9a4bcb586994bac481e3a9e1ff6409bfe28f1ee5832eb` |
+
+All files were extracted, compared with their source and checked for unexpected file types, credential patterns and patient references. The only record-shaped identifier is the existing validation example. New manifest destinations were vacant. In a clean source archive, the Phase 1 Python starters passed seven tests and the unfinished React starter produced five expected TS6133 errors. These results apply to the distributed starters. Independent implementations remain pending.
+
+## Archived r2 measurements
+
 # Distribution report · revision r2
 
 Built from commit `e3ffc9a` (AESTHESIS redesign) on 2026-12-03. **Current official phase: 1.** Phases 2 and 3 are included for reading only and are marked "do not commit yet".

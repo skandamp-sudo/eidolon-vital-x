@@ -1,3 +1,4 @@
+<!-- package JEEVAN revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Jeevan · Official Phase 3 · Experimental validation and reproducibility
 
 **Goal:** prove that someone else can rebuild our data and baseline results exactly, and document how. This is the evidence judges rely on.

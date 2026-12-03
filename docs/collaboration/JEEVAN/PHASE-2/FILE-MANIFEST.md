@@ -1,7 +1,7 @@
-<!-- package JEEVAN revision r2, source commit e3ffc9a -->
+<!-- package JEEVAN revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # File manifest · Jeevan · Official Phase 2
 
-Every path below was checked against the repository at commit `e3ffc9a`. Folders that don't exist yet are created by your upload.
+Every path below was checked against the repository at commit `9b00e843d040521602f05fa5cf7828f9d5da4980`. Folders that don't exist yet are created by your upload.
 
 | Local file (in this folder) | Required work | Exact destination in the repository | New or modified | Depends on | Acceptance | Verify with | Commit message |
 |---|---|---|---|---|---|---|---|

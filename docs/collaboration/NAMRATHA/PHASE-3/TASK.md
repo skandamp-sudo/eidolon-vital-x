@@ -1,3 +1,4 @@
+<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Namratha · Official Phase 3 · Security and regression suite
 
 **Goal:** a regression suite that locks in the security controls, plus a written security review. Your tests make sure later changes cannot silently remove a protection.

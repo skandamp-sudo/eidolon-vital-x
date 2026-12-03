@@ -1,3 +1,4 @@
+<!-- package KAVANA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
 # Kavana · Official Phase 1 · Risk status component
 
 **Goal:** a small React component that shows a patient's sepsis risk honestly. The most important rule: a **missing** risk or an **unstable** risk must never look reassuring.
