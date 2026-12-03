@@ -1,0 +1,116 @@
+{
+  "model_id": "hgb-fa94417d2666aacf",
+  "artifact_sha256": "0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8",
+  "split": "calibration",
+  "scope": "DRY RUN on the calibration partition: checks the runner. Not a performance estimate; the threshold and calibrator were fitted on these patients.",
+  "run_at_utc": "2026-12-03T10:54:11+00:00",
+  "threshold": 0.0166358595194085,
+  "patients": 6050,
+  "positive_from_hour_1": 65,
+  "subsets": {
+    "all": {
+      "patients": 6050,
+      "patient_level": {
+        "septic_patients": 440,
+        "septic_flagged_before_onset": 0.9568,
+        "median_lead_hours_first_alert": 34.0,
+        "non_septic_patients": 5610,
+        "non_septic_with_any_alert": 0.6979,
+        "non_septic_flagged_hours_per_24h": 5.557
+      },
+      "hour_level": {
+        "rows": 234037,
+        "positives": 4183,
+        "auroc": 0.8367,
+        "auprc": 0.1084,
+        "brier": 0.01658,
+        "ece": 0.0,
+        "at_threshold": {
+          "sensitivity": 0.8001,
+          "specificity": 0.7194,
+          "ppv": 0.0493,
+          "flagged_fraction": 0.2899
+        }
+      },
+      "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+    },
+    "hospital_A": {
+      "patients": 3050,
+      "patient_level": {
+        "septic_patients": 268,
+        "septic_flagged_before_onset": 0.9739,
+        "median_lead_hours_first_alert": 33.0,
+        "non_septic_patients": 2782,
+        "non_septic_with_any_alert": 0.7786,
+        "non_septic_flagged_hours_per_24h": 6.945
+      },
+      "hour_level": {
+        "rows": 118681,
+        "positives": 2560,
+        "auroc": 0.8219,
+        "auprc": 0.1129,
+        "brier": 0.01992,
+        "ece": 0.00108,
+        "at_threshold": {
+          "sensitivity": 0.8152,
+          "specificity": 0.657,
+          "ppv": 0.0498,
+          "flagged_fraction": 0.3531
+        }
+      },
+      "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+    },
+    "hospital_B": {
+      "patients": 3000,
+      "patient_level": {
+        "septic_patients": 172,
+        "septic_flagged_before_onset": 0.9302,
+        "median_lead_hours_first_alert": 36.0,
+        "non_septic_patients": 2828,
+        "non_septic_with_any_alert": 0.6185,
+        "non_septic_flagged_hours_per_24h": 4.176
+      },
+      "hour_level": {
+        "rows": 115356,
+        "positives": 1623,
+        "auroc": 0.8486,
+        "auprc": 0.1047,
+        "brier": 0.01315,
+        "ece": 0.00111,
+        "at_threshold": {
+          "sensitivity": 0.7763,
+          "specificity": 0.7831,
+          "ppv": 0.0486,
+          "flagged_fraction": 0.2248
+        }
+      },
+      "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+    },
+    "excluding_positive_from_hour_1": {
+      "patients": 5985,
+      "patient_level": {
+        "septic_patients": 375,
+        "septic_flagged_before_onset": 0.9547,
+        "median_lead_hours_first_alert": 42.5,
+        "non_septic_patients": 5610,
+        "non_septic_with_any_alert": 0.6979,
+        "non_septic_flagged_hours_per_24h": 5.557
+      },
+      "hour_level": {
+        "rows": 233482,
+        "positives": 3628,
+        "auroc": 0.8356,
+        "auprc": 0.1043,
+        "brier": 0.01447,
+        "ece": 0.00226,
+        "at_threshold": {
+          "sensitivity": 0.7924,
+          "specificity": 0.7194,
+          "ppv": 0.0427,
+          "flagged_fraction": 0.2885
+        }
+      },
+      "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+    }
+  }
+}

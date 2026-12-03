@@ -80,7 +80,8 @@ def derive(model_id: str) -> dict[str, Any]:
         "artifact_sha256": meta["artifact_sha256"],
         "derived_on": "calibration partition (hour level); test partition not used",
         "target_sensitivity": TARGET_SENSITIVITY,
-        "threshold": round(t, 6),
+        # exact value: isotonic outputs have ties, and rounding up would drop tied positives
+        "threshold": t,
         "operating_point_in_sample": operating_point(y, p, t),
         "instability_delta": round(hourly_change_quantile(p, groups, DELTA_QUANTILE), 6),
         "instability_delta_rule": f"q{int(DELTA_QUANTILE * 100)} of within-patient "

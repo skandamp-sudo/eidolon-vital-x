@@ -23,6 +23,14 @@ def test_threshold_meets_target_sensitivity():
             assert np.mean(p[y == 1] >= higher[0]) < target
 
 
+def test_threshold_with_ties_keeps_target():
+    # isotonic-style ties: many positives share the cut value exactly
+    y = np.array([1] * 10 + [0] * 10)
+    p = np.array([0.0166362] * 8 + [0.5, 0.6] + [0.01] * 10)
+    t = threshold_for_sensitivity(y, p, 0.8)
+    assert t == 0.0166362 and operating_point(y, p, t)["sensitivity"] == 1.0
+
+
 def test_threshold_rejects_bad_input():
     with pytest.raises(ValueError):
         threshold_for_sensitivity(np.zeros(3), np.zeros(3), 0.8)

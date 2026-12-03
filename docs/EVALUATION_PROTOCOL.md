@@ -36,7 +36,7 @@ From `python -m vitalx.core.policy` (`experiments/results/hgb-fa94417d2666aacf.p
 
 | Policy item | Rule | Value |
 |---|---|---|
-| Alert threshold | Highest calibrated risk that flags ≥ 80% of label-positive hours | **0.016636** |
+| Alert threshold | Highest calibrated risk that flags ≥ 80% of label-positive hours | **0.0166358595194085** (≈ 1.66%) |
 | In-sample operating point | sensitivity 0.800, specificity 0.719, PPV 0.049, flagged 29.0% of hours | (optimistic) |
 | Instability margin (`instability_delta`) | 95th percentile of within-patient hour-to-hour \|Δ calibrated risk\| | **0.019253** |
 
@@ -67,17 +67,34 @@ Both have scikit-learn 1.9.1, features `causal-v1` (82), seed 42, and isotonic c
 - Model selection used **3-fold** patient-grouped CV, not the 5 folds stated in the original protocol. This keeps CPU time within the hackathon budget, and the folds agree closely (AUROC range 0.012).
 - No hyperparameter search: both models use the fixed defaults in `core/config.py`. "Selection" is a choice between two fixed model families.
 
+### 1.7 Correction before the test split was opened (2026-12-03)
+
+The first policy files stored the threshold rounded to 6 decimals (0.016636). Isotonic calibration gives many hours identical risks, and the rounding moved the cut just above a large tie. At the stored value, hour-level sensitivity on the calibration partition was 0.794, not the stated 0.800. The policy now stores the exact threshold, and both policies were re-derived from the same development data. No test data was involved; the dry run in 1.8 reproduces the stated operating point.
+
+### 1.8 Runner dry run (calibration partition, not a performance estimate)
+
+`python -m vitalx.evidence.evaluate --model-id hgb-fa94417d2666aacf --split calibration --no-intervals` took 8 s and 1.0 GB. The threshold and calibrator were fitted on these patients, so these numbers check the runner and describe the policy; they are optimistic.
+
+| Subset | Patients | Hourly sensitivity / specificity | Septic flagged before onset | Non-septic flagged hours per 24 h |
+|---|---|---|---|---|
+| All | 6,050 | 0.800 / 0.719 | 0.957 | 5.56 |
+| Hospital A | 3,050 | 0.815 / 0.657 | 0.974 | 6.95 |
+| Hospital B | 3,000 | 0.776 / 0.783 | 0.930 | 4.18 |
+| Excluding positive from hour 1 (65 patients) | 5,985 | 0.792 / 0.719 | 0.955 | 5.56 |
+
+At this threshold, about 5.6 of every 24 hours raise an alert in a patient who never develops sepsis. That is a heavy alarm burden, and the test results should be read with it in mind.
+
 ## 2. Frozen test protocol
 
 ### 2.1 What is evaluated
 
 - Model `hgb-fa94417d2666aacf` (artifact SHA-256 above) with its calibrator.
-- Threshold 0.016636 and instability margin 0.019253, as recorded above.
-- Logistic regression `logistic-c4ee42bdf6e43ebe` is reported as a comparison baseline at its own calibration-derived threshold, computed the same way before test was opened: threshold **0.011307** and instability margin 0.011931. The in-sample operating point is sensitivity 0.813, specificity 0.618 and PPV 0.037. Sensitivity overshoots 0.80 because isotonic outputs have ties.
+- Threshold 0.0166358595194085 (stored unrounded) and instability margin 0.019253, as recorded above.
+- Logistic regression `logistic-c4ee42bdf6e43ebe` is reported as a comparison baseline at its own calibration-derived threshold, computed the same way before test was opened: threshold **0.011307014152407646** and instability margin 0.011931. The in-sample operating point is sensitivity 0.813, specificity 0.618 and PPV 0.037. Sensitivity overshoots 0.80 because isotonic outputs have ties.
 
 ### 2.2 How
 
-- One run of `vitalx.core.train.evaluate_holdout(model_id, ..., i_understand_this_uses_the_test_set=True)` per model, on the 6,051 test patients.
+- One run per model of `python -m vitalx.evidence.evaluate --model-id <id> --split test --i-understand-this-uses-the-test-set` on the 6,051 test patients. The runner refuses without the flag, refuses a second run (the result file `experiments/results/<id>.test.json` is the lock), and refuses until `vitalx.evidence.utility` (utility score and bootstrap, Jeevan's phase 2) exists, so the run is never partial.
 - No model, feature, threshold, calibrator or fault-panel change after the run.
 
 ### 2.3 Metrics reported (all of them, whatever they show)

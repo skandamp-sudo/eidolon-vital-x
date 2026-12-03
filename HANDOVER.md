@@ -100,7 +100,7 @@ Full detail, checksums and the frozen test protocol are in [docs/EVALUATION_PROT
 | Train CV AUROC, 3 patient-grouped folds (mean) | 0.790 | **0.820** |
 | Train CV AUPRC (mean; base rate ~0.018) | 0.081 | **0.095** |
 | Calibration partition, uncalibrated AUROC / AUPRC | 0.798 / 0.085 | 0.835 / 0.111 |
-| Policy threshold (80% hourly sensitivity, calibration) | 0.0113 | 0.0166 |
+| Policy threshold (80% hourly sensitivity, calibration; stored unrounded) | 0.0113 | 0.0166 |
 | Instability margin (q95 hourly risk change) | 0.0119 | 0.0193 |
 | Fit + CV + calibrate time / peak memory | 185 s / 3.0 GB | 200 s / 2.0 GB |
 
@@ -108,7 +108,7 @@ These are development numbers, not performance claims. Post-calibration metrics 
 
 ## Next actions (operator)
 
-1. Run the frozen test evaluation exactly as in EVALUATION_PROTOCOL.md section 2. It needs bootstrap CIs, the utility score and the patient-level metrics, none of which are implemented yet. Run it once and report everything.
+1. Frozen test evaluation: the runner `vitalx.evidence.evaluate` is built, tested and dry-run on calibration (EVALUATION_PROTOCOL.md 1.8). It is blocked on Jeevan's `vitalx.evidence.utility` (utility score and bootstrap). Once that is merged and reviewed, run the test split once per model, as in section 2, and report everything.
 2. Review the instability margin. At 0.019 it marks most assessments `verification_recommended` under the 36-fault panel. Any change must use development data only and happen before test is opened.
 3. Fault-panel magnitudes need a clinical or engineering source per fault (currently engineering choices, labelled as such).
 4. GUARD plausible ranges with cited sources (implausible, abrupt-change and drift detectors are off until then).
