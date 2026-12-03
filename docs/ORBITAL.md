@@ -1,18 +1,27 @@
 # ORBITAL · synthetic cloud demonstration
 
-**Hosted outcome, 3 December 2026.** [Open the prerecorded demonstration](https://eidolon-vital-x.vercel.app/). Vercel production deployment `dpl_CxzbuZePpeY5e32xWDGxut2bx2dR` serves the film, its explanation and stylesheet. A fresh signed-out Chrome session played the eight-second film at 375 pixels in the responsive layout. The HTTPS homepage, stylesheet and video matched the local files byte for byte. CSP and HSTS were present. The model, inference endpoints and historical data are absent from this deployment. [Live local operator console](http://127.0.0.1:4173/)
+[Open the live judge console](https://eidolon-vital-x.vercel.app/). Enter the privately issued judge pass, then choose **Open live console**. Visitors can play the labeled synthetic recording before signing in. Operators can recover the pass from their local `artifacts/orbital-access/judge-pass.txt`.
+
+## Hosted deployment on 3 December 2026
+
+| Component | Verified deployment |
+|---|---|
+| Vercel production | `dpl_7hefMXXwnFPKT51JXcn8y1kjeE7Z` |
+| Railway production | `elegant-creativity / vital-x-backend`, deployment `8699713d-33d6-4a59-879a-af15b969447a` |
+| Backend readiness | [HTTPS readiness endpoint](https://vital-x-backend-production.up.railway.app/readyz) |
+| Recording-only fallback | Vercel deployment `dpl_CxzbuZePpeY5e32xWDGxut2bx2dR` |
+
+The restricted Linux service verified the pinned files on its dedicated private volume. A private scoring check reproduced the signature before the origin was enabled. Anonymous requests to the public relay and backend model route returned HTTP 401. The production homepage returned HTTP 200 with CSP and HSTS. Railway confirmed the transfer SSH key was revoked. The operator removed both local key files and revoked the Vercel CLI's temporary testing credential.
 
 ## Hosting account and cost checks
 
-The existing Vercel Hobby and Railway Trial dashboards were authenticated. Vercel showed 77.18 MB of 10 GB deployment storage used before the upload. Railway showed $4.30 or nine days remaining, but rejected creation of a dedicated VITAL-X project because the plan's resource provisioning limit had been reached. A subsequent listing confirmed the same two preexisting projects. No new Railway service, volume, domain or artifact transfer resulted. No paid plan or add-on was enabled.
-
-For future access, use `vercel login` and `railway login` with the existing accounts. Before retrying live hosting, check that the workspace has an available project/service slot and private volume within its remaining allowance. Attach no resources to unrelated projects without explicit authorization. [Railway plan details](https://docs.railway.com/pricing/free-plan) · [Vercel spend controls](https://vercel.com/docs/spend-management)
+The deployment used Vercel Hobby and the existing Railway Trial project. The Railway dashboard showed about $4.30 of trial credit and nine days remaining at provisioning. The CLI later reported $0.7025 of workspace-wide usage for the current billing period. That figure includes other activity. A post-startup Railway sample measured 167 MB and 0.0018 vCPU against service limits of 1,024 MB and two vCPUs. Future availability depends on the remaining trial allowance. [Railway account usage](https://railway.com/account/usage)
 
 ## Reproduce the four-file recording deployment
 
 Create an empty staging folder. Copy [recorded.html](design/synapse/recorded.html) there as **index.html**, along with [recorded.css](design/synapse/recorded.css), [investigation.webm](design/synapse/investigation.webm) and the static [vercel.json](design/orbital/vercel.json). The explicit homepage rewrite maps the production root to the HTML file. Run `vercel deploy --dry --project eidolon-vital-x --scope skandamp-sudos-projects` from the staging folder and verify exactly four files before publishing. The production video SHA-256 is `15a12778444900d9c4c0e85e0c237bd82ba9cfb3905cdb7b2a25813804a9021e`.
 
-The sections below describe the prepared **live profile**. Hosted Linux execution and end-to-end inference still require a private Railway service.
+Use the four-file package when the operator needs to restore recording-only mode.
 
 ## Service boundary
 
@@ -27,8 +36,8 @@ Both platforms need the same **server-only** variables:
 
 ## Railway · vital-x-backend
 
-1. Create or select the service in the confirmed workspace, using this repository's **codex/orbital** branch, service root **backend**, one replica and the **Railpack** builder. Use the build/start and readiness values in [railway.toml](../backend/railway.toml). Check effective settings in deployment details. Where Railway requires dashboard configuration for a new service, enter the same values there. Keep public networking disabled during private verification. [Railpack Python](https://railpack.com/languages/python/) · [Railway configuration](https://docs.railway.com/config-as-code/reference)
-2. Choose a CPU limit within the existing allowance, initially up to one vCPU and 512 MiB RAM if available. A local macOS process exercising the two cases and full sweep peaked at approximately 153 MiB. Actual Linux usage must be measured on the private service. Configure `VITALX_ACTIVE_MODEL=hgb-fa94417d2666aacf`, `VITALX_PRIVATE_MODELS_DIR=/private-models` and `VITALX_DATA_DIR=/synthetic-only` (empty). The start command sets the numeric thread counts to one. It uses the restricted `vitalx.api.cloud:app` entry point.
+1. Create or select the service in the confirmed workspace, using this repository's **codex/orbital** branch, service root **backend**, one replica and the **Railpack** builder. Include [Procfile](../backend/Procfile) so Railpack detects the Python web entry point. Use the build/start and readiness values in [railway.toml](../backend/railway.toml). Check effective settings in deployment details. Where Railway requires dashboard configuration for a new service, enter the same values there. Keep public networking disabled during private verification. [Railpack Python](https://railpack.com/languages/python/) · [Railway configuration](https://docs.railway.com/config-as-code/reference)
+2. Choose a CPU limit within the existing allowance, initially up to one vCPU and 512 MiB RAM if available. A local macOS process exercising the two cases and full sweep peaked at approximately 153 MiB. The hosted Linux measurement is listed above. Configure `VITALX_ACTIVE_MODEL=hgb-fa94417d2666aacf`, `VITALX_PRIVATE_MODELS_DIR=/private-models` and `VITALX_DATA_DIR=/synthetic-only` (empty). The start command sets the numeric thread counts to one. It uses the restricted `vitalx.api.cloud:app` entry point.
 3. Attach a private volume at **/private-models**. Put exactly the three files listed below in the directory named **hgb-fa94417d2666aacf** on that volume. In the authenticated volume browser, verify the workspace, service and volume before selecting individual files from the operator checkout. If using the CLI, the upload form is `railway volume files --volume <volume-id> upload <one-local-file> /hgb-fa94417d2666aacf/<filename>`. This path is relative to the volume root. Inspect completion for each upload. [Authenticated volume commands](https://docs.railway.com/cli/volume)
 4. The service snapshots the allowlisted bytes in a private process directory, checks each size and frozen digest before deserialization, and requires the original scikit-learn version and calibrated model. An unavailable or mismatched artifact fails startup. Probe **/readyz** and **/healthz** inside Railway after startup. Verify credential rejection and synthetic predictions internally before enabling an HTTPS origin for the protected relay.
 
@@ -50,13 +59,15 @@ Inspect deployment protection on the actual account. Vercel announced free All D
 
 On the actual deployment, check HTTPS, CSP, rejected anonymous access to relay and backend, disabled interactive API docs and absence of historical patients. Confirm that evidence loads only for the expected frozen report. Compare local reference values below using real responses. Verify anatomy, replay time, integrity inspection, three pinned scores, Judge Experience, retry after API failure, both themes and a mobile viewport. Record the two actual domains, deployment identifiers, CPU/memory usage and remaining allowance before distributing the link.
 
-| SYN-002, hour 48 | Local cloud-profile result |
+| SYN-002, hour 48 | Hosted model result |
 |---|---|
 | Recorded risk and threshold | 3.707% and 1.663586% |
 | Temperature ×0.85 from hour 43 | 1.113%, verification recommended |
 | Heart rate and respiration ×0.85 from hour 43 | 3.388% and 2.285%, both stable under their respective fault |
 | Full 36-scenario sweep | 1.113%–4.259%, verification recommended |
 
-The preflight rehearsed the production frontend and real relay handler against an ephemeral loopback backend. The judge pass, synthetic replay, Guard, Lab comparison, guided signature, Evidence, mobile theme toggles and outage recovery worked. This run did not exercise provider TLS, serverless lifecycle, Railway Linux, volume permissions or billing.
+A fresh Chrome session exercised the production alias through the Vercel relay and Railway. It verified both synthetic patient choices in Monitor, training-fold inspection in Core, interactive anatomy, Guard inspector, 36-scenario Lab sweep, three pinned results, Evidence utility display and the guided signature experiment. A browser-intercepted relay failure exercised the retry control without interrupting the service. Both themes passed a 375-pixel viewport check. The signed-in relay returned 36 scores and the exact frozen threshold of 0.0166358595194085 for SYN-002 at hour 48.
+
+Railway CLI reported that the deployed `railway.toml` configuration remains supported until 1 January 2027. Migrate the deployment configuration before the next rebuild after that date.
 
 If a hosted gate fails, withdraw the online URL or disable its public domain, revoke credentials if appropriate, and use the labeled film or the unchanged local demonstration. The local recovery ref **recovery/pre-orbital** points to **6c48c5bbe0394f6daaf453933aa51567588f3cae**.

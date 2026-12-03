@@ -1,0 +1,1 @@
+web: OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src exec .venv/bin/python -m uvicorn vitalx.api.cloud:app --app-dir src --host 0.0.0.0 --port "$PORT" --lifespan on --workers 1 --no-access-log --no-proxy-headers --limit-concurrency 32 --timeout-keep-alive 5
