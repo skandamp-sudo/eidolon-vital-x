@@ -15,6 +15,6 @@ export function ChannelOrbit({tl}:{tl:Timeline|null}){
     <small>{last?'Last observed '+num(last.v,2)+' '+UNITS[measurement]+' at hour '+(hour-last.age):'No earlier observation'} · {flags?.map(f=>f.kind).join(', ')||'No reported flag'} · {tl.source}</small></>:<p>Observation unavailable</p>}
     {tl && latest?.model===tl.model_id && latest.patient===tl.patient_ref && latest.hour===hour && latest.measurement===measurement && <p className="syn-result">{latest.transformation} · {pct(latest.baseline,3)} → {pct(latest.risk,3)} · {latest.scope} verdict: {latest.verdict.replaceAll('_',' ')}</p>}
     <div className="syn-links"><button onClick={()=>go('monitor')}>Inspect anatomy →</button><button onClick={()=>go('guard')}>Inspect integrity →</button></div></div>
-    <div><p className="instrument-label">Local API activity</p>{events.slice(0,3).map(e=><div className="syn-log" key={e.id}><span>{e.operation}</span><span>{e.status}{e.status!=='Requested' && ' · '+e.ms+' ms'}</span></div>)}</div>
+    <div><p className="instrument-label">Research API activity</p>{events.slice(0,3).map(e=><div className="syn-log" key={e.id}><span>{e.operation}</span><span>{e.status}{e.status!=='Requested' && ' · '+e.ms+' ms'}</span></div>)}</div>
   </section>
 }

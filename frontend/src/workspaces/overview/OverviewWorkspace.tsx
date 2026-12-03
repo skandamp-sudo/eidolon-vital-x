@@ -58,7 +58,7 @@ export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => v
           <div className="atlas"><span className="instrument-label">Patient signal atlas</span><p>{timeline?.state==='error' ? timeline.message : model.state==='error' ? 'Model unavailable' : 'Loading recorded signals…'}</p></div>}
         <section className="surface p-5 sm:p-6" aria-labelledby="demo-h">
           <h2 id="demo-h" className="t-heading">Start with a demonstration case</h2>
-          <p className="t-small mt-1">Generated cases, not real patients. Historical stays are in the patient drawer.</p>
+          <p className="t-small mt-1">Generated cases for research demonstration.</p>
           {patients.state === 'loading' && <Skeleton className="mt-4 h-32" />}
           {patients.state === 'error' && <p className="mt-4 text-alert">{patients.message}</p>}
           {patients.state === 'ready' && (
@@ -75,7 +75,7 @@ export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => v
                   </button>
                 </li>
               ))}
-              <li className="t-small">{patients.data.historical.length} historical stays from the calibration partition are also available.</li>
+              {patients.data.historical.length>0 && <li className="t-small">{patients.data.historical.length} historical stays from the calibration partition are also available.</li>}
             </ul>
           )}
         </section>

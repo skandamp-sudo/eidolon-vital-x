@@ -43,8 +43,8 @@ export function PatientPicker() {
             <Button variant="quiet" label="Close" onClick={() => ref.current?.close()}>Close</Button>
           </div>
           <div className="px-5 pt-4">
-            <Segmented label="Case source" value={tab} onChange={setTab}
-              options={[{ value: 'synthetic', label: 'Synthetic' }, { value: 'historical', label: 'Historical' }]} />
+            {import.meta.env.PROD ? <p>Synthetic research cases</p> : <Segmented label="Case source" value={tab} onChange={setTab}
+              options={[{ value: 'synthetic', label: 'Synthetic' }, { value: 'historical', label: 'Historical' }]} />}
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">
             {patients.state === 'loading' && <div className="space-y-2"><Skeleton className="h-16" /><Skeleton className="h-16" /></div>}

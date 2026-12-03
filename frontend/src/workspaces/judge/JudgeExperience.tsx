@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import calibrationAudit from '../evidence/calibration-audit.json'
+import {hosted} from '../../api/judgeAccess'
 import { api } from '../../api/client'
 import type { EvidenceSummary, Timeline, Vital } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
@@ -21,7 +22,7 @@ const STAGES: { title: string; workspace: Route; cue: string }[] = [
   {title:'Can the measurement change the alert?',workspace:'overview',cue:'Start with the operating threshold. A small change around it can reverse the model’s alert decision.'},
   {title:'Inside the prediction pipeline',workspace:'core',cue:'Select an operation to follow the recorded history from causal features to a calibrated prediction.'},
   {title:'Explore the recorded body',workspace:'monitor',cue:'Rotate the illustrative anatomy. Select a channel to inspect its recorded value and measurement history.'},
-  {title:'Replay a calibration stay',workspace:'monitor',cue:'Move the hour control. The curve reveals only estimates available through the selected hour.'},
+  {title:hosted?'Replay a synthetic stay':'Replay a calibration stay',workspace:'monitor',cue:'Move the hour control. The curve reveals only estimates available through the selected hour.'},
   {title:'Inspect signal integrity',workspace:'guard',cue:'Step to a flagged hour. Read the observed pattern before offering an explanation.'},
   {title:'Change one sensor reading',workspace:'lab',cue:'Run the temperature under-read on a copy of SYN-002. Compare both returned estimates with the same operating threshold.'},
   {title:'Explore the risk landscape',workspace:'lab',cue:'Inspect one of the controlled faults, then move to another hour to compare the model’s sensitivity.'},
@@ -50,11 +51,11 @@ function ReplayChart({ tl, index, setIndex, integrity }: {tl:Timeline;index:numb
   const [channel,setChannel]=useState<Vital>('Temp')
   const i=Math.min(index,tl.hours.length-1)
   const hour=tl.hours[i]
-  if (hour==null) return <Notice tone="amber">The calibration stay has no recorded hours.</Notice>
+  if (hour==null) return <Notice tone="amber">This case has no recorded hours.</Notice>
   const flags=tl.flags.filter(f=>f.hour===hour && f.origin==='observed')
   const next=tl.flags.find(f=>f.hour>hour && f.origin==='observed')
   return <section className="judge-replay">
-    <header><div><p className="research-label">Calibration replay</p><b>{tl.patient_ref}</b></div><div><p className="research-label">Risk at hour {hour}</p><b>{pct(tl.risk[i])}</b></div></header>
+    <header><div><p className="research-label">{tl.source==='synthetic'?'Synthetic replay':'Calibration replay'}</p><b>{tl.patient_ref}</b></div><div><p className="research-label">Risk at hour {hour}</p><b>{pct(tl.risk[i])}</b></div></header>
     {integrity ? <IntegrityMatrix tl={tl} hour={hour} channel={channel} onChannel={setChannel} onHour={h=>setIndex(tl.hours.indexOf(h))}/> : <TimeChart title="Recorded calibrated risk through the selected hour" hours={tl.hours} lines={[{key:'risk',label:'Risk',values:tl.risk,color:'var(--teal-mark)'}]} revealTo={hour} cursor={hour} threshold={{value:tl.policy.threshold,label:'Alert threshold'}} height={205} yFormat={v=>pct(v,1)} />}
     <label className="judge-hour">Hour {hour}<input aria-label="Judge replay hour" type="range" min={0} max={tl.hours.length-1} value={i} onChange={e=>setIndex(Number(e.target.value))}/><span>{tl.hours.at(-1)} h</span></label>
     {integrity && <div className="mt-3"><div className="flex items-center justify-between gap-2"><h3 className="font-semibold">Observed flags at hour {hour}</h3>{next && <Button onClick={()=>setIndex(tl.hours.indexOf(next.hour))}>Next flagged hour</Button>}</div>
@@ -92,7 +93,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
   const pausePosition=useRef<{scroll:number; focus:HTMLElement|null}|null>(null)
   const didFullscreen=useRef(false)
   const current=STAGES[stage]
-  const historical=app.patients.state==='ready'?app.patients.data.historical[0]:undefined
+  const historical=app.patients.state==='ready'?(hosted ? app.patients.data.synthetic.find(p=>p.patient_ref==='SYN-002') : app.patients.data.historical[0]):undefined
   useEffect(()=>{
     const element=dialog.current
     const focused=document.activeElement
@@ -166,7 +167,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
           {stage===2 && (app.timeline ? <Reading load={app.timeline} retry={app.reloadAll}>{tl=><PatientAtlas tl={tl} i={Math.max(0,tl.hours.indexOf(app.hour))} v={channel} select={setChannel}/>}</Reading> : <Loading>Opening the selected patient…</Loading>)}
           {(stage===3 || stage===4) && <Reading load={app.patients} retry={app.reloadAll}>{()=><Reading load={app.model} retry={app.reloadAll}>{m=>historical ?
             <HistoricalReplay key={m.model_id+historical.patient_ref} model={m.model_id} patientRef={historical.patient_ref} integrity={stage===4} index={replayIndex} setIndex={setReplayIndex}/> :
-            <Notice tone="amber">Historical replay requires the prepared local calibration sample. You can continue to the synthetic experiment.</Notice>}</Reading>}</Reading>}
+            <Notice tone="amber">This replay is unavailable. You can continue to the signature experiment.</Notice>}</Reading>}</Reading>}
           {(stage===5 || stage===6) && <Suspense fallback={<Loading>Opening the live laboratory…</Loading>}><Lab presentation={stage===5?'signature':'universe'} paused={paused}/></Suspense>}
           {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><HeldoutResults ev={ev}/><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. On the 24 calibration demonstration stays, {calibrationAudit.crossings} of {calibrationAudit.scenarios} fault decisions crossed threshold. The policy requested verification for {calibrationAudit.requests} stays, leaving one automatic decision. On the independent 200-stay panel, V1 requested review for 172 stays. No development candidate qualified for testing.</Notice></div></>}</Reading>}
           {stage===8 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Closing ev={ev}/>}</Reading>}
