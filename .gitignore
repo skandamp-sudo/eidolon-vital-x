@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Data: PhysioNet files and derived artifacts are never committed
+data/raw/
+data/processed/
+artifacts/
+*.psv
+*.zip
+*.parquet
+
+# Model binaries
+models/
+*.pkl
+*.joblib
+*.onnx
+*.pt
+*.sqlite
+*.db
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.vscode/
