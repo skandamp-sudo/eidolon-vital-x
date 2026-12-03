@@ -1,0 +1,11 @@
+[build]
+builder = "RAILPACK"
+buildCommand = "UV_PROJECT_ENVIRONMENT=.venv uv sync --locked --no-dev --no-install-project"
+
+[deploy]
+startCommand = "sh -c 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=src exec .venv/bin/python -m uvicorn vitalx.api.cloud:app --app-dir src --host 0.0.0.0 --port \"$PORT\" --lifespan on --workers 1 --no-access-log --no-proxy-headers --limit-concurrency 32 --timeout-keep-alive 5'"
+healthcheckPath = "/readyz"
+healthcheckTimeout = 60
+numReplicas = 1
+restartPolicyType = "ON_FAILURE"
+restartPolicyMaxRetries = 2

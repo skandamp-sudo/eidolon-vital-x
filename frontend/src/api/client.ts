@@ -1,3 +1,4 @@
+import {judgeRequest} from './judgeAccess'
 import {track} from './activity'
 import type {
   ActiveModel, DatasetSummary, EvidenceSummary, GuardConfig, PatientList, Perturbation,
@@ -12,13 +13,14 @@ export class ApiError extends Error {
   }
 }
 
-const UNREACHABLE = 'The backend is not reachable on 127.0.0.1:8000. Start it, then retry.'
+const UNREACHABLE = 'The research API is unavailable. Retry when the service is reachable.'
 
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const finish=track(path)
   let r: Response
   try {
-    r = await fetch(path, { ...init, headers: { 'content-type': 'application/json' } })
+    const route = judgeRequest(path)
+    r = await fetch(route.url, { ...init, headers: { ...route.headers, 'content-type': 'application/json' } })
   } catch (e) {
     finish(init?.signal?.aborted?'Cancelled':'Unreachable')
     if (init?.signal?.aborted) throw e

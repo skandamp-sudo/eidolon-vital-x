@@ -1,0 +1,1204 @@
+{
+  "dataset": {
+    "generated_at_utc": "2026-12-03T09:58:35+00:00",
+    "dataset_version": "PhysioNet/CinC Challenge 2019 v1.0.0",
+    "published_expected_patients": {
+      "A": 20336,
+      "B": 20000,
+      "total": 40336
+    },
+    "files_found": {
+      "A": 20336,
+      "B": 20000,
+      "total": 40336
+    },
+    "splits": {
+      "seed": 42,
+      "unit": "patient",
+      "stratified_by": [
+        "hospital",
+        "patient_sepsis"
+      ],
+      "manifest_sha256": "f87315d69cb492612aecbee817efc225b8aeb1bfed57c464ff66af6e8f3a4017",
+      "patient_overlap": 0,
+      "detail": {
+        "train": {
+          "patients": 28235,
+          "sepsis_patients": 2052,
+          "by_hospital": {
+            "A": 14235,
+            "B": 14000
+          }
+        },
+        "calibration": {
+          "patients": 6050,
+          "sepsis_patients": 440,
+          "by_hospital": {
+            "A": 3050,
+            "B": 3000
+          }
+        },
+        "test": {
+          "patients": 6051,
+          "sepsis_patients": 440,
+          "by_hospital": {
+            "A": 3051,
+            "B": 3000
+          }
+        }
+      }
+    },
+    "ingestion": {
+      "usable_patients": 40336,
+      "excluded_patients": 0,
+      "issue_counts": {},
+      "patients_with_warnings": 0
+    },
+    "overall": {
+      "patients": 40336,
+      "hourly_rows": 1552210,
+      "sepsis_patients": 2932,
+      "sepsis_patient_fraction": 0.072689,
+      "positive_hourly_prevalence": 0.017985,
+      "length_of_stay_hours": {
+        "p50": 38.0
+      }
+    },
+    "by_hospital": {
+      "A": {
+        "patients": 20336,
+        "sepsis_patient_fraction": 0.088021
+      },
+      "B": {
+        "patients": 20000,
+        "sepsis_patient_fraction": 0.0571
+      }
+    }
+  },
+  "evidence": {
+    "active_model": "hgb-fa94417d2666aacf",
+    "models": [
+      {
+        "model_id": "hgb-fa94417d2666aacf",
+        "family": "hgb",
+        "development": {
+          "scope": "DEVELOPMENT: fitted on the full train partition; CV inside train for model selection; calibrator fitted on the calibration partition. The test partition was not used.",
+          "config": {
+            "calibration": "isotonic",
+            "cv_folds": 3,
+            "feature_version": "causal-v1",
+            "model": "hgb",
+            "params": {
+              "class_weight": "balanced",
+              "l2_regularization": 1.0,
+              "learning_rate": 0.1,
+              "max_iter": 200,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 100
+            },
+            "seed": 42,
+            "train_patient_fraction": 1.0
+          },
+          "config_hash": "fa94417d2666aacf",
+          "train_patients": 28235,
+          "train_rows": 1085958,
+          "cv_folds": [
+            {
+              "fold": 0,
+              "rows": 361989,
+              "positives": 6763,
+              "auroc": 0.8255,
+              "auprc": 0.0932,
+              "brier": 0.09114,
+              "ece": 0.19568
+            },
+            {
+              "fold": 1,
+              "rows": 361981,
+              "positives": 6373,
+              "auroc": 0.8135,
+              "auprc": 0.0945,
+              "brier": 0.091,
+              "ece": 0.19561
+            },
+            {
+              "fold": 2,
+              "rows": 361988,
+              "positives": 6394,
+              "auroc": 0.8212,
+              "auprc": 0.0973,
+              "brier": 0.08725,
+              "ece": 0.18875
+            }
+          ],
+          "cv_mean": {
+            "auroc": 0.8201,
+            "auprc": 0.095,
+            "brier": 0.0898,
+            "ece": 0.1933
+          },
+          "calibration_patients": 6050,
+          "calibration_split": {
+            "uncalibrated": {
+              "rows": 234037,
+              "positives": 4183,
+              "auroc": 0.8354,
+              "auprc": 0.1109,
+              "brier": 0.10735,
+              "ece": 0.2242
+            },
+            "calibrated_in_sample": {
+              "rows": 234037,
+              "positives": 4183,
+              "auroc": 0.8367,
+              "auprc": 0.1084,
+              "brier": 0.01658,
+              "ece": 0.0
+            }
+          },
+          "calibration_note": "'uncalibrated' = model on unseen calibration patients; 'calibrated_in_sample' is measured on the same rows the calibrator was fitted on, so it is optimistic.",
+          "seconds": 180.7,
+          "model_id": "hgb-fa94417d2666aacf"
+        },
+        "policy": {
+          "model_id": "hgb-fa94417d2666aacf",
+          "artifact_sha256": "0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8",
+          "derived_on": "calibration partition (hour level); test partition not used",
+          "target_sensitivity": 0.8,
+          "threshold": 0.0166358595194085,
+          "operating_point_in_sample": {
+            "sensitivity": 0.8001,
+            "specificity": 0.7194,
+            "ppv": 0.0493,
+            "flagged_fraction": 0.2899
+          },
+          "instability_delta": 0.019253,
+          "instability_delta_rule": "q95 of within-patient hour-to-hour |change| in calibrated risk",
+          "note": "In-sample on the calibration partition: describes the policy, not performance."
+        },
+        "dry_run": {
+          "model_id": "hgb-fa94417d2666aacf",
+          "artifact_sha256": "0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8",
+          "split": "calibration",
+          "scope": "DRY RUN on the calibration partition: checks the runner. Not a performance estimate; the threshold and calibrator were fitted on these patients.",
+          "run_at_utc": "2026-12-03T10:54:11+00:00",
+          "threshold": 0.0166358595194085,
+          "patients": 6050,
+          "positive_from_hour_1": 65,
+          "subsets": {
+            "all": {
+              "patients": 6050,
+              "patient_level": {
+                "septic_patients": 440,
+                "septic_flagged_before_onset": 0.9568,
+                "median_lead_hours_first_alert": 34.0,
+                "non_septic_patients": 5610,
+                "non_septic_with_any_alert": 0.6979,
+                "non_septic_flagged_hours_per_24h": 5.557
+              },
+              "hour_level": {
+                "rows": 234037,
+                "positives": 4183,
+                "auroc": 0.8367,
+                "auprc": 0.1084,
+                "brier": 0.01658,
+                "ece": 0.0,
+                "at_threshold": {
+                  "sensitivity": 0.8001,
+                  "specificity": 0.7194,
+                  "ppv": 0.0493,
+                  "flagged_fraction": 0.2899
+                }
+              },
+              "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+            },
+            "hospital_A": {
+              "patients": 3050,
+              "patient_level": {
+                "septic_patients": 268,
+                "septic_flagged_before_onset": 0.9739,
+                "median_lead_hours_first_alert": 33.0,
+                "non_septic_patients": 2782,
+                "non_septic_with_any_alert": 0.7786,
+                "non_septic_flagged_hours_per_24h": 6.945
+              },
+              "hour_level": {
+                "rows": 118681,
+                "positives": 2560,
+                "auroc": 0.8219,
+                "auprc": 0.1129,
+                "brier": 0.01992,
+                "ece": 0.00108,
+                "at_threshold": {
+                  "sensitivity": 0.8152,
+                  "specificity": 0.657,
+                  "ppv": 0.0498,
+                  "flagged_fraction": 0.3531
+                }
+              },
+              "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+            },
+            "hospital_B": {
+              "patients": 3000,
+              "patient_level": {
+                "septic_patients": 172,
+                "septic_flagged_before_onset": 0.9302,
+                "median_lead_hours_first_alert": 36.0,
+                "non_septic_patients": 2828,
+                "non_septic_with_any_alert": 0.6185,
+                "non_septic_flagged_hours_per_24h": 4.176
+              },
+              "hour_level": {
+                "rows": 115356,
+                "positives": 1623,
+                "auroc": 0.8486,
+                "auprc": 0.1047,
+                "brier": 0.01315,
+                "ece": 0.00111,
+                "at_threshold": {
+                  "sensitivity": 0.7763,
+                  "specificity": 0.7831,
+                  "ppv": 0.0486,
+                  "flagged_fraction": 0.2248
+                }
+              },
+              "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+            },
+            "excluding_positive_from_hour_1": {
+              "patients": 5985,
+              "patient_level": {
+                "septic_patients": 375,
+                "septic_flagged_before_onset": 0.9547,
+                "median_lead_hours_first_alert": 42.5,
+                "non_septic_patients": 5610,
+                "non_septic_with_any_alert": 0.6979,
+                "non_septic_flagged_hours_per_24h": 5.557
+              },
+              "hour_level": {
+                "rows": 233482,
+                "positives": 3628,
+                "auroc": 0.8356,
+                "auprc": 0.1043,
+                "brier": 0.01447,
+                "ece": 0.00226,
+                "at_threshold": {
+                  "sensitivity": 0.7924,
+                  "specificity": 0.7194,
+                  "ppv": 0.0427,
+                  "flagged_fraction": 0.2885
+                }
+              },
+              "bootstrap": "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+            }
+          }
+        },
+        "test": {
+          "model_id": "hgb-fa94417d2666aacf",
+          "artifact_sha256": "0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8",
+          "split": "test",
+          "threshold": 0.0166358595194085,
+          "subsets": {
+            "all": {
+              "patients": 6051,
+              "hours": 232215,
+              "positive_hours": 4203,
+              "patient_level": {
+                "septic_patients": 440,
+                "septic_flagged_before_onset": 0.9568,
+                "median_lead_hours_first_alert": 35.0,
+                "non_septic_patients": 5611,
+                "non_septic_with_any_alert": 0.696,
+                "non_septic_flagged_hours_per_24h": 5.465
+              },
+              "at_threshold": {
+                "sensitivity": 0.7827742088984059,
+                "specificity": 0.7257732049190393,
+                "ppv": 0.04998708540346719,
+                "flagged_hour_fraction": 0.28343130288741036
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8321946452522134,
+                  "ci95": [
+                    0.8149444371768146,
+                    0.8491806857180413
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.10541170018935597,
+                  "ci95": [
+                    0.09152219303265552,
+                    0.12371939470673322
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.01685230461199225,
+                  "ci95": [
+                    0.015449186479129864,
+                    0.01825777784407482
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0010660222643393434,
+                  "ci95": [
+                    0.00030120732930749984,
+                    0.002751779692548423
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.35148841306093487,
+                  "ci95": [
+                    0.30390960768204195,
+                    0.3957027102065179
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "all_excluding_positive_from_hour_1": {
+              "patients": 5988,
+              "hours": 231676,
+              "positive_hours": 3664,
+              "patient_level": {
+                "septic_patients": 377,
+                "septic_flagged_before_onset": 0.9629,
+                "median_lead_hours_first_alert": 44.0,
+                "non_septic_patients": 5611,
+                "non_septic_with_any_alert": 0.696,
+                "non_septic_flagged_hours_per_24h": 5.465
+              },
+              "at_threshold": {
+                "sensitivity": 0.7811135371179039,
+                "specificity": 0.7257732049190393,
+                "ppv": 0.0437688296196608,
+                "flagged_hour_fraction": 0.28224330530568553
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8334785640926583,
+                  "ci95": [
+                    0.8159958220032726,
+                    0.8522176658825079
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.10398399356670143,
+                  "ci95": [
+                    0.08918942964547652,
+                    0.12437267942027976
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.014747752229031777,
+                  "ci95": [
+                    0.013449617549915317,
+                    0.016118706553452277
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0012197081344480262,
+                  "ci95": [
+                    0.00034075115614739236,
+                    0.0027084552757185854
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.2976704371751796,
+                  "ci95": [
+                    0.24209452909281653,
+                    0.34817529123911334
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "A": {
+              "patients": 3051,
+              "hours": 118869,
+              "positive_hours": 2577,
+              "patient_level": {
+                "septic_patients": 269,
+                "septic_flagged_before_onset": 0.9628,
+                "median_lead_hours_first_alert": 36.0,
+                "non_septic_patients": 2782,
+                "non_septic_with_any_alert": 0.7696,
+                "non_septic_flagged_hours_per_24h": 6.897
+              },
+              "at_threshold": {
+                "sensitivity": 0.7873496313542879,
+                "specificity": 0.6570443366697624,
+                "ppv": 0.0484109562893682,
+                "flagged_hour_fraction": 0.3525898257745922
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8023727431280693,
+                  "ci95": [
+                    0.7804631172505042,
+                    0.82496351592804
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.09898881789685299,
+                  "ci95": [
+                    0.08280020872262137,
+                    0.12253399821689082
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.020271384025117495,
+                  "ci95": [
+                    0.018113553362437106,
+                    0.02233123065940003
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0016766202047945118,
+                  "ci95": [
+                    0.0004794457640275317,
+                    0.00409354959231491
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.34430682422003545,
+                  "ci95": [
+                    0.28511471873404315,
+                    0.4000209879734602
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "A_excluding_positive_from_hour_1": {
+              "patients": 3021,
+              "hours": 118609,
+              "positive_hours": 2317,
+              "patient_level": {
+                "septic_patients": 239,
+                "septic_flagged_before_onset": 0.9623,
+                "median_lead_hours_first_alert": 43.0,
+                "non_septic_patients": 2782,
+                "non_septic_with_any_alert": 0.7696,
+                "non_septic_flagged_hours_per_24h": 6.897
+              },
+              "at_threshold": {
+                "sensitivity": 0.7820457488131204,
+                "specificity": 0.6570443366697624,
+                "ppv": 0.04345844825518647,
+                "flagged_hour_fraction": 0.35153318888111357
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8021921059486515,
+                  "ci95": [
+                    0.7773448523629191,
+                    0.8265349094886634
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.09776138292663789,
+                  "ci95": [
+                    0.08164355054221704,
+                    0.11989586184838381
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.01829980111267541,
+                  "ci95": [
+                    0.016258301509296517,
+                    0.020478655500027663
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.001415839242451894,
+                  "ci95": [
+                    0.00038178856464807497,
+                    0.0036770305011310533
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.29862481687259973,
+                  "ci95": [
+                    0.22667993387109084,
+                    0.36291934387585834
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "B": {
+              "patients": 3000,
+              "hours": 113346,
+              "positive_hours": 1626,
+              "patient_level": {
+                "septic_patients": 171,
+                "septic_flagged_before_onset": 0.9474,
+                "median_lead_hours_first_alert": 30.0,
+                "non_septic_patients": 2829,
+                "non_septic_with_any_alert": 0.6235,
+                "non_septic_flagged_hours_per_24h": 4.035
+              },
+              "at_threshold": {
+                "sensitivity": 0.7755227552275523,
+                "specificity": 0.7973147153598281,
+                "ppv": 0.0527504706128425,
+                "flagged_hour_fraction": 0.210902899087749
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8614311460649515,
+                  "ci95": [
+                    0.8368616918942506,
+                    0.8852231436680024
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.12108401235522041,
+                  "ci95": [
+                    0.09688342679927442,
+                    0.1540681371146124
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.013266624034302833,
+                  "ci95": [
+                    0.011310173922943085,
+                    0.015042358191055377
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.001454974420267175,
+                  "ci95": [
+                    0.0005013130954590864,
+                    0.0034042976269188538
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.36301447745131893,
+                  "ci95": [
+                    0.2790626306634426,
+                    0.42634368129722394
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "B_excluding_positive_from_hour_1": {
+              "patients": 2967,
+              "hours": 113067,
+              "positive_hours": 1347,
+              "patient_level": {
+                "septic_patients": 138,
+                "septic_flagged_before_onset": 0.9638,
+                "median_lead_hours_first_alert": 44.0,
+                "non_septic_patients": 2829,
+                "non_septic_with_any_alert": 0.6235,
+                "non_septic_flagged_hours_per_24h": 4.035
+              },
+              "at_threshold": {
+                "sensitivity": 0.779510022271715,
+                "specificity": 0.7973147153598281,
+                "ppv": 0.04431501645986326,
+                "flagged_hour_fraction": 0.2095571652206214
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8641678767392551,
+                  "ci95": [
+                    0.8355201433426918,
+                    0.8892661236508369
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.11942176119382598,
+                  "ci95": [
+                    0.09383553932198527,
+                    0.15999159224906986
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.011021599009789319,
+                  "ci95": [
+                    0.009338758009062888,
+                    0.012715065773694974
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0018923921194853113,
+                  "ci95": [
+                    0.0006079130422550598,
+                    0.0035658205428692196
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.29603142579098596,
+                  "ci95": [
+                    0.19962823091938828,
+                    0.3738346094979035
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            }
+          },
+          "freeze_sha256": "9a3300f380871f897d61bf6c2a7116e9be6c8cb946eff57a9652012477eccfca"
+        },
+        "provenance": {
+          "model_id": "hgb-fa94417d2666aacf",
+          "created_at_utc": "2026-12-03T10:28:35+00:00",
+          "config": {
+            "calibration": "isotonic",
+            "cv_folds": 3,
+            "feature_version": "causal-v1",
+            "model": "hgb",
+            "params": {
+              "class_weight": "balanced",
+              "l2_regularization": 1.0,
+              "learning_rate": 0.1,
+              "max_iter": 200,
+              "max_leaf_nodes": 31,
+              "min_samples_leaf": 100
+            },
+            "seed": 42,
+            "train_patient_fraction": 1.0
+          },
+          "config_hash": "fa94417d2666aacf",
+          "calibrated": true,
+          "artifact_sha256": "0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8",
+          "split_manifest_sha256": "f87315d69cb492612aecbee817efc225b8aeb1bfed57c464ff66af6e8f3a4017",
+          "git_commit": "763fe700a8d685642751e8216f24517f7f01de68",
+          "sklearn_version": "1.9.1"
+        }
+      },
+      {
+        "model_id": "logistic-c4ee42bdf6e43ebe",
+        "family": "logistic",
+        "development": {
+          "scope": "DEVELOPMENT: fitted on the full train partition; CV inside train for model selection; calibrator fitted on the calibration partition. The test partition was not used.",
+          "config": {
+            "calibration": "isotonic",
+            "cv_folds": 3,
+            "feature_version": "causal-v1",
+            "model": "logistic",
+            "params": {
+              "C": 1.0,
+              "class_weight": "balanced",
+              "max_iter": 500
+            },
+            "seed": 42,
+            "train_patient_fraction": 1.0
+          },
+          "config_hash": "c4ee42bdf6e43ebe",
+          "train_patients": 28235,
+          "train_rows": 1085958,
+          "cv_folds": [
+            {
+              "fold": 0,
+              "rows": 361989,
+              "positives": 6763,
+              "auroc": 0.7936,
+              "auprc": 0.082,
+              "brier": 0.17787,
+              "ece": 0.3539
+            },
+            {
+              "fold": 1,
+              "rows": 361981,
+              "positives": 6373,
+              "auroc": 0.7877,
+              "auprc": 0.0751,
+              "brier": 0.17776,
+              "ece": 0.35319
+            },
+            {
+              "fold": 2,
+              "rows": 361988,
+              "positives": 6394,
+              "auroc": 0.7901,
+              "auprc": 0.0845,
+              "brier": 0.17205,
+              "ece": 0.34741
+            }
+          ],
+          "cv_mean": {
+            "auroc": 0.7905,
+            "auprc": 0.0805,
+            "brier": 0.1759,
+            "ece": 0.3515
+          },
+          "calibration_patients": 6050,
+          "calibration_split": {
+            "uncalibrated": {
+              "rows": 234037,
+              "positives": 4183,
+              "auroc": 0.7982,
+              "auprc": 0.0847,
+              "brier": 0.18117,
+              "ece": 0.35804
+            },
+            "calibrated_in_sample": {
+              "rows": 234037,
+              "positives": 4183,
+              "auroc": 0.7995,
+              "auprc": 0.0848,
+              "brier": 0.01684,
+              "ece": 0.0
+            }
+          },
+          "calibration_note": "'uncalibrated' = model on unseen calibration patients; 'calibrated_in_sample' is measured on the same rows the calibrator was fitted on, so it is optimistic.",
+          "seconds": 167.5,
+          "model_id": "logistic-c4ee42bdf6e43ebe"
+        },
+        "policy": {
+          "model_id": "logistic-c4ee42bdf6e43ebe",
+          "artifact_sha256": "656af6e6cc823d57af045d57c58f746b6055e920e6b45258bbd502c8e79d1b1f",
+          "derived_on": "calibration partition (hour level); test partition not used",
+          "target_sensitivity": 0.8,
+          "threshold": 0.011307014152407646,
+          "operating_point_in_sample": {
+            "sensitivity": 0.8128,
+            "specificity": 0.6181,
+            "ppv": 0.0373,
+            "flagged_fraction": 0.3896
+          },
+          "instability_delta": 0.011931,
+          "instability_delta_rule": "q95 of within-patient hour-to-hour |change| in calibrated risk",
+          "note": "In-sample on the calibration partition: describes the policy, not performance."
+        },
+        "dry_run": null,
+        "test": {
+          "model_id": "logistic-c4ee42bdf6e43ebe",
+          "artifact_sha256": "656af6e6cc823d57af045d57c58f746b6055e920e6b45258bbd502c8e79d1b1f",
+          "split": "test",
+          "threshold": 0.011307014152407646,
+          "subsets": {
+            "all": {
+              "patients": 6051,
+              "hours": 232215,
+              "positive_hours": 4203,
+              "patient_level": {
+                "septic_patients": 440,
+                "septic_flagged_before_onset": 0.9477,
+                "median_lead_hours_first_alert": 34.0,
+                "non_septic_patients": 5611,
+                "non_septic_with_any_alert": 0.7503,
+                "non_septic_flagged_hours_per_24h": 8.024
+              },
+              "at_threshold": {
+                "sensitivity": 0.8041874851296693,
+                "specificity": 0.6226470536638422,
+                "ppv": 0.03779872736829156,
+                "flagged_hour_fraction": 0.38507848330211225
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.793276673509831,
+                  "ci95": [
+                    0.7751648270667396,
+                    0.8110100708297817
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.08412018457896288,
+                  "ci95": [
+                    0.07308203056452604,
+                    0.09909064130316851
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.017119060216769007,
+                  "ci95": [
+                    0.01569451091042963,
+                    0.01856018936085181
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0008415708902813112,
+                  "ci95": [
+                    0.00022681225757634346,
+                    0.002531867684191735
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.21399708475263035,
+                  "ci95": [
+                    0.1499070859225293,
+                    0.2712184489378676
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "all_excluding_positive_from_hour_1": {
+              "patients": 5988,
+              "hours": 231676,
+              "positive_hours": 3664,
+              "patient_level": {
+                "septic_patients": 377,
+                "septic_flagged_before_onset": 0.9682,
+                "median_lead_hours_first_alert": 43.0,
+                "non_septic_patients": 5611,
+                "non_septic_with_any_alert": 0.7503,
+                "non_septic_flagged_hours_per_24h": 8.024
+              },
+              "at_threshold": {
+                "sensitivity": 0.8332423580786026,
+                "specificity": 0.6226470536638422,
+                "ppv": 0.034267178485644374,
+                "flagged_hour_fraction": 0.384562924083634
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8150247362823623,
+                  "ci95": [
+                    0.7957062865464991,
+                    0.8343169040777456
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.0869966568179112,
+                  "ci95": [
+                    0.07399154349745819,
+                    0.10482219222051414
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.01493080375654966,
+                  "ci95": [
+                    0.013606056992009632,
+                    0.016372005364280188
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0015584226236552514,
+                  "ci95": [
+                    0.0005698822565636157,
+                    0.0031072001012352195
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.16637900161592928,
+                  "ci95": [
+                    0.09780218096710158,
+                    0.2303819063299273
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "A": {
+              "patients": 3051,
+              "hours": 118869,
+              "positive_hours": 2577,
+              "patient_level": {
+                "septic_patients": 269,
+                "septic_flagged_before_onset": 0.974,
+                "median_lead_hours_first_alert": 35.5,
+                "non_septic_patients": 2782,
+                "non_septic_with_any_alert": 0.7779,
+                "non_septic_flagged_hours_per_24h": 9.854
+              },
+              "at_threshold": {
+                "sensitivity": 0.8377958866899495,
+                "specificity": 0.5390740549650879,
+                "ppv": 0.03871881781173221,
+                "flagged_hour_fraction": 0.4690962319864725
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.7769548105800499,
+                  "ci95": [
+                    0.7523898936238065,
+                    0.8011977013297593
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.08461860257545666,
+                  "ci95": [
+                    0.07154979869713658,
+                    0.10318908581933703
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.02046563566381744,
+                  "ci95": [
+                    0.018342938093560354,
+                    0.022595020387970025
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0012139121860166528,
+                  "ci95": [
+                    0.0003357964103872919,
+                    0.003921259423955552
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.24069735077553842,
+                  "ci95": [
+                    0.16478491085447,
+                    0.3097181055463388
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "A_excluding_positive_from_hour_1": {
+              "patients": 3021,
+              "hours": 118609,
+              "positive_hours": 2317,
+              "patient_level": {
+                "septic_patients": 239,
+                "septic_flagged_before_onset": 0.9791,
+                "median_lead_hours_first_alert": 43.0,
+                "non_septic_patients": 2782,
+                "non_septic_with_any_alert": 0.7779,
+                "non_septic_flagged_hours_per_24h": 9.854
+              },
+              "at_threshold": {
+                "sensitivity": 0.8476478204574881,
+                "specificity": 0.5390740549650879,
+                "ppv": 0.03534535507324623,
+                "flagged_hour_fraction": 0.46848046944161065
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.7908661817919356,
+                  "ci95": [
+                    0.7640463491571853,
+                    0.8172067941565262
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.08555617479696563,
+                  "ci95": [
+                    0.07187073297327128,
+                    0.10606657634856842
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.018434025352965285,
+                  "ci95": [
+                    0.01641616409463024,
+                    0.020656270230937964
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.0009790542880276714,
+                  "ci95": [
+                    0.00030875684391230656,
+                    0.003486506283683328
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.19353733034801263,
+                  "ci95": [
+                    0.10711671290400383,
+                    0.26716590635639026
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "B": {
+              "patients": 3000,
+              "hours": 113346,
+              "positive_hours": 1626,
+              "patient_level": {
+                "septic_patients": 171,
+                "septic_flagged_before_onset": 0.9064,
+                "median_lead_hours_first_alert": 31.0,
+                "non_septic_patients": 2829,
+                "non_septic_with_any_alert": 0.7232,
+                "non_septic_flagged_hours_per_24h": 6.196
+              },
+              "at_threshold": {
+                "sensitivity": 0.7509225092250923,
+                "specificity": 0.7096401718582169,
+                "ppv": 0.03627450980392157,
+                "flagged_hour_fraction": 0.29696680959186916
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8053272045207026,
+                  "ci95": [
+                    0.7746461298054229,
+                    0.8323265671597151
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.08592598564865521,
+                  "ci95": [
+                    0.06443241775559343,
+                    0.1186499749004029
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.013609416499168027,
+                  "ci95": [
+                    0.011667817364015483,
+                    0.015380291072785882
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.00045108655485911445,
+                  "ci95": [
+                    0.00022703307499121153,
+                    0.0027286841717931646
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.17114459176836488,
+                  "ci95": [
+                    0.05762137813306161,
+                    0.24872640421563183
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            },
+            "B_excluding_positive_from_hour_1": {
+              "patients": 2967,
+              "hours": 113067,
+              "positive_hours": 1347,
+              "patient_level": {
+                "septic_patients": 138,
+                "septic_flagged_before_onset": 0.9493,
+                "median_lead_hours_first_alert": 43.0,
+                "non_septic_patients": 2829,
+                "non_septic_with_any_alert": 0.7232,
+                "non_septic_flagged_hours_per_24h": 6.196
+              },
+              "at_threshold": {
+                "sensitivity": 0.8084632516703786,
+                "specificity": 0.7096401718582169,
+                "ppv": 0.03248031496062992,
+                "flagged_hour_fraction": 0.2965321446575924
+              },
+              "metrics": {
+                "auroc": {
+                  "point": 0.8374943217626206,
+                  "ci95": [
+                    0.8071456404211627,
+                    0.8647104249854786
+                  ],
+                  "defined_draws": 1000
+                },
+                "auprc": {
+                  "point": 0.09278015131341226,
+                  "ci95": [
+                    0.0715422442671289,
+                    0.1351185779770088
+                  ],
+                  "defined_draws": 1000
+                },
+                "brier": {
+                  "point": 0.011255871103085248,
+                  "ci95": [
+                    0.009559689535006487,
+                    0.012963769139061148
+                  ],
+                  "defined_draws": 1000
+                },
+                "ece": {
+                  "point": 0.002222508889760477,
+                  "ci95": [
+                    0.0008584545989741936,
+                    0.004109022600709338
+                  ],
+                  "defined_draws": 1000
+                },
+                "utility": {
+                  "point": 0.11973843488168268,
+                  "ci95": [
+                    -0.009848646991879827,
+                    0.21985204590274893
+                  ],
+                  "defined_draws": 1000
+                }
+              }
+            }
+          },
+          "freeze_sha256": "9a3300f380871f897d61bf6c2a7116e9be6c8cb946eff57a9652012477eccfca"
+        },
+        "provenance": {
+          "model_id": "logistic-c4ee42bdf6e43ebe",
+          "created_at_utc": "2026-12-03T10:25:00+00:00",
+          "config": {
+            "calibration": "isotonic",
+            "cv_folds": 3,
+            "feature_version": "causal-v1",
+            "model": "logistic",
+            "params": {
+              "C": 1.0,
+              "class_weight": "balanced",
+              "max_iter": 500
+            },
+            "seed": 42,
+            "train_patient_fraction": 1.0
+          },
+          "config_hash": "c4ee42bdf6e43ebe",
+          "calibrated": true,
+          "artifact_sha256": "656af6e6cc823d57af045d57c58f746b6055e920e6b45258bbd502c8e79d1b1f",
+          "split_manifest_sha256": "f87315d69cb492612aecbee817efc225b8aeb1bfed57c464ff66af6e8f3a4017",
+          "git_commit": "763fe700a8d685642751e8216f24517f7f01de68",
+          "sklearn_version": "1.9.1"
+        }
+      }
+    ],
+    "protocol": {
+      "path": "docs/EVALUATION_PROTOCOL.md",
+      "sha256": "38e745b190b87bee586fd00d5f91ca32362c01db9366d9f2a5a9ccbcee00b0cf"
+    },
+    "features": {
+      "version": "causal-v1",
+      "count": 82
+    },
+    "test_evaluation": "complete",
+    "note": "Development results only (train CV and calibration partition). The held-out test partition has not been evaluated unless test_evaluation is 'complete'."
+  }
+}

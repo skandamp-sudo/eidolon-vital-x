@@ -88,10 +88,10 @@ function Shell() {
               <Icon name="menu" />
             </button>
             <div className="lg:hidden"><Wordmark compact /></div>
-            <p className="instrument-label hidden lg:block">Research console <span className="mx-2 opacity-50">/</span> {ws.name}</p>
+            <p className="instrument-label hidden lg:block">{import.meta.env.PROD ? 'Synthetic research demo' : 'Research console'} <span className="mx-2 opacity-50">/</span> {ws.name}</p>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Pill tone={online ? 'teal' : connection === 'checking' ? 'neutral' : 'alert'}
-                title={online ? 'The local API responds' : 'The local API at 127.0.0.1:8000 is not responding'}>
+                title={online ? 'The research API responds' : 'The research API is unavailable'}>
                 <Dot tone={online ? 'ok' : connection === 'checking' ? 'warn' : 'off'} />
                 {online ? 'API connected' : connection === 'checking' ? 'Connecting' : 'API offline'}
               </Pill>

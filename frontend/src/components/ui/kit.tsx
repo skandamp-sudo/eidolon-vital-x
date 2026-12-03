@@ -144,7 +144,7 @@ export function EmptyState({ title, body, action }: { title: string; body: React
 
 export function LoadError({ message, status, onRetry }: { message: string; status?: number; onRetry?: () => void }) {
   const hint = status === 0
-    ? 'Start the API: cd backend && VITALX_ACTIVE_MODEL=<model id> PYTHONPATH=src uv run uvicorn vitalx.api.app:app --app-dir src --host 127.0.0.1 --port 8000'
+    ? 'Retry when the research API is available.'
     : status === 503 ? 'The service is up but a prerequisite is missing (model, dataset or results).' : undefined
   return (
     <EmptyState title="This view could not load" body={<>{message}{hint && <span className="mt-2 block font-mono text-xs">{hint}</span>}</>}
