@@ -16,7 +16,7 @@ const Lab = lazy(() => import('../lab/LabWorkspace').then(module => ({ default: 
 const STAGES: { title: string; workspace: Route; cue: string }[] = [
   {title:'Can the measurement change the alert?',workspace:'overview',cue:'Start with the operating threshold. A small change around it can reverse the model’s alert decision.'},
   {title:'Inside the prediction pipeline',workspace:'core',cue:'Select an operation to follow the recorded history from causal features to a calibrated prediction.'},
-  {title:'Three partitions, three purposes',workspace:'evidence',cue:'Point out which patients supplied training, calibration and the pending held-out evaluation.'},
+  {title:'Three partitions, three purposes',workspace:'evidence',cue:'Point out which patients supplied training, calibration and the independent held-out evaluation.'},
   {title:'Replay a calibration stay',workspace:'monitor',cue:'Move the hour control. The curve reveals only estimates available through the selected hour.'},
   {title:'Inspect signal integrity',workspace:'guard',cue:'Step to a flagged hour. Read the observed pattern before offering an explanation.'},
   {title:'Change one sensor reading',workspace:'lab',cue:'Run the temperature under-read on a copy of SYN-002. Compare both returned estimates with the same operating threshold.'},
@@ -67,8 +67,8 @@ function Opening({ ev }: {ev:EvidenceSummary}) {
 
 function Closing({ev}:{ev:EvidenceSummary}) {
   const model=activeOf(ev)
-  return <div className="judge-opening"><div><p className="research-label">Held-out evaluation</p><h3>{ev.test_evaluation==='pending'?'Pending':'Reported'}</h3><p>Judge the system on a sealed patient partition using the frozen policy.</p></div>
-    <div><h3>What needs measuring</h3><ul className="list-disc space-y-2 pl-5"><li>How well scores generalize to new patients.</li><li>How much verification the policy asks of an operator.</li><li>How patient-level uncertainty affects each result.</li></ul>
+  return <div className="judge-opening"><div><p className="research-label">Held-out evaluation</p><h3>{ev.test_evaluation==='pending'?'Pending':'Reported'}</h3><p>Inspect the recorded outcomes on the independent patient partition.</p></div>
+    <div><h3>What needs measuring</h3><ul className="list-disc space-y-2 pl-5"><li>How well scores transfer to another hospital.</li><li>How long each review takes in practice.</li><li>Whether review changes care or patient outcomes.</li></ul>
     {model?.policy && <p className="t-small mt-4">Frozen alert threshold {pct(model.policy.threshold,3)} · Instability margin {pct(model.policy.instability_delta,3)}</p>}</div></div>
 }
 
@@ -159,12 +159,12 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
           {stage===0 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Opening ev={ev}/>}</Reading>}
           {stage===1 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Pipeline ev={ev}/>}</Reading>}
           {stage===2 && <Reading load={dataset} retry={reloadDataset}>{d=><section className="research-plate"><p className="research-label">{d.dataset_version}</p><h2>{d.overall.patients.toLocaleString()} patient stays</h2><p>{d.overall.hourly_rows.toLocaleString()} hourly records from two hospitals. All observations for a stay follow the same partition assignment.</p>
-            <dl className="judge-splits">{(['train','calibration','test'] as const).map((part,i)=><Metric key={part} emphasis label={['Training','Calibration','Held-out'][i]} value={d.splits.detail[part].patients.toLocaleString()} note={['Grouped CV and fitting','Isotonic mapping and policy','Reserved for frozen evaluation'][i]}/>)}</dl></section>}</Reading>}
+            <dl className="judge-splits">{(['train','calibration','test'] as const).map((part,i)=><Metric key={part} emphasis label={['Training','Calibration','Held-out'][i]} value={d.splits.detail[part].patients.toLocaleString()} note={['Grouped CV and fitting','Isotonic mapping and policy','Independent evaluation'][i]}/>)}</dl></section>}</Reading>}
           {(stage===3 || stage===4) && <Reading load={app.patients} retry={app.reloadAll}>{()=><Reading load={app.model} retry={app.reloadAll}>{m=>historical ?
             <HistoricalReplay key={m.model_id+historical.patient_ref} model={m.model_id} patientRef={historical.patient_ref} integrity={stage===4} index={replayIndex} setIndex={setReplayIndex}/> :
             <Notice tone="amber">Historical replay requires the prepared local calibration sample. You can continue to the synthetic experiment.</Notice>}</Reading>}</Reading>}
           {(stage===5 || stage===6) && <Suspense fallback={<Loading>Opening the live laboratory…</Loading>}><Lab presentation={stage===5?'signature':'universe'} paused={paused}/></Suspense>}
-          {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. On the 24 calibration demonstration stays, {calibrationAudit.crossings} of {calibrationAudit.scenarios} fault decisions crossed threshold. The policy requested verification for {calibrationAudit.requests} stays, leaving one automatic decision.</Notice></div></>}</Reading>}
+          {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. On the 24 calibration demonstration stays, {calibrationAudit.crossings} of {calibrationAudit.scenarios} fault decisions crossed threshold. The policy requested verification for {calibrationAudit.requests} stays, leaving one automatic decision. On the independent 200-stay panel, V1 requested review for 172 stays. No development candidate qualified for testing.</Notice></div></>}</Reading>}
           {stage===8 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Closing ev={ev}/>}</Reading>}
           </div>
       </div></div>

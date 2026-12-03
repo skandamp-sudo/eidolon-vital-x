@@ -1,5 +1,7 @@
+import { PolicyComparison } from './PolicyComparison'
 import { CalibrationAudit } from './CalibrationAudit'
-import { StudyFigures, FigureRegister } from './StudyFigures'
+import { HeldoutResults } from './HeldoutResults'
+import { StudyFigures } from './StudyFigures'
 import { api } from '../../api/client'
 import type { DatasetSummary, DryRun, EvidenceSummary } from '../../api/types'
 import { Icon, LoadError, Metric, Notice, Pill, Section, Skeleton } from '../../components/ui/kit'
@@ -18,6 +20,8 @@ export function EvidenceWorkspace() {
     <div className="space-y-10">
       <StudyFigures ev={ev} />
       <ProtocolStatus ev={ev} />
+      <HeldoutResults ev={ev} />
+      <PolicyComparison />
       <CalibrationAudit />
       {dataset.state === 'ready' ? <><Provenance d={dataset.data} /><Partitions d={dataset.data} /></>
         : dataset.state === 'error' ? <Notice tone="amber" title="Dataset summary unavailable">{dataset.message}</Notice> : <Skeleton className="h-48" />}
@@ -29,7 +33,6 @@ export function EvidenceWorkspace() {
           <div><dt className="t-label">Model SHA-256</dt><dd className="break-all font-mono">{active.provenance.artifact_sha256}</dd></div>
           <div><dt className="t-label">Training code commit</dt><dd className="break-all font-mono">{active.provenance.git_commit ?? 'Unrecorded'}</dd></div>
         </dl></section>}
-      <FigureRegister ev={ev} />
       <Limitations />
     </div>
   )
@@ -44,8 +47,8 @@ function ProtocolStatus({ ev }: { ev: EvidenceSummary }) {
         <Pill tone={done ? 'teal' : 'amber'}>{done ? 'Complete' : 'Evaluation pending'}</Pill>
       </div>
       <p className="prose-measure mt-2 text-[0.9375rem]">
-        {done ? 'The sealed test partition has been evaluated once under the frozen protocol.'
-          : 'Every result on this page comes from training or calibration patients. The sealed test partition will be evaluated once, after the protocol prerequisites (utility score and bootstrap intervals) are in place. No test-partition figure exists yet.'}
+        {done ? 'Both frozen models have published reports from the joint held-out evaluation.'
+          : 'The connected API has not supplied a completed evaluation report.'}
       </p>
       <p className="t-small mt-2 break-all">Frozen protocol {ev.protocol.path}, SHA-256 <span className="tabular">{ev.protocol.sha256 ?? 'missing'}</span></p>
     </section>
@@ -71,7 +74,7 @@ export function Partitions({ d }: { d: DatasetSummary }) {
   const parts = [
     { k: 'train' as const, name: 'Training', role: 'Fits the model; cross-validation inside', cls: 'bg-teal-deep text-canvas' },
     { k: 'calibration' as const, name: 'Calibration', role: 'Fits calibration and threshold; demo replay', cls: 'bg-teal text-surface dark:text-sunken' },
-    { k: 'test' as const, name: 'Test (sealed)', role: 'Evaluated once, at the end', cls: 'hatch-amber border border-amber-mark text-ink' },
+    { k: 'test' as const, name: 'Independent test', role: 'Evaluated once, at the end', cls: 'hatch-amber border border-amber-mark text-ink' },
   ]
   return (
     <Section id="part-h" title="Patient partitions" description={`Random patient-level split, stratified by hospital and sepsis status, seed ${s.seed}. ${s.patient_overlap} patients appear in more than one partition.`}>
@@ -167,7 +170,7 @@ function DryRunPanel({ run }: { run: DryRun }) {
           </div>
         ))}
       </div>
-      <p className="t-small mt-3">{run.positive_from_hour_1} calibration stays are label-positive from their first hour, so no early warning is possible for them. Bootstrap intervals are pending.</p>
+      <p className="t-small mt-3">{run.positive_from_hour_1} calibration stays are label-positive from their first hour, so no early warning is possible for them. This historical dry run reported point estimates.</p>
     </Section>
   )
 }

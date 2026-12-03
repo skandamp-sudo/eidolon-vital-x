@@ -4,7 +4,7 @@ The state of the project for the next engineer or agent (including a future Code
 
 ## Omega release
 
-Start with [FINAL-SUBMISSION.md](FINAL-SUBMISSION.md) and the [seven-minute operator walkthrough](JUDGE-WALKTHROUGH.md). Engineering checkpoint `39315f4` adds the 24-stay calibration comparison and the streamed request limit. The confirmatory evaluation remains blocked. The local demo uses the same model and private calibration sample. See [reproduction instructions](REPRODUCIBILITY.md) and [security audit](SECURITY-AUDIT.md).
+Start with [FINAL-SUBMISSION.md](FINAL-SUBMISSION.md) and the [seven-minute operator walkthrough](JUDGE-WALKTHROUGH.md). Engineering checkpoint `39315f4` adds the 24-stay calibration comparison and the streamed request limit. Equilibrium completed the joint evaluation. The private ledger is sealed. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md) The local demo uses the same model and private calibration sample. See [reproduction instructions](REPRODUCIBILITY.md) and [security audit](SECURITY-AUDIT.md).
 
 ## Operator checkpoint · 3 December 2026
 
@@ -122,7 +122,7 @@ These are development numbers, not performance claims. Post-calibration metrics 
 
 ## Next actions (operator)
 
-1. Frozen test evaluation: the runner `vitalx.evidence.evaluate` is built, tested and dry-run on calibration (EVALUATION_PROTOCOL.md 1.8). It is blocked on Jeevan's `vitalx.evidence.utility` (utility score and bootstrap). Once that is merged and reviewed, run the test split once per model, as in section 2, and report everything.
+1. Historical Omega prerequisite, resolved in Equilibrium. At that checkpoint, frozen test evaluation: the runner `vitalx.evidence.evaluate` is built, tested and dry-run on calibration (EVALUATION_PROTOCOL.md 1.8). It is blocked on Jeevan's `vitalx.evidence.utility` (utility score and bootstrap). Once that is merged and reviewed, run the test split once per model, as in section 2, and report everything.
 2. Review the instability margin. At 0.019 it marks most assessments `verification_recommended` under the 36-fault panel. Any change must use development data only and happen before test is opened.
 3. Fault-panel magnitudes need a clinical or engineering source per fault (currently engineering choices, labelled as such).
 4. GUARD plausible ranges with cited sources (implausible, abrupt-change and drift detectors are off until then).

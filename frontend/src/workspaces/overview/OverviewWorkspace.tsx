@@ -135,7 +135,7 @@ function StatusPanel({ evidence }: { evidence: Load<EvidenceSummary> }) {
             <dl className="rule-t mt-5 grid grid-cols-2 gap-4 pt-4 sm:grid-cols-3">
               <Metric label="Development AUROC" value={fixed(active.development.cv_mean.auroc)} note="Mean of 3 cross-validation folds on training patients" />
               <Metric label="Development AUPRC" value={fixed(active.development.cv_mean.auprc)} note="Low because positive hours are rare" />
-              <Metric label="Held-out test" value={<span className="text-amber-ink">Pending</span>} note="Not yet evaluated" />
+              <Metric label="Held-out test" value={active.test ? "Reported" : "Pending"} note="Independent patient partition" />
             </dl>
           )}
         </>

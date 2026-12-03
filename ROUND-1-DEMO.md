@@ -8,13 +8,13 @@ Advance manually with **Next stage** or **→**. Use **Previous** or **←** to 
 |---|---|---|
 | 0:00–0:15 | 01 · The alert decision | Point to the experimental operating threshold. “Could one unreliable measurement change this decision?” |
 | 0:15–0:30 | 02 · Prediction pipeline | Select the tree-ensemble and calibration steps. Each prediction uses 82 causal features and an isotonic calibration mapping. The diagram illustrates the operations. |
-| 0:30–0:45 | 03 · Patient partitions | Show how all hours of each stay follow one partition. Training selected the model, calibration supplied the mapping and policy, and held-out evaluation remains pending. |
+| 0:30–0:45 | 03 · Patient partitions | Show how all hours of each stay follow one partition. Training selected the model, calibration supplied the mapping and policy, and the independent evaluation used 6,051 reserved stays. |
 | 0:45–1:05 | 04 · Historical replay | The presentation selects the first prepared calibration stay. Read the risk at hour 2, then scrub to hour 68 and compare. Use the private operator card for the exact reference and values. |
 | 1:05–1:20 | 05 · Measurement integrity | Return the hour slider to 2. Show the missing systolic pressure flag. **Next flagged hour** advances to another observation worth inspecting. A flag records a measurement pattern. Its cause needs investigation. |
 | 1:20–1:50 | 06 · Signature experiment | Choose **Apply temperature under-read**. On SYN-002 at hour 48, a 0.85 temperature multiplier from hour 43 changes the recorded **3.707%** estimate to **1.113%**, crossing the **1.664%** experimental threshold. Both readouts come from the local model. |
 | 1:50–2:20 | 07 · Risk Stability Universe | Choose **Next stage**. This opens the full live sweep at the same case and hour. Inspect **Temperature → Under-read**, then rotate the plot or select **2D matrix**. The 36 independent faults span **1.113%–4.259%** and the verdict recommends verification. Scrub back one hour and wait for its own model results. |
 | 2:20–2:45 | 08 · Development evidence | Point out the means from patient-grouped training cross-validation. HGB scored AUROC **0.820** and AUPRC **0.095**, compared with **0.790** and **0.081** for logistic regression. |
-| 2:45–3:00 | 09 · What remains | Close with the unanswered questions: generalization to new patients, verification burden and patient-level uncertainty. **Finish** returns to the console. |
+| 2:45–3:00 | 09 · What remains | Close with the unanswered questions: transfer to another hospital, actual reviewer time and clinical benefit. **Finish** returns to the console. |
 
 ## Three reproducible cases for questions
 

@@ -1,6 +1,6 @@
 # Evaluation results
 
-**Held-out evaluation is blocked.** All results below concern development data. Training-only three-fold, patient-grouped CV yielded mean AUROC/AUPRC of 0.790/0.081 for logistic regression and 0.820/0.095 for HGB. The calibration dry run on all 6,050 calibration patients recorded 5.56 flagged hours per 24 hours among never-positive stays.
+**Equilibrium completed the independent evaluation.** [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md) includes the 600-stay candidate comparison, all held-out endpoints and their uncertainty. The original Omega results below concern development data. Training-only three-fold, patient-grouped CV yielded mean AUROC/AUPRC of 0.790/0.081 for logistic regression and 0.820/0.095 for HGB. The calibration dry run on all 6,050 calibration patients recorded 5.56 flagged hours per 24 hours among never-positive stays.
 
 ## Matched late-hour comparison
 

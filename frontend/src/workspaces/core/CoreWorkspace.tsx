@@ -68,7 +68,7 @@ function ActiveModel({ m }: { m: EvidenceModel }) {
               </tbody>
             </table>
           )}
-          <p className="t-small mt-3">*In-sample: measured on the same patients the calibrator was fitted on, so optimistic. The held-out test will give the honest figure.</p>
+          <p className="t-small mt-3">*In-sample: measured on the same patients the calibrator was fitted on, so optimistic. The Evidence workspace reports out-of-sample calibration.</p>
         </div>
         <div className="surface p-5">
           <h3 className="font-semibold">Alert policy</h3>
@@ -152,7 +152,7 @@ function Isolation({ dataset }: { dataset: Load<DatasetSummary> }) {
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <Metric label="Training" value={s.detail.train.patients.toLocaleString()} note="Fits the model" />
           <Metric label="Calibration" value={s.detail.calibration.patients.toLocaleString()} note="Fits calibration and threshold; replayed in Monitor" />
-          <Metric label="Test" value={s.detail.test.patients.toLocaleString()} note="Sealed until the single frozen evaluation" />
+          <Metric label="Test" value={s.detail.test.patients.toLocaleString()} note="Independent evaluation of frozen models" />
         </dl>
         <div className="flex items-center gap-2 self-center">
           <Icon name="check" className="h-5 w-5 text-teal-ink" />

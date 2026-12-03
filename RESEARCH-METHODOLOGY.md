@@ -1,6 +1,6 @@
 # Research methodology
 
-The confirmatory analysis follows the [frozen protocol](docs/EVALUATION_PROTOCOL.md). Its utility and bootstrap implementation must be verified before test access. Jeevan owns that module. The run-once output lock protects file creation after computation. Two concurrent invocations could both start reading. The sampling rule also needs a prospective disposition for a patient whose first label is positive and who has no preceding observed hour. The test gate remains closed.
+The independent joint evaluation follows the frozen protocol and prospective Equilibrium addendum. The team leader implemented the release scorer and controls. The private ledger committed the reservation before opening individual held-out records. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md)
 
 ## Calibration engineering comparison
 

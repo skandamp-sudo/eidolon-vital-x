@@ -24,3 +24,7 @@ Keep Phase 1 packages. Distribute the separate r6 Phase 2/3 ZIPs from the Deskto
 The organizer describes online screening and three offline rounds. The listing provides no per-member Git commit windows or Git tag permission. Confirm those with the on-site organizer. [Event rules](https://api.unstop.com/hackathons/code-rush-24-hours-hackathon-ignitron-2k26-gm-university-davanagere-1791410)
 
 In a disposable checkout, the untouched Phase 2/3 Namratha starter tests passed seven examples. The Jeevan utility starter returned one failing and one passing test, and the Kavana integrity starter returned TypeScript TS6133 for its unused SYMBOL. These starter checks establish the starting state only.
+
+## Equilibrium contributor check
+
+The six contributor branch tips at the release fetch were a44e791 and 7c9cce8 (Jeevan), eb0758e and 26c6039 (Kavana), and 0cf8b4f and 61c4ddb (Namratha). No new teammate source was integrated in Equilibrium. The reference scorer, bootstrap and runner in b455341 are team-lead work. The older distributed utility starter now overlaps the lead-owned scorer. Teammates should branch from current main and preserve the frozen evaluation code. An independent scorer audit can be submitted separately with its actual author.

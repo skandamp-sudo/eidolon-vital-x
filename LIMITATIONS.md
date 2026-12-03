@@ -6,4 +6,4 @@ The benchmark label is shifted six hours before inferred clinical onset. For pat
 
 Fault magnitudes are engineering assumptions. A Guard flag describes recorded data and has several possible causes. The empirical range describes tested scenarios. Neither measures clinical confidence. Observed false positives, monitoring interruptions and the time a person would spend verifying an observation can all change the value of the policy. The study measured none of those human outcomes.
 
-Clinical validation, independent test results, official utility, real device failure prevalence and a prospective workflow study remain outstanding. The interface is for local research demonstrations.
+External clinical validation, device failure prevalence and prospective workflow effects remain outstanding. All 200 independent fault-panel hours were label-negative, limiting interpretation of error capture. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md) The interface is for local research demonstrations.

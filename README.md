@@ -12,7 +12,7 @@ An ICU monitor reports one temperature. What happens to a sepsis alert if that r
 
 ## What did the policy cost?
 
-At the last recorded hour of 24 selected calibration stays, 37 of 864 simulated faults changed the alert decision. The policy requested review for 23 stays. The one remaining stay had a negative label. This workload limits how much the policy can automate. Independent held-out results are pending. [Research report](FINAL-REPORT.md) · [Evaluation results](EVALUATION-RESULTS.md) · [Judge walkthrough](JUDGE-WALKTHROUGH.md)
+At the last recorded hour of 24 selected calibration stays, 37 of 864 simulated faults changed the alert decision. The policy requested review for 23 stays. The one remaining stay had a negative label. This workload limits how much the policy can automate. The independent evaluation included 6,051 stays. V1 requested review on 86% of the 200 sampled fault panels. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md) [Research report](FINAL-REPORT.md) · [Evaluation results](EVALUATION-RESULTS.md) · [Judge walkthrough](JUDGE-WALKTHROUGH.md)
 
 ## One reading can change the alert
 
@@ -35,7 +35,7 @@ Each point scores one altered history at the selected hour. Its height gives the
 | **Guard** | Select a channel and hour in the integrity heatmap. Compare signals and inspect the observation that triggered a flag. |
 | **Core** | Follow six steps from recorded measurements through causal processing, boosted trees, isotonic calibration and stability analysis. |
 | **Lab** | Apply one fault, inspect the 36-scenario landscape or play it through time. A synchronized numeric matrix provides keyboard access to every result. |
-| **Evidence** | Compare training-fold results, inspect partitioning and provenance, and see which figures await held-out evaluation. |
+| **Evidence** | Compare training-fold results, inspect partitioning and provenance, and compare review workload and independent held-out outcomes. |
 
 ## What has been measured?
 

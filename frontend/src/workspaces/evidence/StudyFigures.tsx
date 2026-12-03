@@ -19,19 +19,3 @@ export function StudyFigures({ ev }: { ev: EvidenceSummary }) {
     }) : <p>Development reports unavailable.</p>}<p className="t-small">Scale 0–1 · {metric.toUpperCase()}</p></div>
   </figure>
 }
-
-const FIGURES = [
-  ['ROC and precision–recall curves','Per-threshold true-positive, false-positive and precision estimates.'],
-  ['Calibration curve','Observed outcome frequency across predicted-risk bins.'],
-  ['Fault robustness heatmap','Risk changes grouped by sensor channel and injected fault.'],
-  ['Risk versus coverage','Retained predictions as verification requests increase.'],
-  ['Verification burden','Requests per patient-hour at the frozen operating point.'],
-  ['Patient-level confidence intervals','Uncertainty from resampling complete patient stays.'],
-] as const
-
-export function FigureRegister({ ev }: { ev: EvidenceSummary }) {
-  return <section aria-labelledby="planned-figures"><h2 id="planned-figures" className="t-heading">Held-out figures</h2>
-    <p className="t-small mb-4 mt-1">These figures require held-out evaluation artifacts. Only completed analyses can supply their values.</p>
-    <dl className="research-register">{FIGURES.map(([name,description])=><div key={name}><dt>{ev.test_evaluation==='pending'?'Evaluation pending':'Figure unavailable'}</dt><dd><strong>{name}</strong><p className="t-small">{description}</p></dd></div>)}</dl>
-  </section>
-}

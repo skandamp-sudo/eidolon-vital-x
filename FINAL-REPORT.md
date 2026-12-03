@@ -4,7 +4,7 @@
 
 ## Abstract
 
-VITAL-X scores a recorded ICU history and repeats the assessment on copies with controlled sensor faults. In a matched engineering study on 24 selected calibration stays, 37 of 864 simulated decisions crossed the alert threshold. Verification covered all 34 newly wrong decisions, but only one stay retained an automatic decision. These results demonstrate measurement sensitivity and a substantial review burden. The protected evaluation remains pending.
+VITAL-X scores a recorded ICU history and repeats the assessment on copies with controlled sensor faults. In a matched engineering study on 24 selected calibration stays, 37 of 864 simulated decisions crossed the alert threshold. Verification covered all 34 newly wrong decisions, but only one stay retained an automatic decision. These results demonstrate measurement sensitivity and a substantial review burden. A larger calibration comparison found no eligible replacement. On 6,051 independent stays, HGB achieved AUROC 0.832 and normalized utility 0.351. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md)
 
 ## Motivation and related work
 
@@ -20,4 +20,4 @@ Training-fold HGB AUROC of 0.820 coexisted with AUPRC of 0.095 at about 1.8% pos
 
 ## Ethics and next evaluation
 
-Keep patient histories and learned model binaries on the research host. The submission includes aggregate evidence and synthetic screenshots. Do not use its operating point for patient care. The next scientific milestone requires independent verification of the official utility implementation and the run-once controls, followed by the prespecified evaluation. A prospective study would then need to measure false-alert burden, actual verification workload and clinical outcomes. [Limitations](LIMITATIONS.md) · [Reproducibility](REPRODUCIBILITY.md)
+Keep patient histories and learned model binaries on the research host. The submission includes aggregate evidence and synthetic screenshots. Do not use its operating point for patient care. The gated evaluation is recorded. HGB still flagged 5.465 hours per 24 hours in patients who never developed sepsis. A prospective study would then need to measure false-alert burden, actual verification workload and clinical outcomes. [Limitations](LIMITATIONS.md) · [Reproducibility](REPRODUCIBILITY.md)
