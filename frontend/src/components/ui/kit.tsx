@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 
 /* Small, token-driven building blocks shared by every workspace. */
 
-type IconName = 'overview' | 'monitor' | 'guard' | 'core' | 'lab' | 'evidence' | 'sun' | 'moon' | 'menu'
+type IconName = 'studio' | 'overview' | 'monitor' | 'guard' | 'core' | 'lab' | 'evidence' | 'sun' | 'moon' | 'menu'
   | 'play' | 'pause' | 'reset' | 'chevron' | 'collapse' | 'info' | 'check' | 'alert' | 'flask'
 
 const PATHS: Record<IconName, string> = {
+  studio: 'M3 4h18v16H3zM3 9h18M9 9v11M3 14h18',
   overview: 'M4 5h7v6H4zM13 5h7v3h-7zM13 10h7v9h-7zM4 13h7v6H4z',
   monitor: 'M3 13h4l2.5-6 4 11 3-8 1.5 3H21',
   guard: 'M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z M9 12l2 2 4-4',

@@ -5,7 +5,7 @@
 * Patients: historical replay is restricted to the calibration partition (development data).
   Training patients are never served, and the test partition is never served, so it stays
   untouched until the frozen evaluation. Explicitly synthetic cases (SYN-xxx) are always
-  available and labelled as synthetic. There is no upload path.
+  available and labelled as synthetic. Opt-in local Studio handles resolve separately.
 * Data returned: hourly values of six monitored vitals for visualisation, risk, integrity
   flags. Never files, labs, demographics or identifiers beyond the dataset's patient ref.
 * Threshold and instability delta default to the active model's policy (calibration-derived).
@@ -23,6 +23,7 @@ from typing import Any
 import numpy as np
 from fastapi import APIRouter, HTTPException, Query
 
+from vitalx.api import studio_data
 from vitalx.api.schemas import (
     PerturbRequest,
     PredictRequest,
@@ -60,13 +61,15 @@ MAX_FLAGS = 3000
 DISCLAIMER = "Research prototype. Not a clinically validated diagnostic system."
 FALLBACK_THRESHOLD = 0.5
 ModelIdQ = Query(pattern=r"^[a-z0-9][a-z0-9-]{2,63}$")
-PatientRefQ = Query(pattern=r"^(?:[AB]-p\d{6}|SYN-\d{3})$")
+PatientRefQ = Query(pattern=r"^(?:[AB]-p\d{6}|SYN-\d{3}|LW-H-[AB]-p\d{6}|LW-S-[a-f0-9]{32})$")
 
 
 @lru_cache(maxsize=1)
 def _cohort_index() -> tuple[Cohort, dict[str, int]]:
-    cohort = Cohort.load(paths.cohort_path())
     manifest = read_manifest(paths.split_manifest_path())
+    if os.getenv("VITALX_STUDIO_LOCAL") == "1" and set(manifest.values()) != {"calibration"}:
+        raise HTTPException(503, "Studio replay requires a calibration-only prepared directory")
+    cohort = Cohort.load(paths.cohort_path())
     index = {str(p): i for i, p in enumerate(cohort.patient_ids)
              if manifest.get(str(p)) in SERVABLE_SPLITS}
     return cohort, index
@@ -74,6 +77,8 @@ def _cohort_index() -> tuple[Cohort, dict[str, int]]:
 
 @lru_cache(maxsize=2)
 def _model(model_id: str) -> tuple[TrainedModel, bool, dict[str, float] | None]:
+    if os.getenv("VITALX_STUDIO_LOCAL") == "1" and model_id == studio_data.MODEL:
+        studio_data.check_model(artifacts.models_dir())
     model, meta = artifacts.load_model(model_id)
     return model, bool(meta.get("calibrated")), load_policy(model_id)
 
@@ -89,6 +94,8 @@ def _active_model(model_id: str) -> tuple[TrainedModel, bool, dict[str, float] |
 
 def _patient(patient_ref: str) -> tuple[np.ndarray, str]:
     """(rows, source) where source is 'synthetic' or 'historical'."""
+    if patient_ref.startswith("LW-"):
+        return studio_data.resolve(patient_ref)
     if patient_ref.startswith("SYN-"):
         if patient_ref not in synthetic.CASES:
             raise HTTPException(404, "unknown patient")
@@ -104,6 +111,8 @@ def _patient(patient_ref: str) -> tuple[np.ndarray, str]:
 
 def _resolve(model_id: str, patient_ref: str) -> tuple[TrainedModel, bool,
                                                        dict[str, float] | None, np.ndarray, str]:
+    if patient_ref.startswith("LW-") and model_id != studio_data.MODEL:
+        raise HTTPException(422, "Studio histories require the frozen model")
     model, calibrated, policy = _active_model(model_id)
     rows, source = _patient(patient_ref)
     return model, calibrated, policy, rows, source
@@ -273,6 +282,8 @@ def perturb(req: PerturbRequest) -> dict[str, Any]:
 
 @router.post("/api/lab/stability")
 def stability(req: StabilityRequest) -> dict[str, Any]:
+    if req.patient_ref.startswith("LW-") and req.threshold is not None:
+        raise HTTPException(422, "Studio histories require the frozen threshold")
     model, calibrated, policy, rows, source = _resolve(req.model_id, req.patient_ref)
     pv = _policy_view(policy)
     threshold = pv["threshold"] if req.threshold is None else req.threshold

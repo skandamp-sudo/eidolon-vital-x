@@ -1,4 +1,6 @@
-export const hosted = import.meta.env.PROD
+// Only the explicitly built operator bundle may use loopback inference.
+const localPreview = import.meta.env.MODE === 'livewire' && ['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)
+export const hosted = import.meta.env.PROD && !localPreview
 let pass = ''
 
 export function setJudgePass(value: string) {

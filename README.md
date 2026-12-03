@@ -4,11 +4,11 @@
 
 **Would the same sepsis alert fire if one sensor read low?** At hour 48 of a synthetic ICU stay, VITAL-X estimates **3.707%** risk. A temperature under-read at an earlier hour lowers that estimate to **1.113%**, across the frozen **1.664%** alert threshold. The console lets you find the reading, change it on a copy and inspect both predictions.
 
-[**Open the live judge console**](https://eidolon-vital-x.vercel.app/) · [Watch the eight-second investigation](docs/design/synapse/investigation.webm) · [Reproduce the signature](#signature-experiment) · [Read the independent results](#scientific-results)
+[**Open the live judge console**](https://eidolon-vital-x.vercel.app/) · [Watch the eight-second investigation](docs/design/synapse/investigation.webm) · [Local Data Studio](docs/LIVEWIRE.md) · [Reproduce the signature](#signature-experiment) · [Read the independent results](#scientific-results)
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-26495f) ![FastAPI 0.165.0](https://img.shields.io/badge/FastAPI-0.165.0-16665f) ![React 19.3.1](https://img.shields.io/badge/React-19.3.1-265a73) ![TypeScript 7.0.2](https://img.shields.io/badge/TypeScript-7.0.2-305680) ![scikit-learn 1.9.1](https://img.shields.io/badge/scikit--learn-1.9.1-765341)
 
-![Research prototype](https://img.shields.io/badge/status-research_prototype-705479) ![Local backend snapshot, 134 tests passed](https://img.shields.io/badge/local_pytest-134_passed-226951) ![Current edition SYNAPSE](https://img.shields.io/badge/edition-SYNAPSE-364860)
+![Research prototype](https://img.shields.io/badge/status-research_prototype-705479) ![Local backend snapshot, 149 tests passed](https://img.shields.io/badge/local_pytest-149_passed-226951) ![Current edition SYNAPSE](https://img.shields.io/badge/edition-SYNAPSE-364860)
 
 > **Research use only.** VITAL-X has no clinical diagnostic validation. The public console uses synthetic patients. Evidence displays previously computed study aggregates. A judge pass unlocks live inference. Visitors can view the labeled recording without a pass.
 
@@ -306,6 +306,10 @@ Private raw records, processed observations, patient checkpoints and serialized 
 
 ## Local installation
 
+### LIVEWIRE Data Studio
+
+On the prepared judge machine, open **http://127.0.0.1:4174/#/studio**. Search 96 approved calibration histories, drop a matching PSV or CSV, or construct a synthetic history across all 40 input fields. Preview missing measurements and their units before scoring with the frozen calibrated model. The active history follows you through Overview, Monitor, Guard and the temporal fault landscape. Local processing is opt-in. The cloud edition remains restricted to its built-in synthetic cases. [Operator setup, screenshots and file formats](docs/LIVEWIRE.md)
+
 ### Fresh clone
 
 Use Git, **CPython 3.12**, **uv**, npm and **Node 22.12+** on a supported Node major (the Vite lock also supports 20.19.x and later 20.x). From a new directory:
@@ -433,7 +437,7 @@ Service availability depends on the existing hosting allowances. The Railway bac
 
 | Check | Result and conditions |
 |---|---|
-| Backend regression | **134 passed**, six warnings on the merged deployment code using fixture-based pytest on Python 3.12. Ruff passed. mypy reported no issues in 41 source files. |
+| Backend regression | **149 passed**, six warnings on the LIVEWIRE code using fixture-based pytest on Python 3.12. Ruff passed. mypy reported no issues in 43 source files. |
 | Frontend | TypeScript build and Vite production bundle succeeded. Oxlint passed. The Node relay test passed. |
 | Interaction | The SYNAPSE acceptance record covers **10 workflows**, including keyboard controls, 2D fallback, pinning, hour changes and retry. The hosted gallery was captured separately in Chrome with the live synthetic model. |
 | Local interaction time | Five fresh Chrome contexts on the prepared Intel Mac with UHD Graphics 630. Median **347 ms** to Overview prediction, **109 ms** from signature click to verdict, **844 ms** from opening the landscape to scenario detail. |

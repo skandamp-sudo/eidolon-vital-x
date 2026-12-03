@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 
 export type Load<T> = { state: 'loading' } | { state: 'error'; message: string; status: number } | { state: 'ready'; data: T }
-export type Route = 'overview' | 'monitor' | 'guard' | 'core' | 'lab' | 'evidence'
+export type Route = 'overview' | 'monitor' | 'guard' | 'core' | 'lab' | 'evidence' | 'studio'
 export type Theme = 'light' | 'dark'
-export const ROUTES: Route[] = ['overview', 'monitor', 'guard', 'core', 'lab', 'evidence']
+export const ROUTES: Route[] = ['overview', 'monitor', 'guard', 'core', 'lab', 'evidence', 'studio']
 
 export const errorOf = (e: unknown) => ({
   state: 'error' as const,

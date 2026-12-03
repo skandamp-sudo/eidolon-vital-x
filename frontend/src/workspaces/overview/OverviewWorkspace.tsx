@@ -12,6 +12,7 @@ import { useLoad, type Load, type Route } from '../../state/load'
 const NAV: { route: Route; title: string; body: string }[] = [
   { route: 'monitor', title: 'Replay a patient', body: 'Watch the risk estimate evolve hour by hour beside six vital signs.' },
   { route: 'lab', title: 'Break a sensor on purpose', body: 'Simulate a failing measurement and see whether the estimate holds.' },
+  { route: 'studio', title: 'Open Data Studio', body: 'Select, validate and score an observation history on the local console.' },
   { route: 'guard', title: 'Check measurement integrity', body: 'See where readings are missing, stale or frozen, and which checks run.' },
   { route: 'core', title: 'Inspect the model', body: 'Training, calibration, threshold, provenance and patient isolation.' },
   { route: 'evidence', title: 'Read the evidence', body: 'Partitions, development results, methods, limitations and protocol status.' },

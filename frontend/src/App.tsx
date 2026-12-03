@@ -1,3 +1,4 @@
+import {hosted} from './api/judgeAccess'
 import { lazy, Suspense, useRef, useState, useSyncExternalStore } from 'react'
 import { Dot, Icon, Pill } from './components/ui/kit'
 import { AppStateProvider } from './state/AppState'
@@ -5,6 +6,7 @@ import { useApp } from './state/context'
 import { ROUTES, type Route } from './state/load'
 import { OverviewWorkspace } from './workspaces/overview/OverviewWorkspace'
 
+const DataStudio = lazy(() => import('./workspaces/studio/DataStudio'))
 const JudgeExperience = lazy(() => import('./workspaces/judge/JudgeExperience'))
 const CoreWorkspace = lazy(() => import('./workspaces/core/CoreWorkspace').then(m => ({ default: m.CoreWorkspace })))
 const EvidenceWorkspace = lazy(() => import('./workspaces/evidence/EvidenceWorkspace').then(m => ({ default: m.EvidenceWorkspace })))
@@ -18,6 +20,7 @@ function onHashChange(update: () => void) {
 }
 const WORKSPACES: Record<Route, { name: string; title: string; description: string }> = {
   overview: { name: 'Overview', title: 'Research overview', description: 'What is running, what has been measured, and where to look next.' },
+  studio: { name: 'Data Studio', title: 'Data Studio', description: 'Choose a calibration stay or build a synthetic history, then investigate its prediction.' },
   monitor: { name: 'Monitor', title: 'Patient replay', description: 'Replay a stay hour by hour and see how the model’s risk estimate evolves with the vital signs.' },
   guard: { name: 'Guard', title: 'Measurement integrity', description: 'Where the recorded measurements are missing, stale or unchanging, and which checks are active.' },
   core: { name: 'Core', title: 'Model intelligence', description: 'The selected model, how it was trained and calibrated, and how patients were kept apart.' },
@@ -88,7 +91,7 @@ function Shell() {
               <Icon name="menu" />
             </button>
             <div className="lg:hidden"><Wordmark compact /></div>
-            <p className="instrument-label hidden lg:block">{import.meta.env.PROD ? 'Synthetic research demo' : 'Research console'} <span className="mx-2 opacity-50">/</span> {ws.name}</p>
+            <p className="instrument-label hidden lg:block">{hosted ? 'Synthetic research demo' : 'Research console'} <span className="mx-2 opacity-50">/</span> {ws.name}</p>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Pill tone={online ? 'teal' : connection === 'checking' ? 'neutral' : 'alert'}
                 title={online ? 'The research API responds' : 'The research API is unavailable'}>
@@ -115,6 +118,7 @@ function Shell() {
           </div>}
           <Suspense fallback={<p role="status" className="surface p-6">Opening workspace…</p>}>
           {route === 'overview' && <OverviewWorkspace onJudge={() => setJudging(true)} onExperiment={() => { window.location.hash = '/lab/signature'; window.scrollTo(0, 0) }} />}
+          {route === 'studio' && <DataStudio />}
           {route === 'monitor' && <MonitorWorkspace />}
           {route === 'guard' && <GuardWorkspace />}
           {route === 'core' && <CoreWorkspace />}

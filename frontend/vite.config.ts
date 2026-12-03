@@ -24,7 +24,9 @@ const BASE_HEADERS = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 }
 
-const api = { '/api': 'http://127.0.0.1:8000' }
+const backendPort = process.env.VITALX_LOCAL_API_PORT ?? '8000'
+if (!/^\d{1,5}$/.test(backendPort) || Number(backendPort) > 65535) throw Error('Invalid local API port')
+const api = { '/api': 'http://127.0.0.1:' + backendPort }
 
 // Localhost-first: both servers bind 127.0.0.1 and proxy /api to the FastAPI backend.
 // The dev server omits the CSP because Vite's hot reload injects an inline script.

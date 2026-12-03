@@ -1,7 +1,7 @@
 """Strict request/response schemas for the prediction, monitor and lab endpoints.
 
-Requests reference patients already in the local dataset by ID; there is deliberately no way
-to upload patient data. Unknown fields, non-finite numbers and out-of-range values are rejected.
+Requests reference prepared patients or local Studio handles. Unknown fields, non-finite
+numbers and out-of-range values are rejected.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from vitalx.lab.faults import MAX_HISTORY_HOURS, MAX_SCENARIOS
 
-PatientRef = Annotated[str, StringConstraints(pattern=r"^(?:[AB]-p\d{6}|SYN-\d{3})$")]
+PatientRef = Annotated[str, StringConstraints(pattern=r"^(?:[AB]-p\d{6}|SYN-\d{3}|LW-H-[AB]-p\d{6}|LW-S-[a-f0-9]{32})$")]
 ModelId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9-]{2,63}$")]
 Hour = Annotated[int, Field(ge=1, le=MAX_HISTORY_HOURS)]
 Probability = Annotated[float, Field(ge=0.0, le=1.0, allow_inf_nan=False)]

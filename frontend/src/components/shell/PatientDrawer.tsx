@@ -1,3 +1,4 @@
+import {hosted} from '../../api/judgeAccess'
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../../state/context'
 import { Button, Icon, Pill, Segmented, Skeleton } from '../ui/kit'
@@ -43,7 +44,7 @@ export function PatientPicker() {
             <Button variant="quiet" label="Close" onClick={() => ref.current?.close()}>Close</Button>
           </div>
           <div className="px-5 pt-4">
-            {import.meta.env.PROD ? <p>Synthetic research cases</p> : <Segmented label="Case source" value={tab} onChange={setTab}
+            {hosted ? <p>Synthetic research cases</p> : <Segmented label="Case source" value={tab} onChange={setTab}
               options={[{ value: 'synthetic', label: 'Synthetic' }, { value: 'historical', label: 'Historical' }]} />}
           </div>
           <div className="flex-1 overflow-y-auto px-5 py-4">
@@ -93,7 +94,7 @@ export function PatientPicker() {
               </>
             )}
           </div>
-          <p className="t-small border-t border-line px-5 py-3"><Icon name="info" className="mr-1 inline h-4 w-4" />Patient data never leaves this computer.</p>
+          <p className="t-small border-t border-line px-5 py-3"><Icon name="info" className="mr-1 inline h-4 w-4" />{hosted?'This service offers generated cases only.':'Historical replay stays on this computer.'}</p>
         </div>
       </dialog>
     </>

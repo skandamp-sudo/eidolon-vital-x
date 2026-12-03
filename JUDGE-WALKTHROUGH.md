@@ -1,5 +1,14 @@
 # Judge walkthrough
 
+## Three-minute LIVEWIRE investigation
+
+1. **0:00–1:00** Open the local Data Studio on port 4174. Drag one calibration PSV from the private judge kit into **Import**. Inspect its verified hours and missing cells, choose **Run frozen model**, and compare the displayed prediction with the kit’s results table.
+2. **1:00–2:00** Open **Monitor**, select a channel and move the replay hour. Open **Guard** to inspect its flags, then **Lab → Risk universe**. Select and pin a fault, or move through time to see how its sensitivity changes.
+3. **2:00–3:00** Open **Data Studio → Editor**. Enter HR 82 at hour 1, add an hour and enter HR 95. Leave unknown cells blank. Validate, score and open Overview. For the signature comparison, importing the supplied synthetic deterioration CSV returns 3.707% at hour 48.
+
+The hosted walkthrough uses built-in synthetic cases. Use the prepared local machine for historical files. [LIVEWIRE operator guide](docs/LIVEWIRE.md)
+
+
 ## Three minutes
 
 Open Overview and choose **Judge experience**. Use the right arrow or **Next stage** to advance. Stages 1–3 introduce the question, follow the frozen model pipeline and explore the interactive patient atlas. Spend 30 seconds on stages 4–5 to show a real calibration replay and a flag. At stage 6 choose **Apply temperature under-read**. At stage 7 pin the temperature and heart-rate under-reads from the 36 returned predictions. At stage 8 report 37 crossings among 864 scenarios and the workload of 23 requests for 24 stays. Finish at stage 9 with the independent results and the all-negative fault-panel limitation. [Exact controls and recovery](ROUND-1-DEMO.md)
