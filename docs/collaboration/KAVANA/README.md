@@ -1,13 +1,13 @@
 # Kavana Y M · Frontend and UI/UX Engineer
 
-Start with [KAVANA-GITHUB-TUTORIAL.md](KAVANA-GITHUB-TUTORIAL.md). The team lead completed repository cleanup.
+Start with [KAVANA-GITHUB-TUTORIAL.md](KAVANA-GITHUB-TUTORIAL.md). Phase 1 already has a tracked file from your upload. Edit it in place on a fresh branch. The ZIP includes the original starter for reference.
 
 **GitHub:** @kavana305 · **Team repository:** https://github.com/skandamp-sudo/eidolon-vital-x · **Team lead:** Skanda M P (@skandamp-sudo)
 
 
 
 
-> **Package revision r4**, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`. **Current official phase: 1.** Phases 2 and 3 are included for reading only; do not commit them until the team lead announces that phase.
+> **Package revision r5**, built from commit `579c6afbdae756242536b7c2be382ff9fb05bb08`. **Current official phase: 1.** Phases 2 and 3 are included for reading only; do not commit them until the team lead announces that phase.
 
 Welcome! This package contains everything for **your own** contributions to EIDOLON VITAL-X, a research prototype that estimates early sepsis risk and checks how stable that estimate is when hospital sensors fail. It is not a clinical tool.
 
@@ -31,12 +31,12 @@ Starter files are **incomplete on purpose**. You write the missing parts yoursel
 
 ## One-time setup
 
-1. Install Git (https://git-scm.com/downloads), GitHub Desktop (https://desktop.github.com), and Node.js 20 or newer (https://nodejs.org) and VS Code (https://code.visualstudio.com).
+1. Install Git (https://git-scm.com/downloads), GitHub Desktop (https://desktop.github.com), and Node.js 22.12 or newer (https://nodejs.org) and VS Code (https://code.visualstudio.com).
 2. Clone the repository (see `GITHUB-GUIDE.md`, step 3).
 3. In a terminal inside the cloned folder, run `cd frontend`, then:
 
 ```bash
-npm install
+npm ci
 ```
 
 ```bash

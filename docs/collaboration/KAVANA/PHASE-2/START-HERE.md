@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Kavana · Official Phase 2 · Sensor-integrity timeline
 
 > **Do not start or commit this yet.** Official Phase 2 has not opened. The team lead will announce when it does. Committing early breaks the competition rules.
@@ -16,4 +16,6 @@ Read these in order:
 
 **Starter status:** Measured at r2: the unfinished starter makes `npm run build` FAIL with TypeScript error TS6133 ('SYMBOL' declared but never read). Expected until your TODOs use it.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r4, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r5, built from commit `579c6afbdae756242536b7c2be382ff9fb05bb08`.
+
+The current Guard heatmap selects both a measurement and an hour, feeding Signal comparison and its event controls. Your starter accepts only flags and an hour count. The lead can present the completed component alongside the existing linked inspector. Replacing that inspector would require a separately reviewed selection contract. Keep the assigned props intact.

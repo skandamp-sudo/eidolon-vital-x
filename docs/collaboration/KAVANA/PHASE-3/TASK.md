@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Kavana · Official Phase 3 · Accessibility and responsive pass
 
 **Goal:** make your components and the main screen usable by keyboard and screen-reader users and on small screens, and document what you checked.

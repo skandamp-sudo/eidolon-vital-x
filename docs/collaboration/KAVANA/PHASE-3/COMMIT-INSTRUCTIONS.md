@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Commit instructions · Kavana · Official Phase 3
 
 > **Do not start or commit this yet.** Official Phase 3 has not opened. The team lead will announce when it does. Committing early breaks the competition rules.
@@ -7,7 +7,7 @@ You commit from **your own** GitHub account, **@kavana305**. Nobody else may com
 
 ## The 11 steps
 
-1. **ZIP:** use `VITAL-X-KAVANA.zip`, revision r4, from the team Google Drive. Unzip it outside the repository folder.
+1. **ZIP:** use `VITAL-X-KAVANA.zip`, revision r5, from the team Google Drive. Unzip it outside the repository folder.
 2. **Phase folder:** open `PHASE-3/`.
 3. **Starter files:** complete these here before uploading:
    - `ACCESSIBILITY.md` → folder `docs/qa/`

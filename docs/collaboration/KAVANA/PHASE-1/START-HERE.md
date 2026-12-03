@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Kavana · Official Phase 1 · Risk status component
 
 > **This is the current official phase.** Do this work now.
@@ -12,8 +12,8 @@ Read these in order:
 
 **Your files for this phase:** `frontend/src/components/risk/RiskStatus.tsx`
 
-**Branch:** `kavana/phase1-implementation`
+**Branch:** `kavana/phase1-risk-display`
 
-**Starter status:** Measured at r2: the unfinished starter makes `npm run build` FAIL with TypeScript error TS6133 ('formatPercent', 'threshold', 'unavailable', 'unstable' declared but never read). This is expected and disappears once your TODOs use them.
+**Starter status:** At r5 the tracked app builds and lints. Its display logic still contains TODOs. In an isolated copy, replacing it with the original ZIP starter gives five TS6133 diagnostics. Implement and check the five visual states in the tracked file.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r4, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r5, built from commit `579c6afbdae756242536b7c2be382ff9fb05bb08`.

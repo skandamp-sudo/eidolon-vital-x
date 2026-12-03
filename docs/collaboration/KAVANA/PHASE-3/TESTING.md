@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Testing · Kavana · Official Phase 3
 
 Run these from the root of your cloned repository, **after** copying your files into their destinations.

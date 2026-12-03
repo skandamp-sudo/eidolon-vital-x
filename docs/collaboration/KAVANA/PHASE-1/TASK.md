@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Kavana · Official Phase 1 · Risk status component
 
 **Goal:** a small React component that shows a patient's sepsis risk honestly. The most important rule: a **missing** risk or an **unstable** risk must never look reassuring.
@@ -9,7 +9,7 @@
 |---|---|
 | `RiskStatus.tsx` | `frontend/src/components/risk/RiskStatus.tsx` |
 
-You create this one file. Do not edit any other file in your pull request.
+You edit the existing tracked file at this destination. Do not edit any other file in your pull request.
 
 ## Interface (already in the repo: `frontend/src/api/types.ts`)
 
@@ -43,7 +43,7 @@ type RiskStatusProps = {
 
 ## Steps
 
-1. Copy `RiskStatus.tsx` from this package into `frontend/src/components/risk/` (create the folders).
+1. Open your existing tracked `frontend/src/components/risk/RiskStatus.tsx` on the new branch. The ZIP contains the original, deliberately incomplete reference starter.
 2. Complete every `TODO` in the file.
 3. To see it, **temporarily** add `<RiskStatus risk={0.03} threshold={0.0166} />` near the top of `frontend/src/workspaces/overview/OverviewWorkspace.tsx`, try all 5 cases in the checklist below, then **remove that change before committing**.
 
@@ -70,9 +70,11 @@ Open http://127.0.0.1:5173.
 
 ## Commit
 
-- Branch: `kavana/phase1-implementation`
-- Commit message: `feat(ui): add RiskStatus component for risk and stability display`
+- Branch: `kavana/phase1-risk-display`
+- Commit message: `feat(ui): complete accessible risk status display`
 
 ## Integration (team lead does this after your pull request merges)
 
 The team lead places `<RiskStatus>` in the Monitor workspace's "Assessment at hour N" panel (`frontend/src/workspaces/monitor/MonitorWorkspace.tsx`, marked *Integration slot*) with live values. You do not need to wire the API, and you do not edit that file.
+
+The selected-hour assessment remains below the interactive Patient signal atlas. Keep channel selection, replay and atlas controls under the team lead’s ownership. Exercise the existing alert, amber and neutral tokens in the porcelain and obsidian themes; verify visible text for missing, elevated and unstable states.

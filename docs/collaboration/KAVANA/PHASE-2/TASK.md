@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Kavana · Official Phase 2 · Sensor-integrity timeline
 
 **Goal:** a component that shows VITAL GUARD's integrity flags on an hourly timeline, so a clinician can see *which measurement* looked questionable *when*. It must clearly separate **observed** findings (from the real record) from **simulated** faults (from VITAL LAB experiments).
@@ -49,3 +49,5 @@ Same commands as Phase 1. Test it by temporarily rendering it with a hand-writte
 ## Integration
 
 The team lead places it in the Guard workspace (`frontend/src/workspaces/guard/GuardWorkspace.tsx`, marked *Integration slot*) and feeds it the timeline's flags, and later the Lab's simulated flags. You do not edit those files. Use the existing tokens for colour: `flag-missing`, `flag-stale` classes or `bg-amber-wash` / `text-amber-ink`; no new colours.
+
+The current Guard heatmap selects both a measurement and an hour, feeding Signal comparison and its event controls. Your starter accepts only flags and an hour count. The lead can present the completed component alongside the existing linked inspector. Replacing that inspector would require a separately reviewed selection contract. Keep the assigned props intact.

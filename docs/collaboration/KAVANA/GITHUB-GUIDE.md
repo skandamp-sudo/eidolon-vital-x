@@ -30,8 +30,8 @@ This guide uses your Phase 1 task as the example. For later phases, replace the 
 ## 5. Complete your implementation
 
 1. In GitHub Desktop, make sure **Current branch** is `main`, then click **Fetch origin** → **Pull origin** to get the latest code.
-2. Create your branch: **Current branch → New branch** → name it `kavana/phase1-implementation` → **Create branch**.
-3. Copy the starter file(s) from `PHASE-1/` into the repository folder `frontend/src/components/risk/` (create folders if needed).
+2. Create your branch: **Current branch → New branch** → name it `kavana/phase1-risk-display` → **Create branch**.
+3. Open the existing tracked `frontend/src/components/risk/RiskStatus.tsx`. Keep the ZIP copy as a reference.
 4. Open the repository in VS Code (**Repository → Open in Visual Studio Code**) and complete every `TODO`.
 5. Run the verification commands from `TASK.md`. **They must pass before you commit.**
 
@@ -49,15 +49,15 @@ It must print the path of your `eidolon-vital-x` folder. If it prints anything e
 
 ### Option A: GitHub Desktop (recommended, needed when there are tests to run)
 
-Your copied and edited files appear in GitHub Desktop's **Changes** tab automatically.
+Your edited files appear in GitHub Desktop's **Changes** tab automatically.
 
 ### Option B: Browser only
 
 Use this when you cannot run the project locally, and only after the team lead agrees, because the tests won't have been run.
 
 1. Open https://github.com/skandamp-sudo/eidolon-vital-x and switch the branch selector to **main**.
-2. Navigate to the folder `frontend/src/components/risk`. If it doesn't exist yet, go to its parent folder.
-3. Click **Add file → Create new file**. In the name box, type the file name (typing `/` creates a folder), for example `RiskStatus.tsx`.
+2. Open the existing `frontend/src/components/risk/RiskStatus.tsx`.
+3. Click the **pencil** to edit your existing file.
 4. Paste your **completed** code into the editor.
 
 ## 8. Review your changes
@@ -70,21 +70,21 @@ Use this when you cannot run the project locally, and only after the team lead a
 
 ### GitHub Desktop
 
-1. Summary: `feat(ui): add RiskStatus component for risk and stability display`
-2. Click **Commit to kavana/phase1-implementation**.
+1. Summary: `feat(ui): complete accessible risk status display`
+2. Click **Commit to kavana/phase1-risk-display**.
 3. Click **Publish branch** (first time) or **Push origin**. This uploads your commit.
 4. Click **Create Pull Request**. In the browser that opens, describe what you did and how you tested it, then click **Create pull request**.
 
 ### Browser
 
 1. Click **Commit changes…**
-2. Commit message: `feat(ui): add RiskStatus component for risk and stability display`
-3. Choose **"Create a new branch for this commit and start a pull request"** and name it `kavana/phase1-implementation`.
+2. Commit message: `feat(ui): complete accessible risk status display`
+3. Choose **"Create a new branch for this commit and start a pull request"** and name it `kavana/phase1-risk-display`.
 4. Click **Propose changes**, then **Create pull request**.
 
 > **A browser commit is already saved on GitHub.** There is no separate "push" step in the browser.
 
-To add more files to the same pull request in the browser, switch the branch selector to `kavana/phase1-implementation` first, then repeat steps 7–9.
+To add more files to the same pull request in the browser, switch the branch selector to `kavana/phase1-risk-display` first, then repeat steps 7–9.
 
 ## 10. Verify your username is on the commit
 

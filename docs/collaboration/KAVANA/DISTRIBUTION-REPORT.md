@@ -1,7 +1,5 @@
-# Distribution security report · KAVANA
+# Distribution security report · Kavana r5
 
-Revision r4 uses source commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`. Only Phase 1 is open. Submit the individual implementation files named in the phase manifest.
+Source commit `579c6afbdae756242536b7c2be382ff9fb05bb08`. Kavana's existing RiskStatus destination is a modification. The Phase 2 component and Phase 3 review document destinations are vacant. All three distributed source/template starters retain their r4 bytes, including the historical stamp in the accessibility template.
 
-The release check extracted each ZIP, compared its contents with the source package, checked new destination paths and scanned for credential patterns and record identifiers. Each archive contains text instructions and starters. The central distribution report records its SHA-256.
-
-On a clean source snapshot, Jeevan and Namratha's Phase 1 starters passed seven tests total. Kavana's unfinished starter produced five expected TypeScript unused-declaration errors. Individual implementations still require review.
+An isolated source snapshot passed its production build and lint. Substituting the untouched Phase 1 ZIP starter yielded five expected TS6133 diagnostics. The release check extracted 22 nonempty files and compared each byte with the source package. Only approved Markdown and TSX paths were included. The filename and text scan checked for data files, model artifacts, record identifiers and common credential patterns.

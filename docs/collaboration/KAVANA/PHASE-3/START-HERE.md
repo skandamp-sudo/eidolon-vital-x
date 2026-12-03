@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # Kavana · Official Phase 3 · Accessibility and responsive pass
 
 > **Do not start or commit this yet.** Official Phase 3 has not opened. The team lead will announce when it does. Committing early breaks the competition rules.
@@ -16,4 +16,4 @@ Read these in order:
 
 **Starter status:** Template only; no code to run until you edit your components.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r4, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r5, built from commit `579c6afbdae756242536b7c2be382ff9fb05bb08`.

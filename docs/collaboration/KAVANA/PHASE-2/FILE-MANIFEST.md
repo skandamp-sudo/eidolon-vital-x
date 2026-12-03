@@ -1,7 +1,7 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # File manifest · Kavana · Official Phase 2
 
-Every path below was checked against the repository at commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`. Folders that don't exist yet are created by your upload.
+Every path below was checked against the repository at commit `579c6afbdae756242536b7c2be382ff9fb05bb08`. Folders that don't exist yet are created by your upload.
 
 | Local file (in this folder) | Required work | Exact destination in the repository | New or modified | Depends on | Acceptance | Verify with | Commit message |
 |---|---|---|---|---|---|---|---|

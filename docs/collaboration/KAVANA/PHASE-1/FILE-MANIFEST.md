@@ -1,11 +1,11 @@
-<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
+<!-- package KAVANA revision r5, source commit 579c6afbdae756242536b7c2be382ff9fb05bb08 -->
 # File manifest · Kavana · Official Phase 1
 
-Every path below was checked against the repository at commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`. Folders that don't exist yet are created by your upload.
+Every path below was checked against the repository at commit `579c6afbdae756242536b7c2be382ff9fb05bb08`. Folders that don't exist yet are created by your upload.
 
 | Local file (in this folder) | Required work | Exact destination in the repository | New or modified | Depends on | Acceptance | Verify with | Commit message |
 |---|---|---|---|---|---|---|---|
-| `RiskStatus.tsx` | Complete TODO 1 to 3 | `frontend/src/components/risk/RiskStatus.tsx` | new | `StabilityVerdict` in frontend/src/api/types.ts; colour tokens in frontend/src/index.css | 5 cases in TASK.md render correctly in both themes; no green, no "safe" | `cd frontend && npm install && npm run build && npm run lint` | `feat(ui): add RiskStatus component for risk and stability display` |
+| `RiskStatus.tsx` | Complete TODO 1 to 5 | `frontend/src/components/risk/RiskStatus.tsx` | modified | `StabilityVerdict` in frontend/src/api/types.ts; colour tokens in frontend/src/index.css | 5 cases in TASK.md render correctly in both themes; no green, no "safe" | `cd frontend && npm install && npm run build && npm run lint` | `feat(ui): complete accessible risk status display` |
 
 ## Not part of this phase
 

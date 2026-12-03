@@ -1,3 +1,17 @@
+# Distribution report · Transcendence
+
+Redistribute **Kavana r5**. Her tracked Phase 1 destination already exists, and Guard's live inspection now selects a channel and an hour. Kavana's instructions point to a fresh branch, preserve her existing contribution and describe the updated integration points. Source commit `579c6afbdae756242536b7c2be382ff9fb05bb08`. Jeevan and Namratha retain r4.
+
+| Archive | Revision | Files | SHA-256 |
+|---|---|---:|---|
+| VITAL-X-KAVANA.zip | r5 | 22 | `57fcca5810d2e26107d510616ee23eb457edbcc507e9d736343a4483daf5e4ac` |
+| VITAL-X-JEEVAN.zip | r4 | 25 | `a98b6656b1494e8341b6178a6348e2e10f15f656d335792bdea61a8bc232cbe8` |
+| VITAL-X-NAMRATHA.zip | r4 | 24 | `45cfcddac8cb27e75cfd103ddaf5273ed11a21f73df10c1c4c2cc7421a281182` |
+
+See the [Kavana package report](KAVANA/DISTRIBUTION-REPORT.md) for the measured starter behavior and archive checks.
+
+## Historical r4 release
+
 # Distribution report · revision r4
 
 Source commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`. Redistribute all three packages. The team lead completed cleanup. Each member begins on a fresh implementation branch from current main. The five Phase 1 destinations are vacant. Every source starter is byte-identical to its pre-cleanup version. The tutorials now cover independent implementation and omit the obsolete deletion workflow.
