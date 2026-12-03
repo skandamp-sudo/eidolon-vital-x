@@ -1,11 +1,13 @@
 # Jeevan T G · Machine Learning and Data Engineer
 
+Start with [JEEVAN-GITHUB-TUTORIAL.md](JEEVAN-GITHUB-TUTORIAL.md). The team lead completed repository cleanup.
+
 **GitHub:** @jeevan-stack · **Team repository:** https://github.com/skandamp-sudo/eidolon-vital-x · **Team lead:** Skanda M P (@skandamp-sudo)
 
 
 
 
-> **Package revision r3**, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`. **Current official phase: 1.** Phases 2 and 3 are included for reading only; do not commit them until the team lead announces that phase.
+> **Package revision r4**, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`. **Current official phase: 1.** Phases 2 and 3 are included for reading only; do not commit them until the team lead announces that phase.
 
 Welcome! This package contains everything for **your own** contributions to EIDOLON VITAL-X, a research prototype that estimates early sepsis risk and checks how stable that estimate is when hospital sensors fail. It is not a clinical tool.
 

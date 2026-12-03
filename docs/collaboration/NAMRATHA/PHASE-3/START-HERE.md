@@ -1,4 +1,4 @@
-<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package NAMRATHA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Namratha · Official Phase 3 · Security regression suite and review
 
 > **Do not start or commit this yet.** Official Phase 3 has not opened. The team lead will announce when it does. Committing early breaks the competition rules.
@@ -16,4 +16,4 @@ Read these in order:
 
 **Starter status:** Measured at r2: the starter's 1 example test passes. You add one test per control in TASK.md.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r3, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r4, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`.

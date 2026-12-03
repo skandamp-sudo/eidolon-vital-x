@@ -1,4 +1,4 @@
-<!-- package JEEVAN revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package JEEVAN revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Jeevan · Official Phase 1 · Causal trend features
 
 > **This is the current official phase.** Do this work now.
@@ -12,8 +12,8 @@ Read these in order:
 
 **Your files for this phase:** `backend/src/vitalx/core/trend_features.py`, `backend/tests/test_trend_features.py`
 
-**Branch:** `jeevan/phase1-trend-features`
+**Branch:** `jeevan/phase1-implementation`
 
 **Starter status:** Measured at r2: the starter's 2 example tests pass. The tests you add in the TODOs will fail until trend_features() is implemented; that is expected.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r3, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r4, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`.

@@ -145,5 +145,5 @@ This shows the pipeline runs end to end on real data. **It is not a performance 
 
 **Before release:** cross-check every destination against the repository (and flag any file that already exists as an ownership conflict); place the starters in a clean worktree and run the build and tests, recording the *measured* starter result (expected failures included); extract each ZIP to a temp folder and check for the expected files, empty files, `.git`, `.env`, datasets, models, binaries, patient IDs and secrets; write `docs/collaboration/DISTRIBUTION-REPORT.md`. Never tell anyone to upload the whole repository, a ZIP or the distribution folder.
 
-Current release: **r3**, built from 9b00e84; see [docs/collaboration/DISTRIBUTION-REPORT.md](docs/collaboration/DISTRIBUTION-REPORT.md).
+Current release: **r4**, built from 6eb86f9; see [docs/collaboration/DISTRIBUTION-REPORT.md](docs/collaboration/DISTRIBUTION-REPORT.md).
 

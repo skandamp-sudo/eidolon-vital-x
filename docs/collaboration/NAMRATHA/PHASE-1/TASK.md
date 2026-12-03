@@ -1,4 +1,4 @@
-<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package NAMRATHA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Namratha · Official Phase 1 · API input-validation tests
 
 **Goal:** an independent test suite that tries to send bad input to VITAL-X and proves it is rejected safely. You test from the outside; you do **not** change application code. If a test of yours fails, that is a **finding**: open a GitHub issue for it.
@@ -64,7 +64,7 @@ cd backend && uv run ruff check tests
 
 ## Commit
 
-- Branch: `namratha/phase1-api-validation-tests`
+- Branch: `namratha/phase1-implementation`
 - Commit message: `test(qa): add API and schema input-validation tests`
 
 ## Integration

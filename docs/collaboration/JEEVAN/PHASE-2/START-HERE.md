@@ -1,4 +1,4 @@
-<!-- package JEEVAN revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package JEEVAN revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Jeevan · Official Phase 2 · Challenge utility score and bootstrap intervals
 
 > **Do not start or commit this yet.** Official Phase 2 has not opened. The team lead will announce when it does. Committing early breaks the competition rules.
@@ -16,4 +16,4 @@ Read these in order:
 
 **Starter status:** Measured at r2: 1 starter test fails and 1 passes, as expected, until the three functions are implemented. tests/test_evaluate.py already passes with the starter in place; keep it passing.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r3, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r4, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`.

@@ -1,4 +1,4 @@
-<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package NAMRATHA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Namratha · Official Phase 1 · API and schema validation tests
 
 > **This is the current official phase.** Do this work now.
@@ -12,8 +12,8 @@ Read these in order:
 
 **Your files for this phase:** `backend/tests/qa/__init__.py`, `backend/tests/qa/test_api_validation.py`
 
-**Branch:** `namratha/phase1-api-validation-tests`
+**Branch:** `namratha/phase1-implementation`
 
 **Starter status:** Measured at r2: the starter's 5 example tests pass. You add the remaining cases from TASK.md.
 
-Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r3, built from commit `9b00e843d040521602f05fa5cf7828f9d5da4980`.
+Repository: https://github.com/skandamp-sudo/eidolon-vital-x · Package revision r4, built from commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`.

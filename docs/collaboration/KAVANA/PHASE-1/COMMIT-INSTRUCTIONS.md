@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Commit instructions · Kavana · Official Phase 1
 
 > **This is the current official phase.** Do this work now.
@@ -7,13 +7,13 @@ You commit from **your own** GitHub account, **@kavana305**. Nobody else may com
 
 ## The 11 steps
 
-1. **ZIP:** use `VITAL-X-KAVANA.zip`, revision r3, from the team Google Drive. Unzip it outside the repository folder.
+1. **ZIP:** use `VITAL-X-KAVANA.zip`, revision r4, from the team Google Drive. Unzip it outside the repository folder.
 2. **Phase folder:** open `PHASE-1/`.
 3. **Starter files:** complete these here before uploading:
    - `RiskStatus.tsx` → folder `frontend/src/components/risk/`
 4. **Do not upload:** this folder's `.md` instructions, the ZIP, the whole repository, `.env`, datasets, models, `node_modules`, `.venv`.
 5. **Repository:** https://github.com/skandamp-sudo/eidolon-vital-x
-6. **Branch:** `kavana/phase1-risk-status` (create it from `main`).
+6. **Branch:** `kavana/phase1-implementation` (create it from `main`).
 7. **Destination folder:** exactly the folder in step 3. Check spelling and capital letters.
 8. **Upload:** see "In the browser" or "In GitHub Desktop" below.
 9. **Commit message:** `feat(ui): add RiskStatus component for risk and stability display`
@@ -22,18 +22,18 @@ You commit from **your own** GitHub account, **@kavana305**. Nobody else may com
 
 ## In the browser
 
-1. Open https://github.com/skandamp-sudo/eidolon-vital-x, click the branch menu (shows `main`), type `kavana/phase1-risk-status`, choose **Create branch**.
+1. Open https://github.com/skandamp-sudo/eidolon-vital-x, click the branch menu (shows `main`), type `kavana/phase1-implementation`, choose **Create branch**.
 2. Navigate into the destination folder. If it doesn't exist, click **Add file → Create new file** and type the full path, for example `frontend/src/components/risk/RiskStatus.tsx`, then paste your file's contents.
 3. Otherwise click **Add file → Upload files** and drop only your completed file(s).
-4. Commit message: `feat(ui): add RiskStatus component for risk and stability display`. Choose **Commit directly to the `kavana/phase1-risk-status` branch**. Click **Commit changes**.
+4. Commit message: `feat(ui): add RiskStatus component for risk and stability display`. Choose **Commit directly to the `kavana/phase1-implementation` branch**. Click **Commit changes**.
 5. Click **Compare & pull request** → base `main` → **Create pull request**.
 
 ## In GitHub Desktop
 
-1. **Current branch → New branch** → `kavana/phase1-risk-status` based on `main`.
+1. **Current branch → New branch** → `kavana/phase1-implementation` based on `main`.
 2. Copy your completed file(s) into the destination folder(s) inside your cloned repository.
 3. The left panel must list **only** your file(s). Untick anything else.
-4. Summary: `feat(ui): add RiskStatus component for risk and stability display` → **Commit to kavana/phase1-risk-status** → **Publish branch** → **Create Pull Request**.
+4. Summary: `feat(ui): add RiskStatus component for risk and stability display` → **Commit to kavana/phase1-implementation** → **Publish branch** → **Create Pull Request**.
 
 ## Never
 

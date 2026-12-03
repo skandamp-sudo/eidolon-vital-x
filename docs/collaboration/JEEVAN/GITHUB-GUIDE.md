@@ -30,7 +30,7 @@ This guide uses your Phase 1 task as the example. For later phases, replace the 
 ## 5. Complete your implementation
 
 1. In GitHub Desktop, make sure **Current branch** is `main`, then click **Fetch origin** → **Pull origin** to get the latest code.
-2. Create your branch: **Current branch → New branch** → name it `jeevan/phase1-trend-features` → **Create branch**.
+2. Create your branch: **Current branch → New branch** → name it `jeevan/phase1-implementation` → **Create branch**.
 3. Copy the starter file(s) from `PHASE-1/` into the repository folder `backend/src/vitalx/core/` (create folders if needed).
 4. Open the repository in VS Code (**Repository → Open in Visual Studio Code**) and complete every `TODO`.
 5. Run the verification commands from `TASK.md`. **They must pass before you commit.**
@@ -71,7 +71,7 @@ Use this when you cannot run the project locally, and only after the team lead a
 ### GitHub Desktop
 
 1. Summary: `feat(ml): add causal 12h min/max and 6h delta trend features`
-2. Click **Commit to jeevan/phase1-trend-features**.
+2. Click **Commit to jeevan/phase1-implementation**.
 3. Click **Publish branch** (first time) or **Push origin**. This uploads your commit.
 4. Click **Create Pull Request**. In the browser that opens, describe what you did and how you tested it, then click **Create pull request**.
 
@@ -79,12 +79,12 @@ Use this when you cannot run the project locally, and only after the team lead a
 
 1. Click **Commit changes…**
 2. Commit message: `feat(ml): add causal 12h min/max and 6h delta trend features`
-3. Choose **"Create a new branch for this commit and start a pull request"** and name it `jeevan/phase1-trend-features`.
+3. Choose **"Create a new branch for this commit and start a pull request"** and name it `jeevan/phase1-implementation`.
 4. Click **Propose changes**, then **Create pull request**.
 
 > **A browser commit is already saved on GitHub.** There is no separate "push" step in the browser.
 
-To add more files to the same pull request in the browser, switch the branch selector to `jeevan/phase1-trend-features` first, then repeat steps 7–9.
+To add more files to the same pull request in the browser, switch the branch selector to `jeevan/phase1-implementation` first, then repeat steps 7–9.
 
 ## 10. Verify your username is on the commit
 

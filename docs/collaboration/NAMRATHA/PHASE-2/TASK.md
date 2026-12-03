@@ -1,4 +1,4 @@
-<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package NAMRATHA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Namratha · Official Phase 2 · Sensor-failure simulation tests
 
 **Goal:** independent tests proving that VITAL LAB's simulated sensor faults are **deterministic, bounded, and never alter the original record**, and that VITAL GUARD labels real findings as `observed`.

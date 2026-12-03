@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Kavana · Official Phase 1 · Risk status component
 
 **Goal:** a small React component that shows a patient's sepsis risk honestly. The most important rule: a **missing** risk or an **unstable** risk must never look reassuring.
@@ -70,7 +70,7 @@ Open http://127.0.0.1:5173.
 
 ## Commit
 
-- Branch: `kavana/phase1-risk-status`
+- Branch: `kavana/phase1-implementation`
 - Commit message: `feat(ui): add RiskStatus component for risk and stability display`
 
 ## Integration (team lead does this after your pull request merges)

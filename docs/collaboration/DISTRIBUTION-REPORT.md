@@ -1,3 +1,17 @@
+# Distribution report · revision r4
+
+Source commit `6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd`. Redistribute all three packages. The team lead completed cleanup. Each member begins on a fresh implementation branch from current main. The five Phase 1 destinations are vacant. Every source starter is byte-identical to its pre-cleanup version. The tutorials now cover independent implementation and omit the obsolete deletion workflow.
+
+| Archive | Nonempty files | SHA-256 |
+|---|---:|---|
+| VITAL-X-KAVANA.zip | 22 | `304a25803025013cf4b55f17b71f118f60b5ff70cda06177cf799f5780f2007e` |
+| VITAL-X-JEEVAN.zip | 25 | `a98b6656b1494e8341b6178a6348e2e10f15f656d335792bdea61a8bc232cbe8` |
+| VITAL-X-NAMRATHA.zip | 24 | `45cfcddac8cb27e75cfd103ddaf5273ed11a21f73df10c1c4c2cc7421a281182` |
+
+The extracted archives matched the canonical documentation and starters. The release scan checked file types, paths, credential patterns and record-shaped identifiers. Clean-snapshot starter checks yielded seven passing Python cases and five expected TS6133 errors in the unfinished RiskStatus component. These starter results do not certify completed contributions.
+
+## Previous releases
+
 # Distribution report · revision r3
 
 Source commit `9b00e843d040521602f05fa5cf7828f9d5da4980`. Redistribute all three ZIPs. Each now includes its own distribution security report. Phase 1 tasks, destinations and acceptance criteria carry forward from r2.

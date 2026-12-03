@@ -1,4 +1,4 @@
-<!-- package KAVANA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package KAVANA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Kavana · Official Phase 2 · Sensor-integrity timeline
 
 **Goal:** a component that shows VITAL GUARD's integrity flags on an hourly timeline, so a clinician can see *which measurement* looked questionable *when*. It must clearly separate **observed** findings (from the real record) from **simulated** faults (from VITAL LAB experiments).

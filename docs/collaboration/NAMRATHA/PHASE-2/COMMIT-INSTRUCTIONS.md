@@ -1,4 +1,4 @@
-<!-- package NAMRATHA revision r3, source commit 9b00e843d040521602f05fa5cf7828f9d5da4980 -->
+<!-- package NAMRATHA revision r4, source commit 6eb86f940fb7c59d3be93de17f1fb2fbffd5a7fd -->
 # Commit instructions · Namratha · Official Phase 2
 
 > **Do not start or commit this yet.** Official Phase 2 has not opened. The team lead will announce when it does. Committing early breaks the competition rules.
@@ -7,7 +7,7 @@ You commit from **your own** GitHub account, **@namrathagr2005**. Nobody else ma
 
 ## The 11 steps
 
-1. **ZIP:** use `VITAL-X-NAMRATHA.zip`, revision r3, from the team Google Drive. Unzip it outside the repository folder.
+1. **ZIP:** use `VITAL-X-NAMRATHA.zip`, revision r4, from the team Google Drive. Unzip it outside the repository folder.
 2. **Phase folder:** open `PHASE-2/`.
 3. **Starter files:** complete these here before uploading:
    - `test_fault_simulation.py` → folder `backend/tests/qa/`
