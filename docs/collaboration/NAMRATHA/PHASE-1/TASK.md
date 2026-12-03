@@ -15,8 +15,8 @@
 
 | Model | Fields and rules |
 |---|---|
-| `PredictRequest` | `model_id` matches `^[a-z0-9][a-z0-9-]{2,63}$`; `patient_ref` matches `^[AB]-p\d{6}$`; `hour` is an int, 1 … 400. Unknown fields are rejected. |
-| `StabilityRequest` | Same fields, plus `scenarios` (1 … 64 items) and `threshold` (0 … 1). |
+| `PredictRequest` | `model_id` matches `^[a-z0-9][a-z0-9-]{2,63}$`; `patient_ref` matches `^(?:[AB]-p\d{6}|SYN-\d{3})$` (historical or synthetic case); `hour` is an int, 1 … 400. Unknown fields are rejected. |
+| `StabilityRequest` | Same fields, plus `scenarios` (1 … 64 items) and an **optional** `threshold` (0 … 1; when omitted the active model's policy threshold is used). |
 | `FaultScenarioIn` | `measurement`, `kind` ∈ {dropout, stale, scale, drift, spike}, `params` (at most 4 finite numbers) |
 
 Invalid input raises `pydantic.ValidationError`.

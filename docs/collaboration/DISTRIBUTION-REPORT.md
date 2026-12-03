@@ -1,0 +1,39 @@
+# Distribution report · revision r2
+
+Built from commit `e3ffc9a` (AESTHESIS redesign) on 2026-12-03. **Current official phase: 1.** Phases 2 and 3 are included for reading only and are marked "do not commit yet".
+
+## Packages
+
+| Member | Current phase | Revision | Files to complete (Phase 1) | Destination | Commit message | Starter verification (measured) | Redistribute? |
+|---|---|---|---|---|---|---|---|
+| Kavana Y M (@kavana305) | 1 | r2 | `RiskStatus.tsx` | `frontend/src/components/risk/RiskStatus.tsx` | `feat(ui): add RiskStatus component for risk and stability display` | Unfinished starter fails `npm run build` (TS6133 unused names), as expected | **Yes**: threshold, % format, token colours and integration slot changed |
+| Jeevan T G (@jeevan-stack) | 1 | r2 | `trend_features.py`, `test_trend_features.py` | `backend/src/vitalx/core/`, `backend/tests/` | `feat(ml): add causal 12h min/max and 6h delta trend features` | 2 starter tests pass | **Yes**: Phase 2 contract now matches the evaluation runner |
+| Namratha G R (@namrathagr2005) | 1 | r2 | `__init__.py`, `test_api_validation.py` | `backend/tests/qa/` | `test(qa): add API and schema input-validation tests` | 5 starter tests pass | **Yes**: `patient_ref` also accepts `SYN-###`; `threshold` optional |
+
+Later phases, measured at r2: Kavana P2 fails the build (TS6133), as expected. Jeevan P2 has 1 failing and 1 passing starter test, as expected, and `test_evaluate.py` passes with the starter present. Namratha P2 has 6 passing and P3 has 1 passing. Jeevan P3 was not run (it needs the dataset). Kavana P3 is a template.
+
+## ZIPs
+
+| File | SHA-256 |
+|---|---|
+| `~/Desktop/VITAL-X-TEAM-DISTRIBUTION/VITAL-X-KAVANA.zip` | `e66c7345415589e1ecf2e3ceed7473acf8101fbc020bcc59850374b8b2f31c78` |
+| `~/Desktop/VITAL-X-TEAM-DISTRIBUTION/VITAL-X-JEEVAN.zip` | `9686c70282708f6040f39089043dbaaa717c113b439db7dac2ec18fbfe085ae0` |
+| `~/Desktop/VITAL-X-TEAM-DISTRIBUTION/VITAL-X-NAMRATHA.zip` | `1912fb14f8e8dbdfa8e69101b69bbad5a5472104662817501a2fe861d236b42c` |
+
+## Checks performed
+
+- Extracted all three ZIPs to a temporary folder: 65 files; every phase has non-empty `START-HERE`, `TASK`, `FILE-MANIFEST`, `TESTING` and `COMMIT-INSTRUCTIONS`; no empty files.
+- Every destination path was checked against the repository at `e3ffc9a`. None exists yet, so there are no ownership conflicts. Missing folders (`components/risk`, `components/integrity`, `tests/qa`, `docs/qa`) are created by the upload.
+- Python starters pass `py_compile`. Starters were run in a clean worktree, with the results above.
+- Scan: no `.git`, `.env`, `.psv`/`.csv`/`.npz`, model files, binaries, `.DS_Store`, keys or tokens. The only ID-shaped string is the format example `A-p000001` in a validation test.
+
+## Changed interfaces since r1
+
+- `PatientRef` accepts `^(?:[AB]-p\d{6}|SYN-\d{3})$`. `StabilityRequest.threshold` is optional (default: the policy threshold).
+- `GET /api/lab/scenarios` also returns `bounds` and `measurements`. New read-only routes are `/api/evidence/summary` and `/api/guard/config`.
+- Frontend: colour tokens in `index.css`, `useApp()` in `state/context.ts`, and integration slots in Monitor (RiskStatus) and Guard (IntegrityTimeline).
+
+## Outstanding integration issues
+
+- Top-level `VITAL-X-KAVANA/`, `VITAL-X-NAMRATHA/` and `eidolon-vital-x/` folders from PRs #1–#3 are misplaced uploads. Their authors should remove them in their own commits.
+- PRs #1–#3 contain no working Phase 1 implementation yet. Correction comments have not been posted on GitHub; that is the operator's decision.

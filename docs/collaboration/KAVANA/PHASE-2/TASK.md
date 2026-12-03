@@ -47,4 +47,4 @@ Same commands as Phase 1. Test it by temporarily rendering it with a hand-writte
 
 ## Integration
 
-The team lead feeds it from the GUARD API in VITAL GUARD and from LAB scenario results in VITAL LAB.
+The team lead places it in the Guard workspace (`frontend/src/workspaces/guard/GuardWorkspace.tsx`, marked *Integration slot*) and feeds it the timeline's flags, and later the Lab's simulated flags. You do not edit those files. Use the existing tokens for colour: `flag-missing`, `flag-stale` classes or `bg-amber-wash` / `text-amber-ink`; no new colours.

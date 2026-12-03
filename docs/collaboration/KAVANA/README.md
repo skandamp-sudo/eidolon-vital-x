@@ -2,6 +2,11 @@
 
 **GitHub:** @kavana305 · **Team repository:** https://github.com/skandamp-sudo/eidolon-vital-x · **Team lead:** Skanda M P (@skandamp-sudo)
 
+
+
+
+> **Package revision r2**, built from commit `e3ffc9a`. **Current official phase: 1.** Phases 2 and 3 are included for reading only; do not commit them until the team lead announces that phase.
+
 Welcome! This package contains everything for **your own** contributions to EIDOLON VITAL-X, a research prototype that estimates early sepsis risk and checks how stable that estimate is when hospital sensors fail. It is not a clinical tool.
 
 ## Your work across the three official competition phases
@@ -18,7 +23,7 @@ The organizers require **every member to commit their own work in every official
 
 - `README.md`: this overview
 - `GITHUB-GUIDE.md`: step by step, from accepting the invitation to sending your commit link
-- `PHASE-1/`, `PHASE-2/`, `PHASE-3/`: each holds `TASK.md` (what to do, acceptance criteria, how to verify, commit message) and starter files with `TODO` markers
+- `PHASE-1/`, `PHASE-2/`, `PHASE-3/`: each holds `START-HERE.md`, `TASK.md`, `FILE-MANIFEST.md`, `TESTING.md`, `COMMIT-INSTRUCTIONS.md` and starter files with `TODO` markers
 
 Starter files are **incomplete on purpose**. You write the missing parts yourself. That is what makes the contribution yours.
 

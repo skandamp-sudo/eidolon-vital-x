@@ -34,7 +34,8 @@ type RiskStatusProps = {
 | `risk < threshold` | "Below alert threshold", plus the risk as a % | Neutral grey, **not** green, and never the word "safe" |
 | `verdict === 'verification_recommended'` (with any risk) | Extra line: "Estimate unstable under tested sensor faults: verify measurements" | Amber outline |
 
-- Show percentages with one decimal (0.1234 → "12.3%").
+- Show percentages with two decimals below 10% and one decimal above (0.0166 → "1.66%", 0.1234 → "12.3%"). The real alert threshold is about 1.66%, so one decimal would hide meaningful differences.
+- Colours: use the design tokens already in `frontend/src/index.css` as Tailwind classes: `text-alert` / `bg-alert-wash` (elevated), `text-amber-ink` / `bg-amber-wash` (unavailable, unstable), `text-ink-muted` / `bg-sunken` (below threshold). Do not add new colours; tokens also give you dark mode for free.
 - Never rely on colour alone: the text must carry the meaning.
 - Wrap the component in an element with `role="status"` and a descriptive `aria-label`.
 - Include the small line "Research prototype, not for clinical use."
@@ -43,11 +44,12 @@ type RiskStatusProps = {
 
 1. Copy `RiskStatus.tsx` from this package into `frontend/src/components/risk/` (create the folders).
 2. Complete every `TODO` in the file.
-3. To see it, **temporarily** add `<RiskStatus risk={0.62} threshold={0.5} />` to `frontend/src/App.tsx`, try all 5 cases in the checklist below, then **remove that change before committing**.
+3. To see it, **temporarily** add `<RiskStatus risk={0.03} threshold={0.0166} />` near the top of `frontend/src/workspaces/overview/OverviewWorkspace.tsx`, try all 5 cases in the checklist below, then **remove that change before committing**.
 
 ## Acceptance criteria
 
-- [ ] All 5 cases look right: `risk=null`, `risk=0.8`, `risk=0.2`, `risk=0.2` with `verdict='verification_recommended'`, and `risk=0.8` with `verdict='risk_unavailable'`
+- [ ] All 5 cases look right with `threshold=0.0166`: `risk=null`, `risk=0.03`, `risk=0.005`, `risk=0.005` with `verdict='verification_recommended'`, and `risk=0.03` with `verdict='risk_unavailable'`
+- [ ] Readable in both themes (toggle with the moon/sun button at the top right)
 - [ ] No green colour and no "safe" or "low risk" wording anywhere
 - [ ] `role="status"` and `aria-label` present; text is readable without colour
 - [ ] `npm run build` and `npm run lint` pass
@@ -72,4 +74,4 @@ Open http://127.0.0.1:5173.
 
 ## Integration (team lead does this after your pull request merges)
 
-The team lead renders `<RiskStatus>` in VITAL MONITOR with live values from `POST /api/core/predict`. You do not need to wire the API.
+The team lead places `<RiskStatus>` in the Monitor workspace's "Assessment at hour N" panel (`frontend/src/workspaces/monitor/MonitorWorkspace.tsx`, marked *Integration slot*) with live values. You do not need to wire the API, and you do not edit that file.

@@ -8,9 +8,9 @@ export type RiskStatusProps = {
   verdict?: StabilityVerdict
 }
 
-// 0.1234 -> "12.3%"
+// 0.0166 -> "1.66%", 0.1234 -> "12.3%"
 function formatPercent(p: number): string {
-  // TODO 1: return the percentage with one decimal place and a % sign
+  // TODO 1: two decimals below 10%, one decimal from 10% up, then a % sign
   return ''
 }
 
@@ -18,7 +18,7 @@ export function RiskStatus({ risk, threshold, verdict }: RiskStatusProps) {
   const unavailable = risk === null || verdict === 'risk_unavailable'
   const unstable = verdict === 'verification_recommended'
 
-  // TODO 2: choose the main message and Tailwind classes for the three states:
+  // TODO 2: choose the main message and token classes (see TASK.md) for the three states:
   //   unavailable          -> amber,  "Risk unavailable: verify patient directly"
   //   risk >= threshold    -> red,    "Elevated sepsis risk: clinical review recommended"
   //   otherwise            -> neutral grey (NOT green), "Below alert threshold"

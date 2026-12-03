@@ -21,6 +21,7 @@ Teammates' official-phase tasks are in `docs/collaboration/<NAME>/PHASE-n/`. **D
 | 0B data genesis | **Done:** 40,336 official files verified, 0 ingestion issues, 70/15/15 patient split (0 overlap, reproducible), dataset API, statistics in [docs/DATASET.md](docs/DATASET.md) |
 | 1 ML, integrity and stability foundations | **Done (development stage).** Both baselines fitted on the full train partition and calibrated on the calibration partition. HGB selected by train CV. Threshold and stability policy derived on calibration. Evaluation protocol frozen in [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md). **The test partition is untouched.** |
 | 2 Vertical slice (MONITOR + LAB) | **Done.** Localhost dashboard: synthetic and historical replay, risk trajectory, vitals with GUARD flags, fault panel, stability verdict, empirical range, per-measurement sensitivity, baseline vs fault comparison. |
+| 3 AESTHESIS (interface redesign) | **Done (e3ffc9a).** Light clinical theme plus validated dark mode, token-based CSS (`frontend/src/index.css`), collapsible shell, all five workspaces plus an Overview. Read-only `/api/evidence/summary` and `/api/guard/config`; scenario panel publishes simulator bounds. Checked at 1440/1280/1024/768/375 px in both themes: no horizontal overflow; no console errors or CSP violations under `vite preview`; backend-down state shows the start command and a retry. Safari smoke test **not run** (interrupted at the permission prompt). Screenshots: `docs/design/screenshots/` (synthetic cases only; the dark-theme baseline screenshots stay local because they list record IDs with labels). |
 
 The organizers' three **official competition phases** are tracked separately in [docs/collaboration/README.md](docs/collaboration/README.md).
 
@@ -39,7 +40,8 @@ Teammate contribution reviews are in [docs/collaboration/INTEGRATION_LOG.md](doc
 | `backend/src/vitalx/lab/scenarios.py`, `lab/synthetic.py` | Default 36-fault panel with a rationale for each fault; two explicitly synthetic demo cases |
 | `backend/src/vitalx/api/predict.py` | `GET /api/core/model`, `/api/monitor/patients`, `/api/monitor/timeline`, `/api/lab/scenarios`; `POST /api/core/predict`, `/api/lab/stability`, `/api/lab/perturb`. Model chosen by `VITALX_ACTIVE_MODEL` (an ID, checksum-verified). Historical replay serves **calibration-partition patients only** (never train, never test) and returns six monitored vitals, risk and flags: no files, labs or demographics |
 | `backend/src/vitalx/api/` | `app.py`, `dataset.py` (status/summary), `security.py` (CORS, headers, CSP, 64 KiB cap, generic 500s), `schemas.py` (strict request models) |
-| `frontend/src/` | `App.tsx` shell, `shell/PatientRail.tsx`, `workspaces/monitor/`, `workspaces/lab/`, `charts/TimeChart.tsx` (hand-written SVG, no chart library), `api/client.ts` |
+| `backend/src/vitalx/api/workspace.py` | Read-only `GET /api/evidence/summary` (recorded results, model metadata keys, protocol checksum; never unpickles a model) and `GET /api/guard/config` |
+| `frontend/src/` | `App.tsx` shell; `state/` (`AppState.tsx` provider, `context.ts` `useApp`, `load.ts` `useLoad`/routes); `components/ui/kit.tsx` (Button, Pill, Notice, Metric, Section…), `components/shell/PatientDrawer.tsx`; `workspaces/{overview,monitor,guard,core,lab,evidence}/`; `charts/TimeChart.tsx` (hand-written SVG, synced crosshair, tweened transitions; no chart library); `index.css` design tokens. **Integration slots** for Kavana are marked in `MonitorWorkspace.tsx` (RiskStatus) and `GuardWorkspace.tsx` (IntegrityTimeline). |
 | `backend/src/vitalx/contracts.py`, `frontend/src/api/types.ts` | Shared contracts; change both together |
 
 ## Commands
@@ -112,8 +114,9 @@ These are development numbers, not performance claims. Post-calibration metrics 
 2. Review the instability margin. At 0.019 it marks most assessments `verification_recommended` under the 36-fault panel. Any change must use development data only and happen before test is opened.
 3. Fault-panel magnitudes need a clinical or engineering source per fault (currently engineering choices, labelled as such).
 4. GUARD plausible ranges with cited sources (implausible, abrupt-change and drift detectors are off until then).
-5. Kavana's `RiskStatus` replaces the inline readout in `MonitorWorkspace.tsx`. Her `IntegrityTimeline` can sit under the vitals. Both use the existing `types.ts` contracts.
+5. Kavana's `RiskStatus` replaces the headline block in the Monitor "Assessment at hour N" panel; her `IntegrityTimeline` can replace the Guard matrix. Both slots are marked in code and use the existing `types.ts` contracts.
 6. Consider enabling branch protection on `main` (operator decision).
+7. Safari/WebKit smoke test of the redesign (not yet done).
 
 ## Real-data smoke test (engineering check, not a result)
 
@@ -131,3 +134,14 @@ This shows the pipeline runs end to end on real data. **It is not a performance 
 - The demo serves calibration-partition patients. The model's alert threshold was chosen on the same partition, so demo behaviour around the threshold is optimistic.
 - Hospital A never records EtCO2. 370 sepsis patients are label-positive from hour 1, so early prediction is impossible for them. Report results with and without them.
 - No authentication: localhost use only. The dev server sends no CSP; `vite preview` does.
+
+## Team package policy (standing, for any engineer or agent)
+
+**Continuous synchronization.** After every verified checkpoint: review architecture and interface changes; update each affected member's `docs/collaboration/<NAME>/` (starters, TASK, destinations, acceptance criteria, verification commands); rebuild only the affected ZIPs in `~/Desktop/VITAL-X-TEAM-DISTRIBUTION/`; stamp each README and phase document with the package revision and source commit; say which packages need redistribution through the team Google Drive (the operator uploads; never access Google credentials or upload yourself). Keep finished phases as they were; never tell a member to commit a future phase before the organizers open it.
+
+**Every phase folder contains:** `START-HERE.md`, `TASK.md`, `FILE-MANIFEST.md` (local file, work, exact destination, new or modified, dependencies, acceptance, verify command, commit message), `TESTING.md`, `COMMIT-INSTRUCTIONS.md` (the 11 steps, browser and GitHub Desktop) and non-empty starters. Docs are generated from one table so paths cannot drift; regenerate rather than hand-edit them.
+
+**Before release:** cross-check every destination against the repository (and flag any file that already exists as an ownership conflict); place the starters in a clean worktree and run the build and tests, recording the *measured* starter result (expected failures included); extract each ZIP to a temp folder and check for the expected files, empty files, `.git`, `.env`, datasets, models, binaries, patient IDs and secrets; write `docs/collaboration/DISTRIBUTION-REPORT.md`. Never tell anyone to upload the whole repository, a ZIP or the distribution folder.
+
+Current release: **r2**, built from e3ffc9a; see [docs/collaboration/DISTRIBUTION-REPORT.md](docs/collaboration/DISTRIBUTION-REPORT.md).
+

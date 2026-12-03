@@ -35,6 +35,8 @@ def bootstrap_ci(metric, groups: list, n_boot: int = 1000, seed: int = 42,
 - Resample patients, never individual hours, because hours of one patient are correlated.
 - Deterministic: the same seed gives the same interval.
 - Test only on synthetic arrays. Real results come later, from the team lead's evaluation run on the test split.
+- `groups` is a list with one item per patient. The evaluation runner passes `(labels, risks)` tuples of numpy arrays and a `metric` that takes such a list and returns a float. `bootstrap_ci` must not look inside the items.
+- Some resamples can contain only one class, which makes AUROC undefined (`ValueError`). Skip a resample whose metric raises `ValueError`, and compute the interval from the rest. Report the point estimate from the full, unresampled `groups`.
 
 ## Acceptance criteria
 
@@ -50,4 +52,4 @@ def bootstrap_ci(metric, groups: list, n_boot: int = 1000, seed: int = 42,
 
 ## Integration
 
-The team lead calls these from the held-out evaluation in `core/train.evaluate_holdout`, once per frozen model.
+Already wired: `backend/src/vitalx/evidence/evaluate.py` imports `vitalx.evidence.utility` and refuses the frozen test run until your module provides `patient_utility`, `normalized_utility` and `bootstrap_ci` with exactly these signatures. Do not edit `evaluate.py`; it is run once, by the team lead.
