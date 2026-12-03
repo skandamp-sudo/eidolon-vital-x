@@ -1,78 +1,39 @@
 # Collaboration guide
 
-The operator (@skandamp-sudo) leads core engineering: the data foundation, the shared contracts, API integration and release checkpoints. Three teammates own independent tracks, each built against fixed interfaces so nobody blocks anyone else.
+## Locked roles
 
-| Track | Guide | Owner (team assigns) | Owns |
+| Member | GitHub | Role | Owns (only they edit) |
 |---|---|---|---|
-| UI | [UI_TASKS.md](UI_TASKS.md) | _TBD_ | `frontend/src/workspaces/**`, `frontend/src/components/**` |
-| ML | [ML_TASKS.md](ML_TASKS.md) | _TBD_ | `backend/src/vitalx/core/**`, `backend/src/vitalx/guard/**`, `experiments/**` |
-| QA | [QA_TASKS.md](QA_TASKS.md) | _TBD_ | `backend/tests/qa/**`, `frontend/src/**/*.test.ts(x)`, `docs/qa/**` |
-| Core (operator) | n/a | @skandamp-sudo | `backend/src/vitalx/data/**`, `vitalx/api/**`, `vitalx/contracts.py`, `vitalx/lab/**`, `frontend/src/api/**` |
+| Skanda M P | @skandamp-sudo | Team lead, architecture, backend, Risk Stability Engine, security, integration | everything not listed below; shared contracts |
+| Kavana Y M | @kavana305 | Frontend and UI/UX | `frontend/src/components/risk/**`, `frontend/src/components/integrity/**`, `docs/qa/ACCESSIBILITY.md` |
+| Jeevan T G | @jeevan-stack | Machine learning and data | `backend/src/vitalx/core/trend_features.py`, `backend/src/vitalx/evidence/**`, `experiments/**` and their tests |
+| Namratha G R | @namrathagr2005 | QA and security | `backend/tests/qa/**`, `docs/qa/**` (except `ACCESSIBILITY.md`) |
 
-Shared contracts are in [INTERFACE_CONTRACTS.md](INTERFACE_CONTRACTS.md). A change to them needs agreement from all four members.
+Shared contracts change only with agreement from all four members:
 
-Repository collaborators: skandamp-sudo (admin), jeevan-stack, kavana305 and namrathagr2005 (write). The team decides who takes which track and records it in the table above, in a commit by each person.
+- `backend/src/vitalx/contracts.py`
+- `backend/src/vitalx/api/schemas.py`
+- `frontend/src/api/types.ts`
+- `backend/src/vitalx/data/split.py`
 
-## Competition phases vs engineering phases
+## Official competition phases (organizers) vs internal engineering phases
 
-The organizers' three official competition phases are tracked separately from internal engineering phases (0A, 0B, 1, ...). **Every member must contribute in each official phase.**
+These are **separate** tracks. Internal phases (0A, 0B, 1, …) are listed in [HANDOVER.md](../../HANDOVER.md). The official phases below are when each member must commit their own work.
 
-| Official phase | Dates (fill from organizer notice) | Operator | UI | ML | QA |
-|---|---|---|---|---|---|
-| 1 | _TBD_ | | | | |
-| 2 | _TBD_ | | | | |
-| 3 | _TBD_ | | | | |
+| Official phase | Dates (from organizer notice) | Kavana (UI) | Jeevan (ML) | Namratha (QA) |
+|---|---|---|---|---|
+| 1 | _fill in_ | Risk status component | Causal trend features | API input-validation tests |
+| 2 | _fill in_ | Sensor-integrity timeline | Challenge utility + bootstrap CIs | Fault-simulation tests |
+| 3 | _fill in_ | Accessibility and responsive pass | Reproducibility report | Security and regression suite |
 
-Each person fills in their own cell with links to their merged pull requests. Nobody fills in another person's cell.
+Each package (task, starter files with TODOs, interfaces, acceptance criteria, verification and commit steps) is in `<NAME>/PHASE-n/`. Each person records their own merged commit links in their phase's row; nobody edits another person's entry.
 
-## Git workflow
+The core app never waits on teammate work. Every teammate module plugs into an existing interface and is optional until merged.
 
-```bash
-git clone https://github.com/skandamp-sudo/eidolon-vital-x.git
-```
+## Guides
 
-```bash
-cd eidolon-vital-x && git rev-parse --show-toplevel
-```
+- [GITHUB_BEGINNER_GUIDE.md](GITHUB_BEGINNER_GUIDE.md): accept the invite, branch, commit, open a pull request (browser or GitHub Desktop)
+- [INTERFACE_CONTRACTS.md](INTERFACE_CONTRACTS.md): data, protocols, API
+- [SECURITY_CHECKLIST.md](SECURITY_CHECKLIST.md): controls, pre-push checks, open risks
 
-The second command must print the `eidolon-vital-x` folder. Never run git from your home directory.
-
-```bash
-git config user.name "Your Name"
-```
-
-```bash
-git config user.email "<your GitHub noreply email>"
-```
-
-```bash
-git switch -c ui/monitor-timeline
-```
-
-Use the `<track>/<short-task>` branch pattern. After your changes, run your track's verification commands, then:
-
-```bash
-git add <only your files> && git status
-```
-
-```bash
-git commit -m "feat(ui): monitor timeline skeleton"
-```
-
-```bash
-git push -u origin ui/monitor-timeline
-```
-
-Open a pull request into `main`. Another member reviews it before merge.
-
-Rules:
-
-- Commit only your own work, under your own identity.
-- Never force-push, rebase published branches, or amend pushed commits.
-- Never commit `data/`, `.env` files, model files, `node_modules` or `.venv`.
-- Pull `main` before starting each task: `git switch main && git pull --ff-only`.
-- If you need a contract change, open an issue and do not edit `contracts.py` or `frontend/src/api/types.ts` in your pull request.
-
-## Setup
-
-See the repository [README](../../README.md). Teammates need the raw dataset only for ML work. UI and QA work can use synthetic fixtures (`backend/tests/conftest.py`) and the `/api/dataset/*` endpoints.
+The same packages are distributed as ZIPs through the team Google Drive. The repository copy is the source of truth.

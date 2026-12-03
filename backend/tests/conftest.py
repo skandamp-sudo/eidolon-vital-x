@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import os
+
+# Tiny fixtures: one OpenMP thread avoids heavy thread-pool overhead in HistGradientBoosting.
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+
 from pathlib import Path
 
 import numpy as np

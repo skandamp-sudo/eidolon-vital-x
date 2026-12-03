@@ -51,8 +51,22 @@ export type DatasetSummary = {
 }
 
 // Contracts for future endpoints (not served yet).
-export type IntegrityKind = 'missing' | 'stale' | 'implausible' | 'suspicious_change'
-export type IntegrityFlag = { measurement: string; hour: number; kind: IntegrityKind; detail: string }
+export type IntegrityKind =
+  | 'missing' | 'stale' | 'frozen' | 'implausible' | 'suspicious_change' | 'drift'
+// observed = found in recorded data (may be genuine physiology); simulated = VITAL LAB scenario
+export type FlagOrigin = 'observed' | 'simulated'
+export type IntegrityFlag = {
+  measurement: string; hour: number; kind: IntegrityKind; detail: string; origin: FlagOrigin
+}
+
+export type PredictResponse = {
+  model_id: string
+  patient_ref: string
+  hour: number
+  risk: number | null // null = unavailable; never render as low risk
+  calibrated: boolean
+  disclaimer: string
+}
 
 export type StabilityVerdict =
   | 'stable_under_tested_scenarios'

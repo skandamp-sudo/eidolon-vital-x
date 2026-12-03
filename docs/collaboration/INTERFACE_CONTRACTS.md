@@ -21,8 +21,8 @@ The two must change together, with agreement from all four members.
 
 | Contract | Owner | Rule |
 |---|---|---|
-| `RiskModel.predict_hourly(history) -> ndarray` | ML | One risk in [0, 1] per row; row t uses rows ≤ t only; NaN if it cannot score, never 0 |
-| `IntegrityChecker.assess(history) -> list[IntegrityFlag]` | ML (GUARD) | Annotates only; never edits values |
+| `RiskModel.predict_hourly(history) -> ndarray` | Core (`core/models.TrainedModel`) | One risk in [0, 1] per row; row t uses rows ≤ t only; NaN if it cannot score, never 0 |
+| `IntegrityChecker.assess(history) -> list[IntegrityFlag]` | Core (`guard/engine.GuardEngine`) | Annotates only; never edits values; `origin` is `observed` for real data, `simulated` for LAB output |
 | `Fault.apply(history, FaultScenario) -> ndarray` | Core (LAB) | Deterministic, returns a copy, parameters within documented bounds |
 | `StabilityReport` | Core (LAB) | `empirical_range` is a sensitivity range over tested scenarios, **not a confidence interval** |
 | `StabilityVerdict.UNAVAILABLE` | All | Must never be shown or treated as low risk |
@@ -34,6 +34,7 @@ The two must change together, with agreement from all four members.
 | `GET /api/health` | live | `{status: "ok"}` |
 | `GET /api/dataset/status` | live | `DatasetStatus` |
 | `GET /api/dataset/summary` | live, 503 until built | `DatasetSummary` |
+| `POST /api/core/predict` (`PredictRequest` → `PredictResponse`), `POST /api/lab/stability` (`StabilityRequest` → `StabilityReport`) | schemas defined and tested, routes next | see `api/schemas.py` |
 | `GET /api/monitor/...`, `/api/guard/...`, `/api/core/...`, `/api/lab/...`, `/api/evidence/...` | planned | specified when each phase starts |
 
 API rules, enforced by `vitalx/api/security.py` and its tests:
@@ -45,4 +46,14 @@ API rules, enforced by `vitalx/api/security.py` and its tests:
 - Security headers and CSP on every response.
 - No endpoint returns raw records or accepts patient-data uploads.
 
-Future endpoints that take input must use strict Pydantic models (`extra="forbid"`, bounded numbers, finite floats only).
+Endpoints that take input use strict Pydantic models (`api/schemas.py`) (`extra="forbid"`, bounded numbers, finite floats only).
+
+## Teammate extension points
+
+| Owner | Plugs into | Contract |
+|---|---|---|
+| Jeevan | `core/trend_features.py` | `trend_features(values, offsets) -> (rows, k) float32` plus `TREND_FEATURE_NAMES`; must pass `assert_causal` |
+| Jeevan | `evidence/utility.py` | `utility_score(labels_by_patient, preds_by_patient) -> float`, per the official 2019 challenge definition |
+| Kavana | `components/risk/RiskStatus.tsx` | props `{ risk: number \| null; threshold: number; verdict?: StabilityVerdict }` |
+| Kavana | `components/integrity/IntegrityTimeline.tsx` | props `{ flags: IntegrityFlag[]; hours: number }` |
+| Namratha | `backend/tests/qa/` | black-box tests against `api.schemas`, `lab.faults` and the HTTP API; never edits source |

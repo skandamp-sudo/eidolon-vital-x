@@ -36,18 +36,29 @@ class RiskModel(Protocol):
 class IntegrityKind(StrEnum):
     MISSING = "missing"
     STALE = "stale"
+    FROZEN = "frozen"
     IMPLAUSIBLE = "implausible"
-    SUSPICIOUS_CHANGE = "suspicious_change"
+    SUSPICIOUS_CHANGE = "suspicious_change"  # abrupt change between consecutive observations
+    DRIFT = "drift"
+
+
+class FlagOrigin(StrEnum):
+    OBSERVED = "observed"  # found in the recorded data; may be genuine physiology
+    SIMULATED = "simulated"  # produced by a VITAL LAB fault scenario
 
 
 @dataclass(frozen=True)
 class IntegrityFlag:
-    """One measurement-integrity finding. Owned by GUARD. Flags annotate; they never edit data."""
+    """One measurement-integrity finding. Owned by GUARD. Flags annotate; they never edit data.
+
+    A flag means "this measurement pattern deserves verification", never "the sensor is
+    defective": abnormal values can be real physiology."""
 
     measurement: str  # a column in schema.FEATURES
     hour: float  # ICULOS of the row concerned
     kind: IntegrityKind
     detail: str
+    origin: FlagOrigin = FlagOrigin.OBSERVED
 
 
 class IntegrityChecker(Protocol):

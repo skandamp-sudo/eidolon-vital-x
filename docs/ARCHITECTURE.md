@@ -9,10 +9,10 @@ data/processed/      cohort.npz, split_manifest.csv, ingestion_issues.csv,
 backend/src/vitalx/
   data/              schema, acquire, ingest, split, features, pipeline        [Phase 0B: done]
   api/               FastAPI app + routers (health, dataset)                   [Phase 0B: done]
+  core/              causal features, LR/HGB, calibration, artifacts, metrics  [foundation done]
+  guard/             missing, stale, frozen, implausible, abrupt, drift        [foundation done]
+  lab/               bounded fault simulation; stability engine next           [faults done]
   monitor/           patient replay, temporal risk                             [planned]
-  guard/             missingness, staleness, implausible values, jumps         [planned]
-  core/              temporal model, probability, calibration                  [planned]
-  lab/               fault injection, Risk Stability Engine                    [planned]
   evidence/          experiments, baselines, metrics, limitations             [planned]
 frontend/src/        one shell; workspaces will live under src/workspaces/<name>/
 ```

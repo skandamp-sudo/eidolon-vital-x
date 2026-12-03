@@ -16,9 +16,10 @@ Five workspaces share one backend and one prediction pipeline:
 
 ## Status
 
-Phase 0B (data genesis) is in progress. The ingestion, validation, patient-level split, dataset API and API hardening are implemented and tested on synthetic fixtures; the official dataset download and the real-data statistics are still pending.
+- **Data genesis (Phase 0B): done.** All 40,336 official records are verified and validated (0 issues), split 70/15/15 by patient with zero overlap. See [docs/DATASET.md](docs/DATASET.md).
+- **ML and integrity foundations: in progress.** Causal features, baselines, calibration, GUARD detectors and LAB faults are tested on synthetic fixtures. No model has been trained or evaluated on real data yet.
 
-No model has been trained yet.
+Start with [HANDOVER.md](HANDOVER.md).
 
 ## Requirements
 
