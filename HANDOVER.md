@@ -2,6 +2,10 @@
 
 The state of the project for the next engineer or agent (including a future Codex takeover). Read this, then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md).
 
+## Omega release
+
+Start with [FINAL-SUBMISSION.md](FINAL-SUBMISSION.md) and the [seven-minute operator walkthrough](JUDGE-WALKTHROUGH.md). Engineering checkpoint `39315f4` adds the 24-stay calibration comparison and the streamed request limit. The confirmatory evaluation remains blocked. The local demo uses the same model and private calibration sample. See [reproduction instructions](REPRODUCIBILITY.md) and [security audit](SECURITY-AUDIT.md).
+
 ## Operator checkpoint · 3 December 2026
 
 Open the local production preview at `http://127.0.0.1:4173` and choose **Judge experience**. The nine-stage sequence, three reproducible cases and exact restart commands are in [ROUND-1-DEMO.md](ROUND-1-DEMO.md). For the fastest demonstration, choose **Signature experiment**, apply the temperature under-read and explore the 36 faults. The **Fault designer** tab contains the original custom single-fault controls.
@@ -152,3 +156,5 @@ This shows the pipeline runs end to end on real data. **It is not a performance 
 **Before release:** cross-check every destination against the repository (and flag any file that already exists as an ownership conflict); place the starters in a clean worktree and run the build and tests, recording the *measured* starter result (expected failures included); extract each ZIP to a temp folder and check for the expected files, empty files, `.git`, `.env`, datasets, models, binaries, patient IDs and secrets; write `docs/collaboration/DISTRIBUTION-REPORT.md`. Never tell anyone to upload the whole repository, a ZIP or the distribution folder.
 
 Current distribution uses **Kavana r5** (source `579c6af`) and **Jeevan and Namratha r4**. Redistribute the Kavana archive. The [distribution report](docs/collaboration/DISTRIBUTION-REPORT.md) records ZIP hashes and measured starter checks.
+
+Omega adds [Phase 2/3 companion archives and contributor status](docs/collaboration/OMEGA-STATUS.md).

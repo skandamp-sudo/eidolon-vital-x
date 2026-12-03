@@ -1,0 +1,19 @@
+# Judge walkthrough
+
+## Three minutes
+
+Open Overview and choose **Judge experience**. Use the right arrow or **Next stage** to advance. Stages 1–3 frame the reliability question and show how the study separated patients. Spend 30 seconds on stages 4–5 to show a real calibration replay and a flag. At stage 6 choose **Apply temperature under-read**. At stage 7 inspect the 36 returned predictions. At stage 8 report 37 crossings among 864 scenarios and the workload of 23 requests for 24 stays. Finish at stage 9 with the held-out gate and the clinical limitations. [Exact controls and recovery](ROUND-1-DEMO.md)
+
+## Seven minutes
+
+| Time | Operator action | Point to make |
+|---|---|---|
+| 0:00–0:45 | Open Overview and start the presentation. | Ask whether one unreliable observation can change the decision. |
+| 0:45–1:35 | Stages 2–3. Select the boosted-tree and calibration stages. | All hours from a patient follow one partition. Distinguish training-fold selection from calibration. |
+| 1:35–2:35 | Stages 4–5. Scrub a calibration stay, then inspect a flagged hour. | An observed pattern alone cannot establish a broken sensor. |
+| 2:35–3:35 | Stage 6. Run the temperature under-read. | Read the two live estimates and compare them with the operating threshold. |
+| 3:35–4:50 | Stage 7. Rotate the landscape, select a point, switch to the matrix and change the hour. | Every point corresponds to a scored scenario. Each new hour has its own result. |
+| 4:50–6:15 | Stage 8. Open Evidence, choose Risk versus coverage and inspect the heatmap. | Show the 23 review requests and the nonmonotonic error curve. |
+| 6:15–7:00 | Show the pending held-out figures and conclusion. | The model’s development results and the review policy require independent evaluation. |
+
+If live inference fails, use the **recorded offline presentation**. Say that the displayed figures were captured earlier. The deck and research report work without the server.

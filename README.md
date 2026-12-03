@@ -10,6 +10,10 @@ An ICU monitor reports one temperature. What happens to a sepsis alert if that r
 
 > **Research use only.** Clinical validation is pending. Do not use VITAL-X for patient care.
 
+## What did the policy cost?
+
+At the last recorded hour of 24 selected calibration stays, 37 of 864 simulated faults changed the alert decision. The policy requested review for 23 stays. The one remaining stay had a negative label. This workload limits how much the policy can automate. Independent held-out results are pending. [Research report](FINAL-REPORT.md) · [Evaluation results](EVALUATION-RESULTS.md) · [Judge walkthrough](JUDGE-WALKTHROUGH.md)
+
 ## One reading can change the alert
 
 At hour 48 of **Gradual deterioration**, a synthetic ICU stay, the recorded measurements put the model above its research alert threshold. Simulating a temperature sensor that reads 15% low from hour 43 moves the estimate below it.
