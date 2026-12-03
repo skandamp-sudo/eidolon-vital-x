@@ -1,3 +1,4 @@
+import { Pipeline } from './Pipeline'
 import { api } from '../../api/client'
 import type { DatasetSummary, EvidenceModel, EvidenceSummary } from '../../api/types'
 import { Icon, LoadError, Metric, Notice, Pill, Section, Skeleton } from '../../components/ui/kit'
@@ -19,31 +20,6 @@ export function CoreWorkspace() {
       <Comparison ev={ev} />
       <Isolation dataset={dataset} />
     </div>
-  )
-}
-
-function Pipeline({ ev }: { ev: EvidenceSummary }) {
-  const steps = [
-    { t: 'Hourly ICU record', d: 'Vital signs, laboratory values and demographics, one row per hour' },
-    { t: 'Causal features', d: `${ev.features.count} features (${ev.features.version}); each hour sees only its own past` },
-    { t: 'Risk model', d: 'Gradient-boosted trees, trained on training patients only' },
-    { t: 'Isotonic calibration', d: 'Turns scores into probabilities, fitted on calibration patients' },
-    { t: 'Alert threshold', d: 'Flags 80% of positive-label hours on calibration patients' },
-  ]
-  return (
-    <Section id="pipe-h" title="How an estimate is made" description="Each step uses a separate group of patients where it learns anything, so no step is graded on data it was fitted to.">
-      <ol className="grid gap-3 md:grid-cols-5" aria-label="Pipeline steps, in order">
-        {steps.map((s, i) => (
-          <li key={s.t} className="relative rounded-xl border border-line bg-surface p-4">
-            <span className="t-small tabular">Step {i + 1}</span>
-            <p className="mt-1 font-semibold">{s.t}</p>
-            <p className="t-small mt-1">{s.d}</p>
-            {i < steps.length - 1 && <Icon name="chevron" className="absolute top-1/2 -right-3.5 z-10 hidden h-5 w-5 -translate-y-1/2 rounded-full bg-canvas text-ink-muted md:block" />}
-          </li>
-        ))}
-      </ol>
-      <p className="t-small mt-3">In the Lab, the stability check sits after step 5: it repeats steps 2 to 4 on copies of the record with a simulated sensor fault.</p>
-    </Section>
   )
 }
 

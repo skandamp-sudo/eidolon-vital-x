@@ -1,0 +1,24 @@
+.research-label,.method-body figcaption,.method-stages button span,.research-register dt {font:600 .71rem/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted)}
+.method-plate,.research-plate {border:1px solid var(--line-strong);border-radius:16px;background:var(--surface);overflow:hidden}
+.method-stages {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.method-stages button {padding:12px 6px;text-align:center;font-weight:600;font-size:.88rem;border:0;border-right:1px solid var(--line);border-bottom:3px solid transparent;background:var(--surface);color:var(--ink);cursor:pointer}
+.method-stages button:last-child {border-right:0}
+.method-stages button span {display:block;font-weight:400;margin-bottom:3px}
+.method-stages button[aria-pressed=true] {background:var(--teal-wash);border-bottom-color:var(--teal);color:var(--teal-ink)}
+.method-stages button:focus-visible {outline-offset:-4px}
+.method-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:stretch}
+.method-body figure {display:grid;align-content:center;justify-items:center;min-height:200px;padding:20px;background-color:var(--sunken);background-image:radial-gradient(var(--line-strong) 1px,transparent 1px);background-size:13px 13px;border-right:1px solid var(--line);color:var(--teal-ink)}
+.method-diagram {width:min(100%,380px);height:auto}
+.method-body figcaption {background:var(--sunken);padding:3px 12px;text-align:center;margin-top:5px}
+.method-description,.research-plate {padding:clamp(19px,2.4vw,34px)}
+.method-description h2,.research-plate h2 {font:500 clamp(1.5rem,2.7vw,2.3rem)/1.13 var(--font-display);letter-spacing:-.035em;margin:.5rem 0}
+.method-description>p:not(:first-child),.research-plate>p:not(:first-child){font-size:.93rem;color:var(--ink-muted);max-width:70ch}
+.method-description dl {margin:1.2rem 0 0;padding-top:.7rem;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.85rem}
+.method-description dt {color:var(--ink-muted)} .method-description dd {font-weight:650}
+.research-figure {display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,3vw,45px);align-items:center}
+.research-figure .research-plot {display:grid;gap:14px;background:var(--sunken);padding:18px;border-radius:10px}
+.research-axis {display:grid;gap:4px}.research-axis header {display:flex;align-items:baseline;justify-content:space-between;font-size:.83rem;gap:8px}.research-axis progress {width:100%;height:7px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--line)}
+.research-axis progress::-webkit-progress-bar{background:var(--line)}.research-axis progress::-webkit-progress-value{background:var(--teal-mark)}.research-axis progress::-moz-progress-bar{background:var(--teal-mark)}
+.research-register {display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.research-register>div {background:var(--surface);padding:14px 18px}.research-register dt {color:var(--amber-ink)}.research-register dd {margin-top:.2em;line-height:1.45}
+@media(max-width:700px){.method-body,.research-figure{grid-template-columns:1fr}.method-body figure{min-height:160px;border-right:0;border-bottom:1px solid var(--line)}.method-diagram{max-width:240px}.method-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.research-register{grid-template-columns:1fr}}

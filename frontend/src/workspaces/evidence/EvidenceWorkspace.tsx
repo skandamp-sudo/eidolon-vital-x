@@ -1,3 +1,4 @@
+import { StudyFigures, FigureRegister } from './StudyFigures'
 import { api } from '../../api/client'
 import type { DatasetSummary, DryRun, EvidenceSummary } from '../../api/types'
 import { Icon, LoadError, Metric, Notice, Pill, Section, Skeleton } from '../../components/ui/kit'
@@ -14,12 +15,19 @@ export function EvidenceWorkspace() {
   const active = activeOf(ev)
   return (
     <div className="space-y-10">
+      <StudyFigures ev={ev} />
       <ProtocolStatus ev={ev} />
       {dataset.state === 'ready' ? <><Provenance d={dataset.data} /><Partitions d={dataset.data} /></>
         : dataset.state === 'error' ? <Notice tone="amber" title="Dataset summary unavailable">{dataset.message}</Notice> : <Skeleton className="h-48" />}
       <Development ev={ev} />
       {active?.dry_run && <DryRunPanel run={active.dry_run} />}
       <Methods ev={ev} />
+      {active?.provenance && <section className="research-plate"><p className="research-label">Artifact provenance</p><h2>{active.model_id}</h2>
+        <dl className="mt-4 grid gap-4 text-sm md:grid-cols-2">
+          <div><dt className="t-label">Model SHA-256</dt><dd className="break-all font-mono">{active.provenance.artifact_sha256}</dd></div>
+          <div><dt className="t-label">Training code commit</dt><dd className="break-all font-mono">{active.provenance.git_commit ?? 'Unrecorded'}</dd></div>
+        </dl></section>}
+      <FigureRegister ev={ev} />
       <Limitations />
     </div>
   )
@@ -55,7 +63,7 @@ function Provenance({ d }: { d: DatasetSummary }) {
   )
 }
 
-function Partitions({ d }: { d: DatasetSummary }) {
+export function Partitions({ d }: { d: DatasetSummary }) {
   const s = d.splits
   const total = s.detail.train.patients + s.detail.calibration.patients + s.detail.test.patients
   const parts = [
