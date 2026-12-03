@@ -2,7 +2,7 @@
 
 Each incoming contribution is reviewed here for correctness, security, temporal leakage and architectural fit before it is wired into the application. Teammates' commits are never rewritten. Corrections come as new commits from their authors.
 
-## 2026-12-03 review (main at `8a3ea31`)
+## 2026-12-03 review (main at `92a62c0`)
 
 ### Jeevan T G: PR #1 `jeevan/phase1-trend-features`
 
@@ -44,10 +44,29 @@ Correction requested:
 4. Open a pull request and wait for review before merging.
 5. Integration point when ready: `frontend/src/workspaces/monitor/MonitorWorkspace.tsx` has a marked inline readout that `RiskStatus` replaces.
 
-### Namratha G R
+### Namratha G R: PR #3 `namratha/phase1-api-validation-tests`
 
-No incoming branch or pull request as of this review.
+| Item | Finding |
+|---|---|
+| Commit | `61c4ddb855c6e3581f39d9674b9871cea95d9b03`, author namrathagr2005; merged by namrathagr2005 as `92a62c0` |
+| Files | 10 files under a new top-level folder `VITAL-X-NAMRATHA/`: the distributed task package |
+| `test_api_validation.py` | Identical to the starter: TODO 1–10 open, so only the starter's three tests exist |
+| Phase 2 and 3 starters | Also identical to the starters; `SECURITY_REVIEW.md` is the blank template |
+| Expected (Phase 1 task) | `backend/tests/qa/__init__.py` and `backend/tests/qa/test_api_validation.py`, with all TODOs completed |
+| Security | No credentials or data |
+| Effect on the app | None: the folder is outside `backend/tests`, so pytest does not collect it |
+| Status | **Not integrated: needs correction.** |
+
+Correction requested:
+1. In a new commit on a new branch, put the two files at `backend/tests/qa/` and complete TODO 1–10 (`docs/collaboration/NAMRATHA/PHASE-1/TASK.md`). Note that `StabilityRequest.threshold` is now optional (`None` means the model's policy threshold), but out-of-range values are still rejected.
+2. Delete the `VITAL-X-NAMRATHA/` folder in the same pull request.
+3. Run `uv run pytest tests/qa`, `uv run ruff check tests` and `uv run mypy` in `backend/` before pushing.
+4. Open a pull request and wait for review before merging.
+
+### Common cause
+
+All three pull requests committed the unzipped package folder to the repository root instead of copying one starter file to its destination. Step 4 of each GITHUB-GUIDE says to unzip the package outside the repository; step 5.3 names the destination folder. Before committing, GitHub Desktop's **Changes** list should show only the destination paths from the TASK table.
 
 ## Process note
 
-Both pull requests were merged by their authors without review, because `main` has no branch protection. Enabling "Require a pull request review before merging" on `main` would stop unreviewed merges. It is an operator decision and has not been changed.
+All three pull requests were merged by their authors without review, because `main` has no branch protection. Enabling "Require a pull request review before merging" on `main` would stop unreviewed merges. It is an operator decision and has not been changed.
