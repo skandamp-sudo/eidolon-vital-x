@@ -22,3 +22,5 @@ Keep Phase 1 packages. Distribute the separate r6 Phase 2/3 ZIPs from the Deskto
 | Namratha | VITAL-X-NAMRATHA-PHASES-2-3-r6.zip | 14 | 0a931d5d3e1bc59b17e15c3a9ec5dfbebbcb32ea1e6752dcad0b57f14f4f8352 |
 
 The organizer describes online screening and three offline rounds. The listing provides no per-member Git commit windows or Git tag permission. Confirm those with the on-site organizer. [Event rules](https://api.unstop.com/hackathons/code-rush-24-hours-hackathon-ignitron-2k26-gm-university-davanagere-1791410)
+
+In a disposable checkout, the untouched Phase 2/3 Namratha starter tests passed seven examples. The Jeevan utility starter returned one failing and one passing test, and the Kavana integrity starter returned TypeScript TS6133 for its unused SYMBOL. These starter checks establish the starting state only.

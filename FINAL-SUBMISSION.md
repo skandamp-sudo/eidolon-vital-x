@@ -1,11 +1,11 @@
 # Operator submission card
 
-**Project** EIDOLON VITAL-X  
-**Team** EIDOLON  
-**Event** IGNITRON 2K26 — CODE RUSH  
-**Repository** https://github.com/skandamp-sudo/eidolon-vital-x  
-**Category** Local clinical machine-learning research prototype  
-**Demonstration** Open the prepared console at http://127.0.0.1:4173 or present the recorded offline deck.
+- **Project** EIDOLON VITAL-X
+- **Team** EIDOLON
+- **Event** IGNITRON 2K26 — CODE RUSH
+- **Repository** https://github.com/skandamp-sudo/eidolon-vital-x
+- **Category** Local clinical machine-learning research prototype
+- **Demonstration** Open the prepared console at http://127.0.0.1:4173 or present the recorded offline deck.
 
 **Project description.** VITAL-X tests whether a sepsis alert changes when a recorded ICU measurement is perturbed. A CPU-based calibrated model scores the original history and 36 controlled faults. Judges can inspect hourly risk, recorded measurements, integrity flags and the decision to request verification. In an enriched calibration sample the policy requested review for 23 of 24 stays. Independent held-out performance and clinical benefit remain unmeasured.
 
