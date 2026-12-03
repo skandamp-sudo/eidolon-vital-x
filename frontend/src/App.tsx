@@ -49,11 +49,11 @@ function Shell() {
     <div className="min-h-screen lg:flex">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
 
-      <aside className={`hidden shrink-0 border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col ${collapsed ? 'lg:w-[76px]' : 'lg:w-64'}`}>
+      <aside className={`research-rail hidden shrink-0 border-r border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col ${collapsed ? 'lg:w-[76px]' : 'lg:w-[216px]'}`}>
         <div className={`flex items-center px-4 pt-5 pb-6 ${collapsed ? 'justify-center' : ''}`}>
           <Wordmark compact={collapsed} />
         </div>
-        <div className="flex-1 px-3">{nav}</div>
+        <div className="flex-1 px-3">{!collapsed && <p className="rail-label">Workspaces</p>}{nav}</div>
         <div className="space-y-2 px-3 pb-4">
           {!collapsed && <p className="t-small px-3">Research prototype. Not a clinically validated diagnostic system.</p>}
           <button type="button" onClick={() => setCollapsed((c) => !c)} aria-expanded={!collapsed}
@@ -82,7 +82,7 @@ function Shell() {
               <Icon name="menu" />
             </button>
             <div className="lg:hidden"><Wordmark compact /></div>
-            <p className="t-label hidden lg:block">{ws.name}</p>
+            <p className="instrument-label hidden lg:block">Research console <span className="mx-2 opacity-50">/</span> {ws.name}</p>
             <div className="ml-auto flex flex-wrap items-center gap-2">
               <Pill tone={online ? 'teal' : connection === 'checking' ? 'neutral' : 'alert'}
                 title={online ? 'The local API responds' : 'The local API at 127.0.0.1:8000 is not responding'}>
@@ -102,12 +102,12 @@ function Shell() {
           </div>
         </header>
 
-        <main id="main" className="mx-auto max-w-[1360px] px-4 pt-8 pb-16 sm:px-6 lg:px-10">
-          <div className="mb-8">
+        <main id="main" className="mx-auto max-w-[1360px] px-4 pt-6 pb-12 sm:px-6 lg:px-10">
+          {route !== 'overview' && <div className="mb-5">
             <h1 className="t-display">{ws.title}</h1>
             <p className="prose-measure mt-2 text-[1.0625rem] text-ink-muted">{ws.description}</p>
-          </div>
-          {route === 'overview' && <OverviewWorkspace />}
+          </div>}
+          {route === 'overview' && <OverviewWorkspace onExperiment={() => { window.location.hash = '/lab/signature' }} />}
           {route === 'monitor' && <MonitorWorkspace />}
           {route === 'guard' && <GuardWorkspace />}
           {route === 'core' && <CoreWorkspace />}
@@ -123,13 +123,13 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="var(--teal-deep)" />
-        <path d="M5 18h5l3-8 4 13 3-9 2 4h5" fill="none" stroke="var(--canvas)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        <rect width="32" height="32" rx="8" fill="#104e52"/>
+        <path d="m5 9 8 16 6-12m-1-5 8 16m-1-16-4 8" stroke="#8aefdb" fill="none" strokeWidth="2.4" strokeLinecap="round"/>
       </svg>
       {compact ? <span className="sr-only">VITAL-X</span> : (
         <span className="leading-tight">
-          <span className="block font-display text-[1.25rem] font-semibold tracking-tight">VITAL-X</span>
-          <span className="block text-[0.75rem] text-ink-muted">Sepsis risk under sensor failure</span>
+          <span className="block text-[1.24rem] font-bold tracking-[.06em]">VITAL-X</span>
+          <span className="block text-[0.75rem] text-ink-muted">Sensor reliability lab</span>
         </span>
       )}
     </span>

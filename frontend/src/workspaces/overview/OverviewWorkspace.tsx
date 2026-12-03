@@ -1,3 +1,4 @@
+import { SignalAtlas } from './SignalAtlas'
 import { api } from '../../api/client'
 import type { DatasetSummary, EvidenceSummary } from '../../api/types'
 import { activeOf } from '../../lib/evidence'
@@ -14,22 +15,40 @@ const NAV: { route: Route; title: string; body: string }[] = [
   { route: 'evidence', title: 'Read the evidence', body: 'Partitions, development results, methods, limitations and protocol status.' },
 ]
 
-export function OverviewWorkspace() {
-  const { model, patients, select, go, reloadAll } = useApp()
+export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => void; onExperiment: () => void }) {
+  const { model, patients, select, go, reloadAll, timeline, hour, setHour } = useApp()
   const [evidence] = useLoad(api.evidence)
   const [dataset] = useLoad(api.dataset)
 
-  if (model.state === 'error') return <LoadError message={model.message} status={model.status} onRetry={reloadAll} />
-
+  const active = evidence.state === 'ready' ? activeOf(evidence.data) : null
+  const tl = timeline?.state === 'ready' && model.state === 'ready' ? timeline.data : null
   return (
-    <div className="space-y-10">
-      <Notice tone="info">
-        VITAL-X is a research prototype that estimates sepsis risk from routine ICU measurements and tests whether that
-        estimate survives failing sensors. It is not a clinically validated diagnostic system.
-      </Notice>
-
+    <div className="space-y-6">
+      <section className="overview-lead">
+        <div className="overview-story">
+          <span className="instrument-label"><span className="series-mark" /> Sepsis risk research</span>
+          <h1>Can we trust <br/>this estimate?</h1>
+          <p>Replay an ICU stay. Perturb a measurement. See whether the model still raises the same alert.</p>
+          <div className="story-actions">{onJudge && <Button variant="primary" onClick={onJudge}><Icon name="play" className="h-4 w-4"/>Judge experience</Button>}
+          <Button onClick={onExperiment}><Icon name="flask" className="h-4 w-4"/>Signature experiment</Button></div>
+        </div>
+        {tl ? <SignalAtlas tl={tl} hour={hour} onHour={setHour}/> :
+          <div className="atlas"><span className="instrument-label">Patient signal atlas</span><p>{timeline?.state==='error' ? timeline.message : model.state==='error' ? 'Model unavailable' : 'Loading recorded signals…'}</p></div>}
+      </section>
+      {model.state === 'error' && <LoadError message={model.message} status={model.status} onRetry={reloadAll} />}
+      <dl className="study-strip">
+        <Metric label="ICU stays" value={dataset.state==='ready'?dataset.data.overall.patients.toLocaleString():'—'} note="PhysioNet / CinC 2019"/>
+        <Metric label="Patient-hours" value={dataset.state==='ready'?dataset.data.overall.hourly_rows.toLocaleString():'—'} note="Recorded observations"/>
+        <Metric label="Development AUROC" value={fixed(active?.development?.cv_mean.auroc)} note="Patient-grouped training CV"/>
+        <Metric label="Evaluation" value={evidence.state==='ready' ? (evidence.data.test_evaluation==='complete'?'Complete':'Pending') : '—'} note="Held-out partition"/>
+      </dl>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <StatusPanel evidence={evidence} />
+        <section className="experiment-entry">
+          <div className="experiment-glyph"><Icon name="flask" className="h-7 w-7"/></div>
+          <p className="instrument-label">Signature experiment · SYN-002</p>
+          <h2>The temperature under-read</h2><p>At ICU hour 48, reduce the recorded temperature by 15% from hour 43. Compare both predictions against the calibrated alert threshold.</p>
+          <Button onClick={onExperiment}>Open the experiment <Icon name="chevron" className="h-4 w-4"/></Button>
+        </section>
         <section className="surface p-5 sm:p-6" aria-labelledby="demo-h">
           <h2 id="demo-h" className="t-heading">Start with a demonstration case</h2>
           <p className="t-small mt-1">Generated cases, not real patients. Historical stays are in the patient drawer.</p>
@@ -55,6 +74,7 @@ export function OverviewWorkspace() {
         </section>
       </div>
 
+      <StatusPanel evidence={evidence} />
       <DatasetPanel dataset={dataset} />
 
       <Section id="ws-h" title="Workspaces">

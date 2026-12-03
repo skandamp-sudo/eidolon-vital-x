@@ -9,7 +9,7 @@ export type RiskStatusProps = {
 }
 
 // 0.0166 -> "1.66%", 0.1234 -> "12.3%"
-function formatPercent(p: number): string {
+function formatPercent(_p: number): string {
   // TODO 1: two decimals below 10%, one decimal from 10% up, then a % sign
   return ''
 }
@@ -22,6 +22,8 @@ export function RiskStatus({ risk, threshold, verdict }: RiskStatusProps) {
   //   unavailable          -> amber,  "Risk unavailable: verify patient directly"
   //   risk >= threshold    -> red,    "Elevated sepsis risk: clinical review recommended"
   //   otherwise            -> neutral grey (NOT green), "Below alert threshold"
+  // Reserved by the contributor's unfinished display states.
+  void [formatPercent, threshold, unavailable, unstable]
   let message = ''
   let tone = ''
 

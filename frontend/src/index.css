@@ -150,3 +150,53 @@ input[type="range"] { accent-color: var(--teal); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Research console: typography, instrument labels, and theme-independent signal inks. */
+:root { --intelligence-blue:#275d97; --motion-fast:160ms; --shadow:0 2px 7px rgb(16 35 48 / .04); }
+[data-theme="dark"] {
+  --canvas:#080d14; --surface:#111b26; --sunken:#152330; --ink:#e9eff5; --ink-muted:#adc0ca;
+  --line:#2b3b48; --line-strong:#506372; --teal:#2dd4bf; --teal-ink:#6be7d4;
+  --teal-mark:#2dd4bf; --teal-wash:#10302f; --amber:#f5b942; --amber-ink:#f5c66b;
+  --amber-mark:#f5b942; --alert:#ef646d; --alert-wash:#381f29; --intelligence-blue:#60a5fa;
+}
+.instrument-label,.rail-label,.atlas-header,.atlas-plate text {
+  font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:.7rem;letter-spacing:.09em;
+}
+.instrument-label,.rail-label {font-weight:650;text-transform:uppercase}
+.research-rail {background:#0e2028;color:#e8eded;border-color:#233941;}
+.research-rail nav a,.research-rail .t-small,.research-rail button {color:#aec1c8}
+.research-rail nav a:hover,.research-rail button:hover {background:#19343e;color:white}
+.research-rail a[aria-current="page"] {background:#1a3c42;color:#a4f7e6;box-shadow:inset 2px 0 #63debd}
+.rail-label {color:#95aeb8;font-size:.64rem;margin:1.25rem .75rem .6rem}
+.overview-lead {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);overflow:hidden;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.overview-story {display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(22px,3vw,46px)}
+.overview-story>.instrument-label {color:var(--teal-ink);display:flex;align-items:center;gap:9px}
+.series-mark {display:inline-block;height:2px;width:24px;background:currentColor}
+.overview-story h1 {font:500 clamp(2.9rem,4.4vw,4.8rem)/.99 var(--font-display);letter-spacing:-.055em;margin:20px 0 15px}
+.overview-story>p,.experiment-entry>p:not(.instrument-label) {max-width:42ch;color:var(--ink-muted);line-height:1.55}
+.story-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.story-actions button {font-size:.85rem}
+.atlas {background:#102530;color:#eef6f6;padding:clamp(18px,2.5vw,32px);display:flex;flex-direction:column;justify-content:center;min-width:0}
+.atlas-header,.atlas-control {display:flex;gap:10px;align-items:center;justify-content:space-between}
+.atlas-header {color:#bdced4;flex-wrap:wrap;font-size:.66rem;letter-spacing:.04em}
+.atlas .instrument-label {color:#85f0d6}
+.atlas-plate {width:100%;max-height:235px;min-height:140px;margin:5px 0;}
+.atlas-plate text {fill:#adbec7;font-size:9px}
+.atlas-channels {display:flex;flex-wrap:wrap;gap:4px}
+.atlas-channels button {border:1px solid #50666e;border-radius:4px;color:#c6dade;font:600 .69rem ui-monospace,monospace;padding:5px 8px;min-height:28px;cursor:pointer}
+.atlas-channels button[aria-pressed=true] {background:#95e9d8;color:#102b2d;border-color:#95e9d8}
+.atlas-control {font:500 .78rem ui-monospace,monospace;padding-top:13px;margin-top:12px;border-top:1px solid #3a4e55}
+.atlas-control label {display:flex;align-items:center;gap:8px;white-space:nowrap}
+.atlas-control input {width:clamp(42px,8vw,110px);accent-color:#72d9c1}
+.atlas small {color:#b0c4cb;font-size:.71rem;margin-top:6px}
+.study-strip {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--line);padding-block:16px}
+.study-strip>div {padding-inline:clamp(8px,2vw,24px);border-inline-end:1px solid var(--line)}
+.study-strip>div:last-child {border:0}
+.study-strip .t-figure {font-size:clamp(1.4rem,2.4vw,2rem)}
+.experiment-entry {position:relative;border:1px solid var(--line);border-radius:14px;background:var(--teal-wash);padding:clamp(20px,3vw,36px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;}
+.experiment-glyph {color:var(--teal-ink);margin-bottom:18px}
+.experiment-entry h2 {font:500 clamp(1.8rem,2.6vw,2.7rem)/1.1 var(--font-display);letter-spacing:-.035em;margin:10px 0}
+.experiment-entry button {margin-top:20px}
+@media(max-width:850px) {.overview-lead{grid-template-columns:1fr}.overview-story h1 br{display:none}.overview-story h1 br:after{content:" "}.atlas-plate{max-height:170px}.study-strip{grid-template-columns:1fr 1fr;row-gap:14px}.study-strip>div:nth-child(2){border:0}}
+@media(max-width:480px){.story-actions{gap:6px}.overview-story h1{font-size:2.9rem}.atlas-control{flex-wrap:wrap}}
+.research-rail .text-ink-muted {color:#afc4c9}

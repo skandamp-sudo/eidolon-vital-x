@@ -5,7 +5,7 @@ import { AppCtx, type Ctx } from './context'
 import { errorOf, ROUTES, useLoad, type Load, type Route, type Theme } from './load'
 
 function readRoute(): Route {
-  const r = window.location.hash.replace(/^#\/?/, '') as Route
+  const r = window.location.hash.replace(/^#\/?/, '').split('/')[0] as Route
   return ROUTES.includes(r) ? r : 'overview'
 }
 
