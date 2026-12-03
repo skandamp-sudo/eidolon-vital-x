@@ -6,7 +6,7 @@
 
 Research question: can an early sepsis prediction system identify when its predictions become unreliable under plausible measurement failures, and communicate that instability transparently?
 
-Five workspaces share one backend and one prediction pipeline:
+Overview connects five workspaces that share one backend and one prediction pipeline:
 
 - **MONITOR**: patient replay and risk over time
 - **GUARD**: measurement integrity
@@ -17,9 +17,9 @@ Five workspaces share one backend and one prediction pipeline:
 ## Status
 
 - **Data genesis (Phase 0B): done.** All 40,336 official records are verified and validated (0 issues), split 70/15/15 by patient with zero overlap. See [docs/DATASET.md](docs/DATASET.md).
-- **ML and integrity foundations: in progress.** Causal features, baselines, calibration, GUARD detectors and LAB faults are tested on synthetic fixtures. No model has been trained or evaluated on real data yet.
+- **Development models:** logistic regression and HGB were fitted on training patients and calibrated on a separate partition. The calibrated HGB powers the local demonstration. Held-out evaluation is pending.
 
-Start with [HANDOVER.md](HANDOVER.md).
+For the judge demonstration, use [the three-minute runbook](ROUND-1-DEMO.md). For project history, see [HANDOVER.md](HANDOVER.md).
 
 ## Requirements
 
@@ -50,7 +50,7 @@ cd backend && PYTHONPATH=src uv run python -m vitalx.data.pipeline
 ## Run
 
 ```bash
-cd backend && uv run uvicorn vitalx.api.app:app --app-dir src --host 127.0.0.1 --port 8000
+cd backend && VITALX_ACTIVE_MODEL=hgb-fa94417d2666aacf PYTHONPATH=src uv run uvicorn vitalx.api.app:app --app-dir src --host 127.0.0.1 --port 8000
 ```
 
 ```bash

@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react'
-import { api } from './api/client'
+import { useState } from 'react'
 import { Dot, Icon, Pill } from './components/ui/kit'
 import { AppStateProvider } from './state/AppState'
 import { useApp } from './state/context'
-import { ROUTES, useLoad, type Route } from './state/load'
+import { ROUTES, type Route } from './state/load'
 import { CoreWorkspace } from './workspaces/core/CoreWorkspace'
 import { EvidenceWorkspace } from './workspaces/evidence/EvidenceWorkspace'
 import { GuardWorkspace } from './workspaces/guard/GuardWorkspace'
@@ -25,16 +24,11 @@ export default function App() {
 }
 
 function Shell() {
-  const { route, go, theme, setTheme, model } = useApp()
+  const { route, go, theme, setTheme, model, connection } = useApp()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [health, recheck] = useLoad(api.health)
-  useEffect(() => {
-    const t = setInterval(recheck, 30000)
-    return () => clearInterval(t)
-  }, [recheck])
   const ws = WORKSPACES[route]
-  const online = health.state === 'ready'
+  const online = connection === 'online'
   const ready = model.state === 'ready'
 
   const nav = (
@@ -90,12 +84,12 @@ function Shell() {
             <div className="lg:hidden"><Wordmark compact /></div>
             <p className="t-label hidden lg:block">{ws.name}</p>
             <div className="ml-auto flex flex-wrap items-center gap-2">
-              <Pill tone={online ? 'teal' : health.state === 'loading' ? 'neutral' : 'alert'}
+              <Pill tone={online ? 'teal' : connection === 'checking' ? 'neutral' : 'alert'}
                 title={online ? 'The local API responds' : 'The local API at 127.0.0.1:8000 is not responding'}>
-                <Dot tone={online ? 'ok' : health.state === 'loading' ? 'warn' : 'off'} />
-                {online ? 'API connected' : health.state === 'loading' ? 'Connecting' : 'API offline'}
+                <Dot tone={online ? 'ok' : connection === 'checking' ? 'warn' : 'off'} />
+                {online ? 'API connected' : connection === 'checking' ? 'Connecting' : 'API offline'}
               </Pill>
-              <Pill tone={ready ? 'teal' : 'amber'} title={ready ? model.data.model_id : 'No model is active'}>
+              <Pill tone={ready ? 'teal' : 'amber'} title={ready ? model.data.model_id : 'Model readiness has not been confirmed'}>
                 <Dot tone={ready ? 'ok' : 'warn'} />{ready ? 'Model ready' : model.state === 'loading' ? 'Loading model' : 'Model unavailable'}
               </Pill>
               <span className="hidden sm:inline-flex"><Pill tone="neutral" title="Not a clinically validated diagnostic system">Research only</Pill></span>

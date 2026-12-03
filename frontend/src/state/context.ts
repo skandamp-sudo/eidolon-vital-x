@@ -5,6 +5,7 @@ import type { Load, Route, Theme } from './load'
 export type Ctx = {
   route: Route; go: (r: Route) => void
   theme: Theme; setTheme: (t: Theme) => void
+  connection: 'checking' | 'online' | 'offline'
   model: Load<ActiveModel>; patients: Load<PatientList>; reloadAll: () => void
   selected: string | null; select: (ref: string) => void
   timeline: Load<Timeline> | null

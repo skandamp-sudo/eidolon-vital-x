@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api } from '../api/client'
-import type { Timeline } from '../api/types'
+import type { ActiveModel, Timeline } from '../api/types'
 import { AppCtx, type Ctx } from './context'
 import { errorOf, ROUTES, useLoad, type Load, type Route, type Theme } from './load'
 
@@ -20,7 +20,28 @@ function readTheme(): Theme {
 export function AppStateProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<Route>(readRoute)
   const [theme, setThemeState] = useState<Theme>(readTheme)
-  const [model, reloadModel] = useLoad(api.model)
+  const [probe, setProbe] = useState<{ connection: Ctx['connection']; model: Load<ActiveModel> }>({
+    connection: 'checking', model: { state: 'loading' },
+  })
+  const [attempt, setAttempt] = useState(0)
+  const reloadModel = useCallback(() => setAttempt((n) => n + 1), [])
+  useEffect(() => {
+    let live = true
+    let timer: ReturnType<typeof setTimeout>
+    async function check() {
+      try {
+        const data = await api.model()
+        if (live) setProbe({ connection: 'online', model: { state: 'ready', data } })
+      } catch (e) {
+        const reachable = await api.health().then((h) => h.status === 'ok', () => false)
+        if (live) setProbe({ connection: reachable ? 'online' : 'offline', model: errorOf(e) })
+      }
+      if (live) timer = setTimeout(check, 30000)
+    }
+    void check()
+    return () => { live = false; clearTimeout(timer) }
+  }, [attempt])
+  const { model, connection } = probe
   const [patients, reloadPatients] = useLoad(api.patients)
   const [chosen, setChosen] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<{ ref: string; load: Load<Timeline> } | null>(null)
@@ -52,12 +73,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     go: (r) => { window.location.hash = `/${r}`; setRoute(r); window.scrollTo({ top: 0 }) },
     theme,
     setTheme: (t) => { setThemeState(t); try { localStorage.setItem('vx-theme', t) } catch { /* ignore */ } },
-    model, patients,
+    model, connection, patients,
     reloadAll: () => { reloadModel(); reloadPatients() },
     selected, select: setChosen,
     timeline: loaded && loaded.ref === selected ? loaded.load : selected && modelId ? { state: 'loading' } : null,
     hour, setHour,
-  }), [route, theme, model, patients, reloadModel, reloadPatients, selected, loaded, modelId, hour])
+  }), [route, theme, model, connection, patients, reloadModel, reloadPatients, selected, loaded, modelId, hour])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }
