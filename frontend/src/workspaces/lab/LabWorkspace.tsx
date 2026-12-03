@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../../api/client'
 import type { FaultKind, Perturbation, Scenario, ScenarioPanel, Series, StabilityReport, Timeline } from '../../api/types'
 import { TimeChart, type Line } from '../../charts/TimeChart'
@@ -9,6 +9,13 @@ import { useApp } from '../../state/context'
 import { errorOf, useLoad, type Load } from '../../state/load'
 import { ReplayControls, SourceNotice } from '../monitor/MonitorWorkspace'
 import { useTimeline } from '../monitor/timeline'
+
+import { SignatureExperiment } from './SignatureExperiment'
+import { crossing } from './scenarioView'
+import './universe.css'
+
+const RiskUniverse = lazy(() => import('./RiskUniverse'))
+type LabMode = 'signature' | 'universe' | 'designer'
 
 type Params = Record<string, number>
 type Fault = { measurement: string; kind: FaultKind; params: Params }
@@ -51,12 +58,44 @@ function describe(s: { kind: FaultKind; params: Params; measurement: string }): 
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
 
-export function LabWorkspace() {
+export function LabWorkspace({ presentation }: { presentation?: 'signature' | 'universe' }) {
+  return <LabConsole key={presentation ?? 'standalone'} presentation={presentation}/>
+}
+
+function LabConsole({ presentation }: { presentation?: 'signature' | 'universe' }) {
   const { tl, fallback } = useTimeline()
+  const { hour, selected, select, setHour } = useApp()
+  const [mode, setMode] = useState<LabMode>(presentation ?? 'universe')
+  const [preset, setPreset] = useState(Boolean(presentation))
+
+  if (preset && selected === 'SYN-002' && tl?.patient_ref === 'SYN-002' && hour === 48) setPreset(false)
+  useEffect(() => {
+    if (!preset) return
+    if (selected !== 'SYN-002') select('SYN-002')
+    else if (tl?.patient_ref === 'SYN-002' && hour !== 48) setHour(48)
+  }, [preset, select, selected, setHour, tl, hour])
+
+  const open = (next: LabMode) => {
+    setMode(next)
+    setPreset(next === 'signature')
+  }
+
+  return <div className="space-y-4">
+    {!presentation && <div className="vx-lab-tabs" role="group" aria-label="Lab experiments">
+      {([{value:'universe',label:'Risk universe'},{value:'signature',label:'Signature experiment'},{value:'designer',label:'Fault designer'}] as const).map(item=><Button key={item.value} variant={mode===item.value?'primary':'quiet'} pressed={mode===item.value} onClick={()=>open(item.value)}>{item.label}</Button>)}
+    </div>}
+    {!presentation && mode !== 'signature' && <PatientPicker />}
+    {!tl ? fallback : preset ? <p role="status">Loading the synthetic experiment…</p> :
+      mode==='signature' && tl.patient_ref==='SYN-002' ? <SignatureExperiment key={tl.model_id} tl={tl} reveal={()=>{setHour(48);setMode('universe')}} /> :
+      mode==='designer' ? <Designer key={tl.patient_ref} tl={tl}/> :
+      <Suspense fallback={<Skeleton className="h-72"/>}><RiskUniverse key={tl.model_id+'@'+tl.patient_ref} tl={tl}/></Suspense>}
+  </div>
+}
+
+function Designer({ tl }: { tl: Timeline }) {
   const { hour } = useApp()
   const [panel] = useLoad(() => api.scenarios(hour), [hour])
-  if (!tl) return <div className="space-y-6"><PatientPicker />{fallback}</div>
-  return <LabView tl={tl} panel={panel} />
+  return <LabView tl={tl} panel={panel}/>
 }
 
 function LabView({ tl, panel }: { tl: Timeline; panel: Load<ScenarioPanel> }) {
@@ -65,13 +104,13 @@ function LabView({ tl, panel }: { tl: Timeline; panel: Load<ScenarioPanel> }) {
 
   return (
     <div className="space-y-8">
-      <PatientPicker />
       <SourceNotice tl={tl} />
       <TwoQuestions />
       <ReplayControls tl={tl} playable={false} />
       {panel.state === 'loading' && <Skeleton className="h-72" />}
       {panel.state === 'error' && <LoadError message={panel.message} status={panel.status} />}
-      {panel.state === 'ready' && (
+      {panel.state === 'ready' && panel.data.hour !== hour && <Skeleton className="h-72" />}
+      {panel.state === 'ready' && panel.data.hour === hour && (
         // results belong to one patient and hour; the designed fault persists across them
         <LabAtHour key={`${tl.patient_ref}@${hour}`} tl={tl} hour={hour} panel={panel.data} fault={fault} setFault={setFault} />
       )}
@@ -374,7 +413,7 @@ function Verdict({ report, single = false }: { report: StabilityReport; single?:
 function SweepResult({ report, panel, onInspect }: { report: StabilityReport; panel: Scenario[]; onInspect: (s: Scenario) => void }) {
   const [all, setAll] = useState(false)
   const base = report.baseline_risk
-  const crosses = (r: number | null) => r != null && base != null && (r >= report.threshold) !== (base >= report.threshold)
+  const crosses = (r: number | null) => crossing(r, report)
   const rows = panel.map((s) => {
     const r = report.scenario_risks[s.id] ?? null
     return { s, r, d: r == null || base == null ? null : r - base }

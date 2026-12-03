@@ -17,7 +17,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let r: Response
   try {
     r = await fetch(path, { ...init, headers: { 'content-type': 'application/json' } })
-  } catch {
+  } catch (e) {
+    if (init?.signal?.aborted) throw e
     throw new ApiError(0, UNREACHABLE)
   }
   if (r.status === 502 || r.status === 504) throw new ApiError(0, UNREACHABLE) // dev proxy: no backend
@@ -46,13 +47,13 @@ export const api = {
   patients: () => call<PatientList>('/api/monitor/patients'),
   timeline: (model_id: string, patient_ref: string) =>
     call<Timeline>(`/api/monitor/timeline?${q({ model_id, patient_ref })}`),
-  scenarios: (hour: number) => call<ScenarioPanel>(`/api/lab/scenarios?${q({ hour })}`),
-  stability: (model_id: string, patient_ref: string, hour: number, scenarios: ScenarioIn[]) =>
+  scenarios: (hour: number, signal?: AbortSignal) => call<ScenarioPanel>(`/api/lab/scenarios?${q({ hour })}`, { signal }),
+  stability: (model_id: string, patient_ref: string, hour: number, scenarios: ScenarioIn[], signal?: AbortSignal) =>
     call<StabilityReport>('/api/lab/stability', {
-      method: 'POST', body: JSON.stringify({ model_id, patient_ref, hour, scenarios }),
+      method: 'POST', signal, body: JSON.stringify({ model_id, patient_ref, hour, scenarios }),
     }),
-  perturb: (model_id: string, patient_ref: string, hour: number, scenario: ScenarioIn) =>
+  perturb: (model_id: string, patient_ref: string, hour: number, scenario: ScenarioIn, signal?: AbortSignal) =>
     call<Perturbation>('/api/lab/perturb', {
-      method: 'POST', body: JSON.stringify({ model_id, patient_ref, hour, scenario }),
+      method: 'POST', signal, body: JSON.stringify({ model_id, patient_ref, hour, scenario }),
     }),
 }
