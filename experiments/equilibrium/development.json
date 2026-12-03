@@ -1,0 +1,231 @@
+{
+  "stays": 600,
+  "hospital_counts": {
+    "A": 307,
+    "B": 293
+  },
+  "septic_stays": 41,
+  "positive_hours": 18,
+  "faults": 21600,
+  "unscorable": 0,
+  "induced": 772,
+  "width_quartiles": [
+    0.013124903042903556,
+    0.021820249320779878,
+    0.04049495638638309
+  ],
+  "top_measurement": {
+    "Resp": 12,
+    "Temp": 468,
+    "MAP": 12,
+    "HR": 52,
+    "SBP": 30,
+    "O2Sat": 26
+  },
+  "policies": {
+    "A": {
+      "requests": 449,
+      "flagged": 772,
+      "missed": 0,
+      "retained_errors": 324,
+      "retained_scorable": 5436,
+      "rule_ms_per_batch": 0.06291699901339598,
+      "burden": {
+        "point": 0.7483333333333333,
+        "defined_draws": 1000,
+        "ci95": [
+          0.715,
+          0.7816666666666666
+        ]
+      },
+      "coverage": {
+        "point": 0.25166666666666665,
+        "defined_draws": 1000,
+        "ci95": [
+          0.21833333333333332,
+          0.285
+        ]
+      },
+      "capture": {
+        "point": 1.0,
+        "defined_draws": 1000,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "selective_error": {
+        "point": 0.059602649006622516,
+        "defined_draws": 1000,
+        "ci95": [
+          0.02579420171498571,
+          0.10119235985533453
+        ]
+      }
+    },
+    "B": {
+      "requests": 367,
+      "flagged": 772,
+      "missed": 0,
+      "retained_errors": 2844,
+      "retained_scorable": 8388,
+      "rule_ms_per_batch": 0.03799299884121865,
+      "burden": {
+        "point": 0.6116666666666667,
+        "defined_draws": 1000,
+        "ci95": [
+          0.5682916666666666,
+          0.6500416666666666
+        ]
+      },
+      "coverage": {
+        "point": 0.3883333333333333,
+        "defined_draws": 1000,
+        "ci95": [
+          0.3499583333333333,
+          0.43170833333333325
+        ]
+      },
+      "capture": {
+        "point": 1.0,
+        "defined_draws": 1000,
+        "ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "selective_error": {
+        "point": 0.33905579399141633,
+        "defined_draws": 1000,
+        "ci95": [
+          0.2782999847839318,
+          0.3992137096774193
+        ]
+      }
+    },
+    "C": {
+      "requests": 210,
+      "flagged": 391,
+      "missed": 381,
+      "retained_errors": 4220,
+      "retained_scorable": 14040,
+      "rule_ms_per_batch": 0.04094900214113295,
+      "burden": {
+        "point": 0.35,
+        "defined_draws": 1000,
+        "ci95": [
+          0.311625,
+          0.39
+        ]
+      },
+      "coverage": {
+        "point": 0.65,
+        "defined_draws": 1000,
+        "ci95": [
+          0.61,
+          0.688375
+        ]
+      },
+      "capture": {
+        "point": 0.5064766839378239,
+        "defined_draws": 1000,
+        "ci95": [
+          0.4258531017154739,
+          0.5820742943505697
+        ]
+      },
+      "selective_error": {
+        "point": 0.3005698005698006,
+        "defined_draws": 1000,
+        "ci95": [
+          0.25958479639524057,
+          0.34012557767377816
+        ]
+      }
+    },
+    "D10": {
+      "requests": 60,
+      "flagged": 324,
+      "missed": 448,
+      "retained_errors": 4242,
+      "retained_scorable": 19440,
+      "rule_ms_per_batch": 0.9459660032007378,
+      "burden": {
+        "point": 0.1,
+        "defined_draws": 1000,
+        "ci95": [
+          0.07666666666666666,
+          0.12333333333333334
+        ]
+      },
+      "coverage": {
+        "point": 0.9,
+        "defined_draws": 1000,
+        "ci95": [
+          0.8766666666666667,
+          0.9233333333333333
+        ]
+      },
+      "capture": {
+        "point": 0.41968911917098445,
+        "defined_draws": 1000,
+        "ci95": [
+          0.32540635882734953,
+          0.4976104624542125
+        ]
+      },
+      "selective_error": {
+        "point": 0.21820987654320986,
+        "defined_draws": 1000,
+        "ci95": [
+          0.1856520715630885,
+          0.2516264356055666
+        ]
+      }
+    },
+    "D25": {
+      "requests": 150,
+      "flagged": 510,
+      "missed": 262,
+      "retained_errors": 3456,
+      "retained_scorable": 16200,
+      "rule_ms_per_batch": 0.15404099758598022,
+      "burden": {
+        "point": 0.25,
+        "defined_draws": 1000,
+        "ci95": [
+          0.215,
+          0.28337499999999993
+        ]
+      },
+      "coverage": {
+        "point": 0.75,
+        "defined_draws": 1000,
+        "ci95": [
+          0.716625,
+          0.785
+        ]
+      },
+      "capture": {
+        "point": 0.6606217616580311,
+        "defined_draws": 1000,
+        "ci95": [
+          0.5918249889884011,
+          0.7141303564156826
+        ]
+      },
+      "selective_error": {
+        "point": 0.21333333333333335,
+        "defined_draws": 1000,
+        "ci95": [
+          0.17768232986191523,
+          0.2510037537537537
+        ]
+      }
+    }
+  },
+  "median_panel_ms": 64.3281559987372,
+  "median_guard_ms": 0.5119280031067319,
+  "selected": null,
+  "protocol_sha256": "4cb81a87f87b67a2e6c50f80a91fb2af3733158447f96ad4a66f99eabeb6c224"
+}

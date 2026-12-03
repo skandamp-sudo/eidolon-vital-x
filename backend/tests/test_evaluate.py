@@ -1,8 +1,6 @@
 """Frozen evaluation runner on a synthetic cohort. No performance claims."""
 
 import json
-import sys
-import types
 
 import numpy as np
 import pytest
@@ -74,22 +72,10 @@ def test_dry_run_on_calibration(setup):
 
 
 def test_intervals_and_run_once_lock(setup, monkeypatch):
-    fake = types.ModuleType("vitalx.evidence.utility")
-
-    def boot(metric, groups, n_boot=1000, seed=42, alpha=0.05):
-        rng = np.random.default_rng(seed)
-        vals = [metric([groups[i] for i in rng.integers(0, len(groups), len(groups))])
-                for _ in range(n_boot)]
-        return metric(groups), float(np.nanpercentile(vals, 2.5)), float(np.nanpercentile(vals, 97.5))
-
-    for name, fn in [("patient_utility", lambda y, p: 0.0),
-                     ("normalized_utility", lambda ys, ps: 0.5), ("bootstrap_ci", boot)]:
-        setattr(fake, name, fn)
-    monkeypatch.setitem(sys.modules, "vitalx.evidence.utility", fake)
     monkeypatch.setattr(ev, "BOOT_N", 5)
     r = ev.evaluate(setup["model_id"], "calibration")
     b = r["subsets"]["all"]["bootstrap"]
-    assert set(b) == {"auroc", "auprc", "brier", "ece", "utility"} and b["utility"]["point"] == 0.5
+    assert set(b) == {"auroc", "auprc", "brier", "ece", "utility"} and b["utility"]["defined_draws"] <= 5
     # the result file of a test run locks further test runs
     lock = setup["root"] / "results" / f"{setup['model_id']}.test.json"
     lock.parent.mkdir(parents=True, exist_ok=True)

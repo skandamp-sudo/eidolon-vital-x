@@ -81,10 +81,7 @@ def evaluate_holdout(model_id: str, cohort: Cohort, manifest: dict[str, str], *,
     """Final evaluation on the test partition. Only for frozen, saved models; run once."""
     if not i_understand_this_uses_the_test_set:
         raise PermissionError("held-out evaluation requires explicit opt-in")
-    model, meta = artifacts.load_model(model_id)
-    X, y, _ = rows_for(cohort, select_patients(cohort, manifest, "test"))
-    return {"model_id": model_id, "config_hash": meta["config_hash"],
-            "test": summarize(y, model.predict_features(X))}
+    raise PermissionError("use the joint reserved Equilibrium runner for held-out evaluation")
 
 
 def main(argv: list[str] | None = None) -> int:

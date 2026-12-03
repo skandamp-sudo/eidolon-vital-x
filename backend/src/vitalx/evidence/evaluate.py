@@ -1,21 +1,4 @@
-"""Frozen evaluation runner (docs/EVALUATION_PROTOCOL.md, section 2).
-
-* `--split calibration` is a dry run on development data: it checks the runner end to end and
-  is labelled as such. It is not a performance estimate (the threshold was chosen there).
-* `--split test` opens the held-out partition. It requires the explicit opt-in flag, runs at
-  most once per model (a result file locks it), and refuses to start until every metric the
-  protocol promises is available, so a test run is never partial.
-
-The challenge utility score and patient-bootstrap intervals come from
-`vitalx.evidence.utility` (Jeevan T G, official phase 2). Until that module exists, the dry
-run reports them as pending and the test run refuses.
-
-Usage:
-  python -m vitalx.evidence.evaluate --model-id hgb-<hash> --split calibration
-  python -m vitalx.evidence.evaluate --model-id hgb-<hash> --split test \\
-      --i-understand-this-uses-the-test-set
-"""
-
+"""Development dry run. The joint held-out run is reserved by scripts/equilibrium_holdout.py."""
 from __future__ import annotations
 
 import argparse
@@ -23,18 +6,15 @@ import importlib
 import json
 import os
 import sys
-from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
 import numpy as np
-from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 from vitalx.core import artifacts
-from vitalx.core.metrics import expected_calibration_error, summarize
-from vitalx.core.policy import load_policy, operating_point
+from vitalx.core.policy import load_policy
 from vitalx.data import paths
 
 ONSET_OFFSET_H = 6  # SepsisLabel = 1 from t_sepsis - 6 h, so t_sepsis = first positive + 6
@@ -88,39 +68,12 @@ def patient_level(ys: list[np.ndarray], ps: list[np.ndarray], t: float) -> dict[
             neg_hours += int(y.size)
     return {
         "septic_patients": septic,
-        "septic_flagged_before_onset": round(flagged_before / max(septic, 1), 4),
+        "septic_flagged_before_onset": round(flagged_before / septic, 4) if septic else None,
         "median_lead_hours_first_alert": float(np.median(leads)) if leads else None,
         "non_septic_patients": negatives,
-        "non_septic_with_any_alert": round(neg_alerted / max(negatives, 1), 4),
-        "non_septic_flagged_hours_per_24h": round(24 * neg_flag_hours / max(neg_hours, 1), 3),
+        "non_septic_with_any_alert": round(neg_alerted / negatives, 4) if negatives else None,
+        "non_septic_flagged_hours_per_24h": round(24 * neg_flag_hours / neg_hours, 3) if neg_hours else None,
     }
-
-
-def _hour_metrics(ys: list[np.ndarray], ps: list[np.ndarray], t: float) -> dict[str, Any]:
-    y, p = np.concatenate(ys), np.concatenate(ps)
-    return {**summarize(y, p), "at_threshold": operating_point(y, p, t)}
-
-
-def _intervals(util: ModuleType, ys: list[np.ndarray], ps: list[np.ndarray],
-               t: float) -> dict[str, Any]:
-    groups = list(zip(ys, ps, strict=True))
-
-    def cat(g: list) -> tuple[np.ndarray, np.ndarray]:
-        return np.concatenate([a for a, _ in g]), np.concatenate([b for _, b in g])
-
-    metrics: dict[str, Callable[[list], float]] = {
-        "auroc": lambda g: float(roc_auc_score(*cat(g))),
-        "auprc": lambda g: float(average_precision_score(*cat(g))),
-        "brier": lambda g: float(brier_score_loss(*cat(g))),
-        "ece": lambda g: expected_calibration_error(*cat(g)),
-        "utility": lambda g: float(util.normalized_utility(
-            [a for a, _ in g], [(b >= t).astype(int) for _, b in g])),
-    }
-    out = {}
-    for name, fn in metrics.items():
-        point, lo, hi = util.bootstrap_ci(fn, groups, n_boot=BOOT_N, seed=BOOT_SEED)
-        out[name] = {"point": round(point, 5), "ci95": [round(lo, 5), round(hi, 5)]}
-    return out
 
 
 def evaluate(model_id: str, split: str, *, i_understand_this_uses_the_test_set: bool = False,
@@ -142,13 +95,23 @@ def evaluate(model_id: str, split: str, *, i_understand_this_uses_the_test_set: 
             raise RuntimeError("the frozen protocol needs vitalx.evidence.utility (utility "
                                "score and bootstrap intervals) before the test split is opened")
 
+        raise PermissionError("use the joint reserved Equilibrium runner for the frozen test")
+
     model, meta = artifacts.load_model(model_id)
     policy = load_policy(model_id)
     if policy is None:
         raise RuntimeError("no policy for this model: run vitalx.core.policy first")
     t = policy["threshold"]
-    cohort = Cohort.load(paths.cohort_path())
     manifest = read_manifest(paths.split_manifest_path())
+    if paths.data_dir().resolve() == (paths.REPO_ROOT / "data").resolve():
+        # The default archive contains observations from every split.
+        from vitalx.data.ingest import build_cohort, parse_psv_file
+        from vitalx.data.schema import HOSPITAL_SETS
+        cohort, _, _ = build_cohort(parse_psv_file(
+            paths.raw_dir() / HOSPITAL_SETS[pid[0]] / (pid[2:] + ".psv"), pid[0])
+            for pid in sorted(manifest) if manifest[pid] == "calibration")
+    else:
+        cohort = Cohort.load(paths.cohort_path())
     patients = select_patients(cohort, manifest, split)
     X, y, groups = rows_for(cohort, patients)
     p = model.predict_features(X)
@@ -174,15 +137,16 @@ def evaluate(model_id: str, split: str, *, i_understand_this_uses_the_test_set: 
         sy = [v for v, k in zip(ys, m, strict=True) if k]
         sp = [v for v, k in zip(ps, m, strict=True) if k]
         entry: dict[str, Any] = {"patients": len(sy), "patient_level": patient_level(sy, sp, t)}
-        if not sy or len(np.unique(np.concatenate(sy))) < 2:
-            entry["hour_level"] = entry["bootstrap"] = "unavailable: needs both classes"
-            report["subsets"][name] = entry
-            continue
-        entry["hour_level"] = _hour_metrics(sy, sp, t)
-        if util is not None and with_intervals:
-            entry["bootstrap"] = _intervals(util, sy, sp, t)
+        from vitalx.evidence.cluster import summarize_clusters
+        if sy:
+            summary = summarize_clusters(sy, sp, t, n_boot=BOOT_N if with_intervals else 0)
+            entry["hour_level"] = {"rows": summary["hours"], "positives": summary["positive_hours"],
+                                   **{k: d["point"] for k, d in summary["metrics"].items()},
+                                   "at_threshold": summary["at_threshold"]}
+            entry["hour_level"]["at_threshold"]["flagged_fraction"] = summary["at_threshold"]["flagged_hour_fraction"]
+            entry["bootstrap"] = summary["metrics"] if with_intervals else "skipped by request"
         else:
-            entry["bootstrap"] = "pending: vitalx.evidence.utility (Jeevan, phase 2)"
+            entry["hour_level"] = entry["bootstrap"] = None
         report["subsets"][name] = entry
     return report
 
@@ -198,11 +162,10 @@ def main(argv: list[str] | None = None) -> int:
     report = evaluate(a.model_id, a.split,
                       i_understand_this_uses_the_test_set=a.i_understand_this_uses_the_test_set,
                       with_intervals=not a.no_intervals)
-    out = _results_dir() / f"{a.model_id}.{a.split}{'' if a.split == 'test' else '-dryrun'}.json"
+    # Preserve the original V1 development report used by the demonstration.
+    out = _results_dir() / f"{a.model_id}.equilibrium-calibration-dryrun.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    # exclusive create for the test lock, so a concurrent second run cannot overwrite it
-    with open(out, "x" if a.split == "test" else "w") as f:
-        f.write(json.dumps(report, indent=2) + "\n")
+    out.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(json.dumps(report, indent=2))
     return 0
 
