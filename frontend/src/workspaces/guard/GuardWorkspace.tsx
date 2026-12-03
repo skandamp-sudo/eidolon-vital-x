@@ -46,7 +46,7 @@ function GuardView({ tl }: { tl: Timeline }) {
   return (
     <>
       <SourceNotice tl={tl} />
-      <ReplayControls tl={tl} playable={false} />
+      <ReplayControls tl={tl} />
       {/* Integration slot: Kavana's IntegrityTimeline
           (frontend/src/components/integrity/IntegrityTimeline.tsx, official phase 2) can replace
           this matrix once merged. Inputs: flags, hours, selected hour, onSelectHour. */}
@@ -117,7 +117,7 @@ function GuardView({ tl }: { tl: Timeline }) {
 const ROW_H = 22
 const LABEL_W = 132
 
-function IntegrityMatrix({ tl, hour, onHour, channel, onChannel }: { tl: Timeline; hour: number; onHour: (h: number) => void; channel: Vital; onChannel:(v:Vital)=>void }) {
+export function IntegrityMatrix({ tl, hour, onHour, channel, onChannel }: { tl: Timeline; hour: number; onHour: (h: number) => void; channel: Vital; onChannel:(v:Vital)=>void }) {
   const stripeId=useId().replace(/:/g,'')
   const [ref, width] = useWidth<HTMLDivElement>()
   const [hover, setHover] = useState<number | null>(null)

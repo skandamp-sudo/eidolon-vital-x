@@ -8,7 +8,7 @@ Advance manually with **Next stage** or **→**. Use **Previous** or **←** to 
 |---|---|---|
 | 0:00–0:15 | 01 · The alert decision | Point to the experimental operating threshold. “Could one unreliable measurement change this decision?” |
 | 0:15–0:30 | 02 · Prediction pipeline | Select the tree-ensemble and calibration steps. Each prediction uses 82 causal features and an isotonic calibration mapping. The diagram illustrates the operations. |
-| 0:30–0:45 | 03 · Patient partitions | Show how all hours of each stay follow one partition. Training selected the model, calibration supplied the mapping and policy, and the independent evaluation used 6,051 reserved stays. |
+| 0:30–0:45 | 03 · Patient atlas | Rotate the illustrative body, then select temperature. The channel history shows when the last reading was recorded. |
 | 0:45–1:05 | 04 · Historical replay | The presentation selects the first prepared calibration stay. Read the risk at hour 2, then scrub to hour 68 and compare. Use the private operator card for the exact reference and values. |
 | 1:05–1:20 | 05 · Measurement integrity | Return the hour slider to 2. Show the missing systolic pressure flag. **Next flagged hour** advances to another observation worth inspecting. A flag records a measurement pattern. Its cause needs investigation. |
 | 1:20–1:50 | 06 · Signature experiment | Choose **Apply temperature under-read**. On SYN-002 at hour 48, a 0.85 temperature multiplier from hour 43 changes the recorded **3.707%** estimate to **1.113%**, crossing the **1.664%** experimental threshold. Both readouts come from the local model. |

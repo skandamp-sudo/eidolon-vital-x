@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import { Button } from '../../components/ui/kit'
 import type { Scenario, StabilityReport } from '../../api/types'
 import { pct } from '../../lib/format'
@@ -12,9 +12,22 @@ const FAMILY_INK: Record<string,string> = {Dropout:'var(--orchid-ink)', Stuck:'v
 const INITIAL = -0.73
 const FAULT_ABBREV: Record<string,string> = {Dropout:'Drop', Stuck:'Stuck','Under-read':'−15%','Over-read':'+15%',Drift:'Drift',Spike:'Spike'}
 
-export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
-  const [angle, setAngle] = useState(INITIAL)
-  const [zoom, setZoom] = useState(1)
+type Camera = {angle:number;zoom:number;setAngle:Dispatch<SetStateAction<number>>;setZoom:Dispatch<SetStateAction<number>>}
+export function SpatialPlot({ scenarios, report, selected, choose, angle, zoom, setAngle, setZoom }: Props & Camera) {
+  const animation=useRef(0)
+  useEffect(()=>()=>cancelAnimationFrame(animation.current),[])
+  function orbit(target:number) {
+    cancelAnimationFrame(animation.current)
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){setAngle(target);return}
+    const start=performance.now()
+    const distance=Math.atan2(Math.sin(target-angle),Math.cos(target-angle))
+    function move(now:number){
+      const t=Math.min(1,(now-start)/350)
+      setAngle(angle+distance*(1-(1-t)**3))
+      if(t<1)animation.current=requestAnimationFrame(move)
+    }
+    animation.current=requestAnimationFrame(move)
+  }
   const drag = useRef<{ x:number; initial:number } | null>(null)
   const measures = [...new Set(scenarios.map(s=>s.measurement))]
   const faults = [...new Set(scenarios.map(faultLabel))]
@@ -40,14 +53,15 @@ export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
   const reference=project(backX,backY,report.baseline_risk ?? 0)
   const leftCorner = [...floor].sort((a,b)=>project(a[0],a[1],0).x-project(b[0],b[1],0).x)[0]
   return <>
-    <svg className="vx-orbit" viewBox="0 0 600 335" role="group" aria-label="Three-dimensional risk plot. Choose a point or inspect the 2D matrix."
-      onPointerDown={e=>{if ((e.target as Element).closest('[data-scenario]')) return;drag.current={x:e.clientX,initial:angle};e.currentTarget.setPointerCapture(e.pointerId)}}
+    <svg className="vx-orbit" viewBox="23 -9 554 335" role="group" aria-label="Three-dimensional risk plot. Choose a point or inspect the 2D matrix."
+      onPointerDown={e=>{if ((e.target as Element).closest('[data-scenario]')) return;cancelAnimationFrame(animation.current);drag.current={x:e.clientX,initial:angle};e.currentTarget.setPointerCapture(e.pointerId)}}
       onPointerMove={e=>{if(drag.current)setAngle(drag.current.initial+(e.clientX-drag.current.x)*.009)}}
       onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
-      <polygon points={pts(floor.map(([x,y])=>[x,y,0]))} fill="var(--surface)" stroke="var(--line-strong)" />
+      <polygon points={pts(floor.map(([x,y])=>[x,y,0]))} transform="translate(0 7)" fill="var(--line-strong)" opacity=".65"/>
+      <polygon points={pts(floor.map(([x,y])=>[x,y,0]))} fill="var(--floor, var(--surface))" stroke="var(--line-strong)" />
       {measures.map((m,x)=><polyline key={m} points={pts([[x,-.4,0],[x,faults.length-.6,0]])} stroke="var(--line)" />)}
       {faults.map((f,y)=><polyline key={f} points={pts([[-.4,y,0],[measures.length-.6,y,0]])} stroke="var(--line)" />)}
-      <polygon points={pts(floor.map(([x,y])=>[x,y,report.threshold]))} fill="var(--alert)" fillOpacity=".13" stroke="var(--alert)" strokeWidth="1.2" strokeDasharray="5 4" />
+      <polygon points={pts(floor.map(([x,y])=>[x,y,report.threshold]))} fill="var(--alert)" fillOpacity=".2" stroke="var(--alert)" strokeWidth="1.2" strokeDasharray="5 4" />
       {report.baseline_risk!=null && <g><polyline points={pts([[backX,backY,0],[backX,backY,report.baseline_risk]])} stroke="var(--ink)" strokeDasharray="2 3"/><rect x={reference.x-4} y={reference.y-4} width="8" height="8" transform={`rotate(45 ${reference.x} ${reference.y})`} fill="var(--ink)"/><text x={reference.x} y={reference.y-12} textAnchor="middle">Original {pct(report.baseline_risk)}</text></g>}
       <polyline points={pts([[...leftCorner,0],[...leftCorner,max]])} stroke="var(--line-strong)" fill="none"/>
       {[0, 0.5, 1].map(fraction=>{
@@ -61,8 +75,11 @@ export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
         const c=FAMILY_INK[faultLabel(s)]
         return <g key={s.id} data-scenario={s.id} onClick={()=>choose(s)} style={{cursor:'pointer'}} aria-hidden="true">
           <title>{s.measurement} · {faultLabel(s)} · {pct(v,3)}</title>
-          <line x1={base.x} y1={base.y} x2={top.x} y2={top.y} stroke={c} strokeOpacity={active ? .9 : .52} strokeWidth={active?4:2.5}/>
+          <ellipse cx={base.x+2} cy={base.y+1} rx="8" ry="2.5" fill={c} opacity=".22"/>
+          <path d={`M${base.x-3.5} ${base.y}V${top.y}l3.5 1v${base.y-top.y}z`} fill={c} opacity={active ? .96:.76}/>
+          <path d={`M${base.x} ${base.y+1}V${top.y+1}l3.5 -1v${base.y-top.y}z`} fill={c} opacity={active ? .7:.42}/>
           <circle cx={top.x} cy={top.y} r={active?6:4.5} fill={c} stroke="var(--surface)" strokeWidth="1.5"/>
+          <circle cx={top.x-1.2} cy={top.y-1.5} r="1.3" fill="white" opacity=".75"/>
           {crossed && <path d={`M${top.x-5} ${top.y-8}l5 -4 5 4`} stroke="var(--ink)" strokeWidth="2" fill="none"/>}
           {active && <circle cx={top.x} cy={top.y} r="10" fill="none" stroke="var(--ink)" strokeWidth="1.5"/>}
           <circle cx={top.x} cy={top.y} r="9" fill="transparent"/>
@@ -73,9 +90,10 @@ export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
     </svg>
     <div className="vx-families">{faults.map(f=><span key={f}><i style={{background:FAMILY_INK[f]}}/>{f}</span>)}<span>⌃ Threshold crossing</span></div>
     <div className="vx-controls vx-camera" aria-label="Camera">
-      <Button label="Orbit left" onClick={()=>setAngle(a=>a-.24)}>↶ Orbit</Button><Button label="Orbit right" onClick={()=>setAngle(a=>a+.24)}>Orbit ↷</Button>
+      <Button onClick={()=>orbit(INITIAL)}>Isometric</Button><Button onClick={()=>orbit(-.17)}>By signal</Button><Button onClick={()=>orbit(-1.37)}>By fault</Button>
+      <Button label="Orbit left" onClick={()=>orbit(angle-.24)}>↶ Orbit</Button><Button label="Orbit right" onClick={()=>orbit(angle+.24)}>Orbit ↷</Button>
       <Button label="Zoom out" disabled={zoom<=.8} onClick={()=>setZoom(z=>Math.max(.8,z-.1))}>−</Button><Button label="Zoom in" disabled={zoom>=1.2} onClick={()=>setZoom(z=>Math.min(1.2,z+.1))}>+</Button>
-      <Button variant="quiet" onClick={()=>{setAngle(INITIAL);setZoom(1)}}>Reset camera</Button>
+      <Button variant="quiet" onClick={()=>{orbit(INITIAL);setZoom(1)}}>Reset camera</Button>
     </div>
   </>
 }

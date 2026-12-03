@@ -2,6 +2,14 @@
 
 The state of the project for the next engineer or agent (including a future Codex takeover). Read this, then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md).
 
+## Genesis operator checkpoint · 3 December 2026
+
+Open [the running local console](http://127.0.0.1:4173). **Monitor** opens the full-body atlas. Select **Side view** or **Rear view**, inspect a channel, then press **Play** to advance the recorded hour. **Guard** shares the hour and adds cell-level missingness and integrity inspection. In **Lab**, **Fullscreen landscape** expands the 36 returned fault scores. Changing the hour preserves the camera and fetches that hour’s panel. **Judge experience** now includes the interactive anatomy in scene three.
+
+The [visual gallery](docs/design/genesis/index.html) contains 12 inspected laptop screenshots. The [gallery notes](docs/design/genesis/README.md) document geometry provenance, evaluation checks and the measured cases. Daylight is the default on a fresh profile. The operator’s chosen theme persists.
+
+The local Intel UHD Graphics 630 rendered the atlas in Chrome. Five fresh browser contexts gave median times of 248 ms to the Overview prediction, 108 ms from applying the fault to the reduced-motion verdict, and 820 ms from expanding the panel to its scenario details. The normal-flow run recorded zero browser errors and CSP violations. Regression checks passed 129 backend tests with six warnings, frontend lint, TypeScript and the production build. Both themes passed all six workspaces at 375 pixels. Forced WebGL loss of availability at startup selected the 2D views. Physical venue lighting, sustained GPU frame rate and Safari on this build remain unmeasured.
+
 ## PRISM operator checkpoint · 3 December 2026
 
 Open the [local production preview](http://127.0.0.1:4173). From Overview, select **Signature experiment**, then **Apply temperature under-read**. The last observed temperature in the fault window was at hour 45. It changes from 38.40 °C to 32.64 °C. Both hour-48 temperature fields are missing. The frozen model’s hour-48 risk moves from 3.707% to 1.113%, crossing the 1.664% threshold. **Explore all 36 faults** opens the panel. Select a point or a matrix cell to inspect its returned prediction and paired measurements. **Repeat experiment** issues a fresh request. **Skip reveal** and reduced motion show the returned result immediately.

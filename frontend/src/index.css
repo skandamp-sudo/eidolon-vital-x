@@ -251,3 +251,39 @@ body:has(dialog:modal) {overflow:hidden}
 .study-strip {background:var(--surface);border-radius:3px;padding-block:18px}
 .study-strip .t-figure {font-family:var(--font-display);font-weight:500}
 @media(max-width:760px){.overview-lead{grid-template-columns:1fr}.overview-story h1 br{display:initial}.prism-core svg{height:200px}.overview-story h1{font-size:clamp(2.8rem,8vw,3.9rem)}}
+/* A daylight plate for each instrument, with deep ink retained over the palest tint. */
+[data-theme=light]{--canvas:#faf7f2;--surface:#fffefc;--sunken:#f3eee9;--ink:#30233d;--ink-muted:#62566a;--teal:#087f65;--teal-ink:#08604c;--teal-wash:#d9f5e9;--amber-wash:#fff0c2;--outcome-wash:#ede5ff;--alert-wash:#fce1e8;--shadow:0 6px 20px -15px #765b67}
+[data-theme=light] .research-rail{background:linear-gradient(155deg,#f6f0ffed,#fffefcf2 47%,#f4f3ebed);color:#30233d;border-color:#dfd5de;backdrop-filter:blur(14px)}
+[data-theme=light] .research-rail :is(nav a,.t-small,button,.text-ink-muted,.rail-label){color:#53445e}
+[data-theme=light] .research-rail nav a[aria-current=page]{color:#422f55;background:#e9dff4;box-shadow:inset 3px 0 #74588d}
+[data-theme=light] .research-rail :is(nav a,button):hover{color:#30233d;background:#ece4ee}
+[data-theme=light] .overview-lead{background:linear-gradient(112deg,#fffefc,#ffefe4);border-color:#e7dade}
+[data-theme=light] .prism-core{background:radial-gradient(ellipse at 20% 10%,#d9f5e9,transparent 57%),radial-gradient(ellipse at 95% 12%,#ffe2d0,transparent 63%),linear-gradient(170deg,#fffefc,#e9dff4);color:#30233d}
+[data-theme=light] .prism-core :is(.prism-key,small){color:#554663}
+[data-theme=light] .prism-orbits{color:#745a84;opacity:.62}
+main[data-workspace]{--plate:#ede5ff}
+main[data-workspace=guard]{--plate:#fff0c2}main[data-workspace=monitor]{--plate:#d9f5e9}main[data-workspace=lab]{--plate:#ffe2d0}main[data-workspace=evidence]{--plate:#ede5ff}main[data-workspace=core]{--plate:#fce1e8}
+[data-theme=light] main[data-workspace]:not([data-workspace=overview])>.mb-5{border-bottom:1px solid var(--line);padding:.75rem 1rem .9rem;border-radius:9px;background:linear-gradient(104deg,var(--plate),transparent 77%)}
+[data-theme=dark] .atlas-detail,[data-theme=dark] .vx-space{background:radial-gradient(at 75% 10%,#352f45,transparent 70%),var(--surface)}
+.thermograph{align-self:stretch;display:grid;align-content:center;padding:clamp(15px,2vw,28px);border:1px solid var(--line);border-radius:14px;background:linear-gradient(125deg,var(--surface),var(--outcome-wash));min-width:0}
+.thermograph h3{font:500 clamp(1.3rem,2vw,1.9rem)/1.2 var(--font-display);margin:.35em 0}
+.thermograph-trace{display:flex;justify-content:space-between;position:relative;margin:.7rem 0}
+.thermograph-trace>div{position:relative;display:grid;justify-items:center;gap:2px;flex:1;font-size:.77rem;font-variant-numeric:tabular-nums}
+.thermograph-trace>div:before{content:"";position:absolute;left:0;right:0;top:1.45rem;border-top:1px dotted var(--line-strong)}
+.thermograph-trace span{position:relative;display:block;width:9px;height:9px;border-radius:50%;background:var(--teal);border:1px solid var(--teal)}
+.thermograph-trace .empty{background:var(--surface);border-style:dashed;border-color:var(--ink-muted)}
+.thermograph-trace em{color:var(--alert);font-weight:700;font-style:normal}.thermograph p{font-size:.73rem;color:var(--ink-muted)}
+.vx-universe .vx-full{float:right;margin:0 0 .5rem .7rem}
+.vx-universe:fullscreen{overflow:auto;background:var(--surface);border-radius:0;width:100vw;height:100vh}
+.vx-universe:fullscreen .vx-orbit{height:clamp(310px,49vh,680px);width:100%}
+.vx-space{--floor:var(--sunken);background:radial-gradient(ellipse at 50% 36%,var(--surface),var(--outcome-wash))}
+.vx-universe .vx-universe-head{background:linear-gradient(115deg,var(--surface),var(--teal-wash))}
+.judge-opening .prism-core{border-radius:14px;margin-bottom:.8rem}.judge-opening .prism-core svg{height:clamp(135px,20vh,210px)}
+.judge-signoff{font:500 clamp(2rem,6vw,5rem)/1.1 var(--font-display);letter-spacing:-.055em;margin-bottom:1.3rem}.judge-signoff i{color:var(--teal-ink)}
+@media(min-width:900px){.vx-experiment .vx-exp-layout{grid-template-columns:minmax(0,1fr) minmax(300px,.9fr)}}
+@media(max-width:600px){.vx-universe .vx-full{float:none;margin:0 0 8px}.vx-orbit text{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.atlas-observed-path,.atlas-active-ring,.prism-shell{animation:none!important}.vx-transform-marker{transition:none!important}}
+
+.atlas-pin:focus-visible{outline:none}.atlas-pin:focus-visible .pin-label{stroke-width:2.6}
+[data-theme=light] main[data-workspace=evidence] .research-plate{background:linear-gradient(115deg,#fffefc 44%,#f5f0fc);border-top-color:#725283}
+[data-theme=light] main[data-workspace=core] .research-plate{background:linear-gradient(115deg,#fffefc 50%,#fbf1ed)}

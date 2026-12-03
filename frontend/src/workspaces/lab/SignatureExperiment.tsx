@@ -4,7 +4,6 @@ import type { Perturbation, StabilityReport, Timeline } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
 import { Button, LoadError } from '../../components/ui/kit'
 import { useApp } from '../../state/context'
-import { PrismCore } from '../../components/ui/PrismCore'
 import { num, pct } from '../../lib/format'
 import { errorOf, type Load } from '../../state/load'
 
@@ -65,8 +64,19 @@ export function SignatureExperiment({ tl, reveal, paused = false }: { tl: Timeli
       <h2>One sensor changes the alert</h2>
       <p>Scale the recorded temperature by 0.85 from hour 43. The model sees the altered readings on a copy of the same synthetic stay.</p>
     </div>
-    <PrismCore miniature phase={state?.state === 'loading' ? 'processing' : state?.state === 'error' ? 'unavailable' : step === 3 && result?.report.verdict === 'verification_recommended' ? 'review' : 'ready'}
-      status={state?.state === 'loading' ? 'Scoring the perturbation' : state?.state === 'error' ? 'Experiment unavailable' : step === 3 && result ? result.report.verdict.replaceAll('_',' ') : result ? 'Prediction returned' : 'Baseline available'}/></div>
+    <div className="thermograph">
+      <span className="vx-cap">Temperature · fault window</span>
+      <h3>{observation >= 0 ? 'Last reading · hour '+observedHour : 'No temperature observed'}</h3>
+      <div className="thermograph-trace" aria-hidden="true">
+        {tl.hours.map((h,i)=>{
+          if(h<43 || h>48)return null
+          const original=tl.vitals.Temp[i], altered=result?.perturbed.perturbed_values[result.perturbed.hours.indexOf(h)]
+          return <div key={h}><strong>{original==null?'—':num(original,2)}</strong><span className={original==null?'empty':'dot'}/>
+            {result && altered!=null && <em>{num(altered,2)}</em>}<small>H{h}</small></div>
+        })}
+      </div>
+      <p>Recorded °C{result?' · Altered °C shown beneath the markers':''} · Dash means missing</p>
+    </div></div>
     <div className="vx-exp-body">
       <div className="vx-reading"><small>Original risk</small><strong>{pct(base, 3)}</strong><span className="prism-temp">{observation < 0 ? 'No temperature observed in window' : num(tl.vitals.Temp[observation],2)+' °C at hour '+observedHour}</span></div>
       <span aria-hidden="true" className="vx-arrow">→</span>

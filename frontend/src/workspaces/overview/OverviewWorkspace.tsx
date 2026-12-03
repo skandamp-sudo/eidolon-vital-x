@@ -43,7 +43,7 @@ export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => v
         <Metric label="ICU stays" value={dataset.state==='ready'?dataset.data.overall.patients.toLocaleString():'—'} note="PhysioNet / CinC 2019"/>
         <Metric label="Patient-hours" value={dataset.state==='ready'?dataset.data.overall.hourly_rows.toLocaleString():'—'} note="Recorded observations"/>
         <Metric label="Development AUROC" value={fixed(active?.development?.cv_mean.auroc)} note="Patient-grouped training CV"/>
-        <Metric label="Evaluation" value={evidence.state==='ready' ? (evidence.data.test_evaluation==='complete'?'Complete':'Pending') : '—'} note="Held-out partition"/>
+        <Metric label="Evaluation" value={evidence.state==='ready' ? (evidence.data.test_evaluation==='complete'?'Reported':'Pending') : '—'} note="Internal patient holdout"/>
       </dl>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         {tl ? <SignalAtlas tl={tl} hour={hour} onHour={setHour}/> :

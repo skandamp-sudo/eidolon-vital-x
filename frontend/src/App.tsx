@@ -108,7 +108,7 @@ function Shell() {
           </div>
         </header>
 
-        <main id="main" tabIndex={-1} className="mx-auto max-w-[1360px] px-4 pt-6 pb-12 sm:px-6 lg:px-10">
+        <main data-workspace={route} id="main" tabIndex={-1} className="mx-auto max-w-[1360px] px-4 pt-6 pb-12 sm:px-6 lg:px-10">
           {route !== 'overview' && <div className="mb-5">
             <h1 className="t-display">{ws.title}</h1>
             <p className="prose-measure mt-2 text-[1.0625rem] text-ink-muted">{ws.description}</p>

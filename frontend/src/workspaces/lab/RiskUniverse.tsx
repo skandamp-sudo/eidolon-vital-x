@@ -52,6 +52,22 @@ function MeasurementComparison({tl, hour, scenario, paused}: {tl: Timeline; hour
 
 export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; paused?: boolean }) {
   const { hour,setHour }=useApp()
+  const [angle,setAngle]=useState(-.73),[zoom,setZoom]=useState(1)
+  const universe=useRef<HTMLElement>(null)
+  const [expanded,setExpanded]=useState(false)
+  const [viewError,setViewError]=useState('')
+  useEffect(()=>{
+    const changed=()=>setExpanded(document.fullscreenElement===universe.current)
+    document.addEventListener('fullscreenchange',changed)
+    return ()=>document.removeEventListener('fullscreenchange',changed)
+  },[])
+  async function toggleScreen(){
+    try{
+      if(expanded)await document.exitFullscreen()
+      else await universe.current?.requestFullscreen()
+      setViewError('')
+    }catch{setViewError('This browser could not enter full screen. The plot remains interactive.')}
+  }
   const [view,setView]=useState<View>(preferredView)
   const [retry,setRetry]=useState(0)
   const [response,setResponse]=useState<{ hour:number; load:Load<Frame> }|null>(null)
@@ -109,11 +125,13 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
   const selected=s?.measurement as Vital|undefined
   const signal=selected && tl.vitals[selected]
   const inspectFlags=tl.flags.filter(f=>f.measurement===selected)
-  return <section className="surface vx-universe" aria-label="Risk Stability Universe">
+  return <section ref={universe} className="surface vx-universe" aria-label="Risk Stability Universe">
     <div className="vx-universe-head">
+      {document.fullscreenEnabled && <Button className="vx-full" onClick={toggleScreen}>{expanded?'Exit landscape fullscreen':'Fullscreen landscape'}</Button>}
+      {viewError && <p role="status">{viewError}</p>}
       <div className="vx-cap">Risk Stability Universe · {tl.patient_ref} · {tl.source}</div>
       <h2>Sensor-failure landscape</h2>
-      <p className="t-small">Each point is one independently simulated sensor fault. Height encodes the model's calibrated risk at hour {hour}.</p>
+      <p className="t-small">Each point is one independently simulated sensor fault. Height encodes the model's calibrated risk at hour {hour}. The vertical scale adjusts to each panel.</p>
     </div>
     <div className="vx-temporal">
       <div className="vx-controls">
@@ -130,7 +148,7 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
     {frame && report && s && <><div className="vx-universe-layout">
       <div className="vx-space">
         <Segmented label="Landscape view" value={view} onChange={setView} options={[{value:'spatial',label:'3D landscape'},{value:'matrix',label:'2D matrix'}]}/>
-        {view==='spatial' ? <SpatialPlot scenarios={frame.scenarios} report={report} selected={s} choose={choose} /> :
+        {view==='spatial' ? <SpatialPlot angle={angle} setAngle={setAngle} zoom={zoom} setZoom={setZoom} scenarios={frame.scenarios} report={report} selected={s} choose={choose} /> :
           <ScenarioMatrix scenarios={frame.scenarios} report={report} selected={s} choose={choose}/>}
         <div className="vx-plot-legend"><span><b>◆</b> Original</span><span><b className="text-alert">┄</b> Threshold {pct(report.threshold,3)}</span><span><b className="text-amber-ink">↕</b> Crosses threshold</span></div>
         {view==='spatial' && <p className="t-small">Drag to orbit. Select a point, or use the scenario selectors.</p>}

@@ -6,7 +6,9 @@ An ICU monitor reports one temperature. What happens to a sepsis alert if that r
 
 [Three-minute judge walkthrough](ROUND-1-DEMO.md) · [Engineering verification](docs/design/TRANSCENDENCE.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation protocol](docs/EVALUATION_PROTOCOL.md)
 
-![VITAL-X PRISM Overview with its conceptual intelligence core and synthetic replay.](docs/design/prism/overview-desktop.jpg)
+![VITAL-X PRISM Overview with its conceptual intelligence core and synthetic replay.](docs/design/genesis/01-overview-daylight.jpg)
+
+[Explore the twelve-screen PRISM Genesis gallery](docs/design/genesis/README.md).
 
 > **Research use only.** Clinical validation is pending. Do not use VITAL-X for patient care.
 
@@ -22,7 +24,7 @@ At hour 48 of **Gradual deterioration**, a synthetic ICU stay, the recorded meas
 |---:|---:|---:|---|
 | **3.707%** | **1.113%** | **1.664%** | Verify the measurement |
 
-![The Lab plots 36 discrete sensor faults. The selected temperature under-read shows 1.113 percent risk against an original estimate of 3.707 percent.](docs/design/prism/landscape.jpg)
+![The Lab plots 36 discrete sensor faults. The selected temperature under-read shows 1.113 percent risk against an original estimate of 3.707 percent.](docs/design/genesis/09-fullscreen-universe.jpg)
 
 Each point scores one altered history at the selected hour. Its height gives the calibrated estimate. The dashed plane marks the threshold, and the diamond marks the original estimate. Select a point or use the 2D matrix to read the corresponding measurement and fault. [Reproduce this experiment](ROUND-1-DEMO.md)
 

@@ -74,10 +74,9 @@ function MonitorView({ tl }: { tl: Timeline }) {
 
   return (
     <div className="space-y-8">
-      <PatientPicker />
-      <SourceNotice tl={tl} />
-      <ReplayControls tl={tl} />
+      <div className="replay-command"><PatientPicker /><ReplayControls tl={tl}/></div>
       {i >= 0 && <PatientAtlas key={tl.patient_ref} tl={tl} i={i} v={vital} select={selectVital} />}
+      <SourceNotice tl={tl} />
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <section className="surface min-w-0 p-5 sm:p-6" aria-labelledby="risk-h">

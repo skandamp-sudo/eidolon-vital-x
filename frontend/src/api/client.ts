@@ -33,6 +33,29 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return r.json() as Promise<T>
 }
 
+// Compare aggregate JSON independently of object key order. No patient records enter the UI.
+function sameReport(a:unknown,b:unknown):boolean {
+  if(a===b)return true
+  if(!a || !b || typeof a!=='object' || typeof b!=='object' || Array.isArray(a)!==Array.isArray(b))return false
+  const left=a as Record<string,unknown>, right=b as Record<string,unknown>
+  return Object.keys(left).length===Object.keys(right).length &&
+    Object.keys(left).every(key=>Object.hasOwn(right,key) && sameReport(left[key],right[key]))
+}
+
+async function evidence(): Promise<EvidenceSummary> {
+  const live=await call<EvidenceSummary>('/api/evidence/summary')
+  if(live.test_evaluation!=='complete')return live
+  const {default:published}=await import('../../../experiments/equilibrium/heldout.json')
+  const verified=Object.values(published.models).every(expected=>{
+    const m=live.models.find(row=>row.model_id===expected.model_id)
+    return m?.policy?.threshold===expected.threshold && m.provenance?.artifact_sha256===expected.artifact_sha256 &&
+      sameReport(m.test,expected)
+  })
+  if(!verified || live.protocol.sha256!=='38e745b190b87bee586fd00d5f91ca32362c01db9366d9f2a5a9ccbcee00b0cf')
+    throw new ApiError(409,'Evaluation records could not be verified against the frozen joint report and protocol.')
+  return live
+}
+
 const q = (o: Record<string, string | number>) =>
   new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString()
 
@@ -42,7 +65,7 @@ export const api = {
   health: () => call<{ status: string }>('/api/health'),
   model: () => call<ActiveModel>('/api/core/model'),
   dataset: () => call<DatasetSummary>('/api/dataset/summary'),
-  evidence: () => call<EvidenceSummary>('/api/evidence/summary'),
+  evidence,
   guard: () => call<GuardConfig>('/api/guard/config'),
   patients: () => call<PatientList>('/api/monitor/patients'),
   timeline: (model_id: string, patient_ref: string) =>
