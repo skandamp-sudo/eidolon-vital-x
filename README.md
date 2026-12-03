@@ -4,7 +4,9 @@
 
 An ICU monitor reports one temperature. What happens to a sepsis alert if that reading is wrong? VITAL-X replays a patient's history hour by hour, changes one measurement on a copy, and runs the same calibrated model again. The two predictions show whether the alert depends on that measurement.
 
-[Three-minute demo](ROUND-1-DEMO.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation protocol](docs/EVALUATION_PROTOCOL.md)
+[Three-minute judge walkthrough](ROUND-1-DEMO.md) · [Engineering verification](docs/design/TRANSCENDENCE.md) · [Architecture](docs/ARCHITECTURE.md) · [Evaluation protocol](docs/EVALUATION_PROTOCOL.md)
+
+![Overview of the local research console with the six recorded signal channels for synthetic case SYN-002.](docs/design/screenshots/transcendence-overview.png)
 
 > **Research use only.** Clinical validation is pending. Do not use VITAL-X for patient care.
 
@@ -16,22 +18,20 @@ At hour 48 of **Gradual deterioration**, a synthetic ICU stay, the recorded meas
 |---:|---:|---:|---|
 | **3.707%** | **1.113%** | **1.664%** | Verify the measurement |
 
-<p align="center">
-  <img src="docs/design/screenshots/after-monitor-1440.png" width="680" alt="Monitor replay of the synthetic Gradual deterioration case. The risk curve rises above the threshold late in the stay, with six vital-sign traces below.">
-</p>
+![The Lab plots 36 discrete sensor faults. The selected temperature under-read shows 1.113 percent risk against an original estimate of 3.707 percent.](docs/design/screenshots/transcendence-landscape.png)
 
-*Monitor shows the original hour-48 estimate rounded to 3.71%. Lab tests the same hour against a single fault or a panel of 36 scenarios.* [Explore the recorded demo](ROUND-1-DEMO.md) · [View the Lab screenshot](docs/design/screenshots/after-lab-1440.png)
+Each point scores one altered history at the selected hour. Its height gives the calibrated estimate. The dashed plane marks the threshold, and the diamond marks the original estimate. Select a point or use the 2D matrix to read the corresponding measurement and fault. [Reproduce this experiment](ROUND-1-DEMO.md)
 
 ## Follow an estimate through the app
 
 | Workspace | What you can do |
 |---|---|
-| **Overview** | Check model availability and choose a synthetic demonstration case. |
-| **Monitor** | Scrub through a stay to see the risk estimate beside the six vital signs available at each hour. |
-| **Guard** | Inspect missing, stale or repeated readings. A flag identifies a pattern worth checking. |
-| **Core** | Inspect the active model, its calibration and the origin of its alert threshold. |
-| **Lab** | Simulate a dropout, stuck reading, scale error, drift or spike. See which faults move the estimate across the threshold. |
-| **Evidence** | Trace a reported result to its dataset, patient partition and evaluation method. |
+| **Overview** | Check the API and model, select a recorded signal or hour, and enter the guided Judge Experience. |
+| **Monitor** | Rotate an illustrative anatomical atlas. Select a vital sign to inspect its recorded value, missingness and history across two hours. |
+| **Guard** | Select a channel and hour in the integrity heatmap. Compare signals and inspect the observation that triggered a flag. |
+| **Core** | Follow six steps from recorded measurements through causal processing, boosted trees, isotonic calibration and stability analysis. |
+| **Lab** | Apply one fault, inspect the 36-scenario landscape or play it through time. A synchronized numeric matrix provides keyboard access to every result. |
+| **Evidence** | Compare training-fold results, inspect partitioning and provenance, and see which figures await held-out evaluation. |
 
 ## What has been measured?
 
@@ -50,12 +50,11 @@ The verified Round 1 demo uses Python 3.12, uv, Node.js 22.12+ and npm on CPU. M
 
 **On the prepared demo machine**, follow the two-terminal startup instructions and open the production preview at `http://127.0.0.1:4173`. [Demo runbook](ROUND-1-DEMO.md)
 
-**For a fresh checkout**, the reference demo revision is [`22c6bd1`](https://github.com/skandamp-sudo/eidolon-vital-x/tree/22c6bd1d461b1db23ad3918f0e060b59e439c656). The later `e85b410` snapshot has a TypeScript build failure in the contributed RiskStatus starter. To reproduce the reference environment in a separate folder:
+**For a fresh checkout**, install the pinned project dependencies. A fresh clone can build and run fixture-based checks. Loading the demonstration model requires the local artifacts described in the runbook.
 
 ```sh
 git clone https://github.com/skandamp-sudo/eidolon-vital-x.git vital-x-demo
 cd vital-x-demo
-git switch --detach 22c6bd1d461b1db23ad3918f0e060b59e439c656
 (cd backend && uv sync --frozen)
 (cd frontend && npm ci)
 ```

@@ -58,11 +58,12 @@ function describe(s: { kind: FaultKind; params: Params; measurement: string }): 
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
 
-export function LabWorkspace({ presentation }: { presentation?: 'signature' | 'universe' }) {
-  return <LabConsole key={presentation ?? 'standalone'} presentation={presentation}/>
+type LabProps = { presentation?: 'signature' | 'universe'; paused?: boolean }
+export function LabWorkspace(props: LabProps) {
+  return <LabConsole key={props.presentation ?? 'standalone'} {...props}/>
 }
 
-function LabConsole({ presentation }: { presentation?: 'signature' | 'universe' }) {
+function LabConsole({ presentation, paused = false }: LabProps) {
   const { tl, fallback } = useTimeline()
   const { hour, selected, select, setHour } = useApp()
   const [mode, setMode] = useState<LabMode>(presentation ?? 'universe')
@@ -88,7 +89,7 @@ function LabConsole({ presentation }: { presentation?: 'signature' | 'universe' 
     {!tl ? fallback : preset ? <p role="status">Loading the synthetic experiment…</p> :
       mode==='signature' && tl.patient_ref==='SYN-002' ? <SignatureExperiment key={tl.model_id} tl={tl} reveal={()=>{setHour(48);setMode('universe')}} /> :
       mode==='designer' ? <Designer key={tl.patient_ref} tl={tl}/> :
-      <Suspense fallback={<Skeleton className="h-72"/>}><RiskUniverse key={tl.model_id+'@'+tl.patient_ref} tl={tl}/></Suspense>}
+      <Suspense fallback={<Skeleton className="h-72"/>}><RiskUniverse key={tl.model_id+'@'+tl.patient_ref} tl={tl} paused={paused}/></Suspense>}
   </div>
 }
 

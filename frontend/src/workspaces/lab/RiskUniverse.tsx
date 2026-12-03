@@ -26,7 +26,7 @@ function preferredView(): View {
   return defaultView
 }
 
-export default function RiskUniverse({ tl }: { tl: Timeline }) {
+export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; paused?: boolean }) {
   const { hour,setHour }=useApp()
   const [view,setView]=useState<View>(preferredView)
   const [retry,setRetry]=useState(0)
@@ -39,7 +39,9 @@ export default function RiskUniverse({ tl }: { tl: Timeline }) {
   const index=tl.hours.indexOf(hour)
   const load = response?.hour===hour ? response.load : null
   const frame=load?.state==='ready' ? load.data : null
+  if(paused && play)setPlay(false)
   useEffect(()=>{
+    if(paused)return
     const hit=cache.current.get(hour)
     if(hit){ setResponse({hour,load:{state:'ready',data:hit}}); return }
     const controller=new AbortController()
@@ -48,6 +50,7 @@ export default function RiskUniverse({ tl }: { tl: Timeline }) {
     const delay=setTimeout(async()=>{
       try{
         const panel=await api.scenarios(hour,controller.signal)
+        if(controller.signal.aborted)return
         const scenarios=panel.scenarios.map(({measurement,kind,params})=>({measurement,kind,params}))
         const report=await api.stability(tl.model_id,tl.patient_ref,hour,scenarios,controller.signal)
         if(controller.signal.aborted)return
@@ -62,9 +65,9 @@ export default function RiskUniverse({ tl }: { tl: Timeline }) {
       }
     },230)
     return ()=>{clearTimeout(delay);controller.abort()}
-  },[tl.model_id,tl.patient_ref,hour,retry])
+  },[tl.model_id,tl.patient_ref,hour,retry,paused])
   useEffect(()=>{
-    if(!play || !frame || index<0)return
+    if(paused || !play || !frame || index<0)return
     if(index>=tl.hours.length-1)return
     // Progress only after the current frame has finished scoring.
     const timer=setTimeout(()=>{
@@ -72,7 +75,7 @@ export default function RiskUniverse({ tl }: { tl: Timeline }) {
       setHour(tl.hours[index+1])
     },1300/Number(speed))
     return ()=>clearTimeout(timer)
-  },[index,play,frame,speed,setHour,tl.hours])
+  },[index,play,frame,speed,setHour,tl.hours,paused])
 
   const s=frame?.scenarios.find(s=>s.measurement===choice.measurement && faultLabel(s)===choice.fault) ?? frame?.scenarios[0]
   const choose=(s:Scenario)=>setChoice({measurement:s.measurement,fault:faultLabel(s)})

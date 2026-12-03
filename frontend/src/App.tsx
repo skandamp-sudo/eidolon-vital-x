@@ -3,11 +3,6 @@ import { Dot, Icon, Pill } from './components/ui/kit'
 import { AppStateProvider } from './state/AppState'
 import { useApp } from './state/context'
 import { ROUTES, type Route } from './state/load'
-
-
-
-
-
 import { OverviewWorkspace } from './workspaces/overview/OverviewWorkspace'
 
 const JudgeExperience = lazy(() => import('./workspaces/judge/JudgeExperience'))

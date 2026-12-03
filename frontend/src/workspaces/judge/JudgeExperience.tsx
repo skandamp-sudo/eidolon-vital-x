@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { api } from '../../api/client'
 import type { EvidenceSummary, Timeline } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
@@ -82,6 +82,8 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
   const [dataset,reloadDataset]=useLoad(api.dataset)
   const dialog=useRef<HTMLDialogElement>(null)
   const scene=useRef<HTMLDivElement>(null)
+  const pauseButton=useRef<HTMLButtonElement>(null)
+  const pausePosition=useRef<{scroll:number; focus:HTMLElement|null}|null>(null)
   const didFullscreen=useRef(false)
   const current=STAGES[stage]
   const historical=app.patients.state==='ready'?app.patients.data.historical[0]:undefined
@@ -99,11 +101,27 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
     }
   },[])
   useEffect(()=>{scene.current?.scrollTo(0,0)},[stage])
+  useLayoutEffect(()=>{
+    if(paused || !pausePosition.current)return
+    pausePosition.current.focus?.focus({preventScroll:true})
+    if(scene.current)scene.current.scrollTop=pausePosition.current.scroll
+    pausePosition.current=null
+  },[paused])
+  const togglePause=()=>{
+    if(!paused){
+      const active=document.activeElement
+      pausePosition.current={scroll:scene.current?.scrollTop ?? 0,focus:active instanceof HTMLElement && dialog.current?.contains(active) ? active : pauseButton.current}
+      pauseButton.current?.focus({preventScroll:true})
+    }
+    setPaused(!paused)
+  }
   const advance=(by:number)=>setStage(s=>Math.max(0,Math.min(STAGES.length-1,s+by)))
   const retry=()=>{app.reloadAll();reloadEvidence();reloadDataset()}
   const openWorkspace=()=>{
     if((stage===3 || stage===4) && historical) app.select(historical.patient_ref)
-    app.go(current.workspace);onClose()
+    if(stage===5){window.location.hash='/lab/signature';window.scrollTo(0,0)}
+    else app.go(current.workspace)
+    onClose()
   }
   const toggleFullscreen=async()=>{
     try {
@@ -112,23 +130,29 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
       setFullError('')
     } catch {setFullError('Browser fullscreen is unavailable. The presentation still fills this window.')}
   }
-  return <dialog className="judge-dialog" ref={dialog} aria-label="Judge experience" onCancel={e=>{e.preventDefault();onClose()}}
-    onKeyDown={e=>{
-      if(e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.target instanceof HTMLTextAreaElement || (e.target instanceof Element && e.target.closest('[role="radiogroup"],[role="slider"],[contenteditable="true"]'))) return
-      if(e.key==='p' || e.key==='P'){e.preventDefault();setPaused(p=>!p);return}
-      if(!paused && ['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advance(e.key==='ArrowRight'?1:-1)}
-    }}>
+  const handleShortcut=useEffectEvent((e:KeyboardEvent)=>{
+    if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.target instanceof HTMLTextAreaElement || (e.target instanceof HTMLInputElement && e.target.type!=='range') || (e.target instanceof Element && e.target.closest('[contenteditable="true"]'))) return
+    if(e.key==='p' || e.key==='P'){e.preventDefault();if(!e.repeat)togglePause();return}
+    if(e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || (e.target instanceof Element && e.target.closest('[role="radiogroup"],[role="slider"]'))) return
+    if(!paused && ['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advance(e.key==='ArrowRight'?1:-1)}
+  })
+  useEffect(()=>{
+    const onKey=(e:KeyboardEvent)=>handleShortcut(e)
+    document.addEventListener('keydown',onKey)
+    return ()=>document.removeEventListener('keydown',onKey)
+  },[])
+  return <dialog className="judge-dialog" ref={dialog} aria-label="Judge experience" onCancel={e=>{e.preventDefault();onClose()}}>
     <header className="judge-bar"><div><span className="judge-brand">VITAL-X</span><span className="research-label">Judge experience</span></div>
       <div>{document.fullscreenEnabled && <button type="button" onClick={()=>void toggleFullscreen()}>{fullscreen?'Window':'Fullscreen'}</button>}
-        <button type="button" aria-pressed={paused} onClick={()=>setPaused(!paused)}>{paused?'Resume':'Pause'}</button><button type="button" onClick={onClose}>Exit</button></div>
+        <button type="button" ref={pauseButton} aria-pressed={paused} onClick={togglePause}>{paused?'Resume':'Pause'}</button><button type="button" onClick={onClose}>Exit</button></div>
     </header>
     <div className="judge-scroll" ref={scene}>
       <div className="judge-content">
         <div className="judge-heading"><span className="judge-number">{String(stage+1).padStart(2,'0')}<small> / 09</small></span>
           <div><p className="research-label">{current.workspace} · guided presentation</p><h1>{current.title}</h1></div></div>
         {fullError && <p role="status" className="t-small mb-3">{fullError}</p>}
-        {paused ? <section className="judge-paused"><h2>Presentation paused</h2><Button onClick={()=>setPaused(false)}>Resume this stage</Button></section> :
-          <div className="judge-stage" key={stage}>
+        {paused && <section className="judge-paused"><h2>Presentation paused</h2><Button onClick={togglePause}>Resume this stage</Button></section>}
+          <div className="judge-stage" key={stage} hidden={paused}>
           <p className="judge-cue">{current.cue}</p>
           {(app.connection==='offline' || app.model.state==='error') && <div className="mb-3 flex flex-wrap items-center gap-3" role="status"><span>{app.connection==='offline'?'API offline':'Model unavailable'}</span><Button onClick={retry}>Retry connection</Button></div>}
           {stage===0 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Opening ev={ev}/>}</Reading>}
@@ -138,10 +162,10 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
           {(stage===3 || stage===4) && <Reading load={app.patients} retry={app.reloadAll}>{()=><Reading load={app.model} retry={app.reloadAll}>{m=>historical ?
             <HistoricalReplay key={m.model_id+historical.patient_ref} model={m.model_id} patientRef={historical.patient_ref} integrity={stage===4} index={replayIndex} setIndex={setReplayIndex}/> :
             <Notice tone="amber">Historical replay requires the prepared local calibration sample. You can continue to the synthetic experiment.</Notice>}</Reading>}</Reading>}
-          {(stage===5 || stage===6) && <Suspense fallback={<Loading>Opening the live laboratory…</Loading>}><Lab presentation={stage===5?'signature':'universe'}/></Suspense>}
+          {(stage===5 || stage===6) && <Suspense fallback={<Loading>Opening the live laboratory…</Loading>}><Lab presentation={stage===5?'signature':'universe'} paused={paused}/></Suspense>}
           {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. The demonstration uses engineering fault scenarios and retrospective data from two hospitals.</Notice></div></>}</Reading>}
           {stage===8 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Closing ev={ev}/>}</Reading>}
-          </div>}
+          </div>
       </div></div>
     <footer className="judge-controls"><div><Button disabled={paused || stage===0} onClick={()=>advance(-1)}>Previous</Button>
       <Button variant="primary" disabled={paused} onClick={()=>stage===8?onClose():advance(1)}>{stage===8?'Finish':'Next stage'}</Button></div>

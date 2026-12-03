@@ -2,6 +2,12 @@
 
 The state of the project for the next engineer or agent (including a future Codex takeover). Read this, then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md).
 
+## Operator checkpoint · 3 December 2026
+
+Open the local production preview at `http://127.0.0.1:4173` and choose **Judge experience**. The nine-stage sequence, three reproducible cases and exact restart commands are in [ROUND-1-DEMO.md](ROUND-1-DEMO.md). For the fastest demonstration, choose **Signature experiment**, apply the temperature under-read and explore the 36 faults. The **Fault designer** tab contains the original custom single-fault controls.
+
+The recovery branch `recovery/pre-transcendence` points to `834bfc9a28a03bdf2061ff1cd1e802eddfabb423`, including Kavana's move of the unfinished RiskStatus component. The visual release uses the same local model, backend and frozen protocols. Full checkpoint details, browser measurements and verification limits are in the [interface verification record](docs/design/TRANSCENDENCE.md).
+
 ## Team (locked roles)
 
 | Member | GitHub | Role |
@@ -25,7 +31,7 @@ Teammates' official-phase tasks are in `docs/collaboration/<NAME>/PHASE-n/`. **D
 
 The organizers' three **official competition phases** are tracked separately in [docs/collaboration/README.md](docs/collaboration/README.md).
 
-Teammate contribution reviews are in [docs/collaboration/INTEGRATION_LOG.md](docs/collaboration/INTEGRATION_LOG.md). As of 2026-12-03, PR #1 (Jeevan), PR #2 (Kavana) and PR #3 (Namratha) are merged into `main` but contain no working implementation, so they are not wired in. The team lead removed the three redundant top-level uploads and Jeevan’s two unchanged, unused starter copies after auditing main at `b1c4815`. All assigned Phase 1 deliverables await independent implementation. Start new branches from the cleaned main.
+Teammate contribution reviews are in [docs/collaboration/INTEGRATION_LOG.md](docs/collaboration/INTEGRATION_LOG.md). Main also contains PRs #4–6 and Kavana's subsequent move at `834bfc9`. Kavana's component and Jeevan's experimental features still contain implementation TODOs. The visual release makes Kavana's inactive starter compile while preserving her unfinished logic and the existing Monitor assessment. The tracked QA destination contains an initializer. The teammate-owned Phase 1 work remains subject to independent implementation and review.
 
 ## Code map
 
@@ -116,7 +122,7 @@ These are development numbers, not performance claims. Post-calibration metrics 
 2. Review the instability margin. At 0.019 it marks most assessments `verification_recommended` under the 36-fault panel. Any change must use development data only and happen before test is opened.
 3. Fault-panel magnitudes need a clinical or engineering source per fault (currently engineering choices, labelled as such).
 4. GUARD plausible ranges with cited sources (implausible, abrupt-change and drift detectors are off until then).
-5. Kavana's `RiskStatus` replaces the headline block in the Monitor "Assessment at hour N" panel; her `IntegrityTimeline` can replace the Guard matrix. Both slots are marked in code and use the existing `types.ts` contracts.
+5. Kavana's `RiskStatus` replaces the headline block in the Monitor "Assessment at hour N" panel; her future `IntegrityTimeline` integration must preserve channel/hour selection and linked Guard inspection. Both slots are marked in code and use the existing `types.ts` contracts.
 6. Consider enabling branch protection on `main` (operator decision).
 7. Safari/WebKit smoke test of the redesign (not yet done).
 
@@ -145,5 +151,4 @@ This shows the pipeline runs end to end on real data. **It is not a performance 
 
 **Before release:** cross-check every destination against the repository (and flag any file that already exists as an ownership conflict); place the starters in a clean worktree and run the build and tests, recording the *measured* starter result (expected failures included); extract each ZIP to a temp folder and check for the expected files, empty files, `.git`, `.env`, datasets, models, binaries, patient IDs and secrets; write `docs/collaboration/DISTRIBUTION-REPORT.md`. Never tell anyone to upload the whole repository, a ZIP or the distribution folder.
 
-Current release: **r4**, built from 6eb86f9; see [docs/collaboration/DISTRIBUTION-REPORT.md](docs/collaboration/DISTRIBUTION-REPORT.md).
-
+Current distribution uses **Kavana r5** (source `579c6af`) and **Jeevan and Namratha r4**. Redistribute the Kavana archive. The [distribution report](docs/collaboration/DISTRIBUTION-REPORT.md) records ZIP hashes and measured starter checks.
