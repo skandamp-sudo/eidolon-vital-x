@@ -35,7 +35,7 @@ vec3 norm=vec3(c*n.x+s*n.z,n.y,-s*n.x+c*n.z);
 light=clamp(.38+.55*dot(norm,normalize(vec3(-.55,-.55,.75))),.08,1.);
 gl_Position=vec4(q.x*zoom/175.,-(q.y-133.)*zoom/149.,-q.z/120.,1.);}`
 const fragment=`precision mediump float; varying float light; uniform float wire;
-void main(){vec3 base=mix(vec3(.10,.26,.33),vec3(.72,.88,.86),light);gl_FragColor=vec4(mix(base,vec3(.19,.40,.43),wire*.38),1.);}`
+void main(){vec3 base=mix(vec3(.20,.13,.29),vec3(.83,.80,.76),light);base+=vec3(.04,.15,.11)*sin(light*3.14159);gl_FragColor=vec4(mix(base,vec3(.43,.32,.52),wire*.30),1.);}`
 
 export default function AnatomyMesh({angle,zoom,onUnavailable}:{angle:number;zoom:number;onUnavailable:()=>void}){
   const ref=useRef<HTMLCanvasElement>(null)

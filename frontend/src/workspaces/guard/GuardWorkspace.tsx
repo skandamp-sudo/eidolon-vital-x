@@ -155,7 +155,7 @@ function IntegrityMatrix({ tl, hour, onHour, channel, onChannel }: { tl: Timelin
         aria-label={`Integrity flags for six vital signs over ${n} hours. The table "Across the whole stay" gives the same counts.`}>
         <defs><pattern id={stripeId} width="4" height="4" patternUnits="userSpaceOnUse">
           <rect width="4" height="4" fill="var(--amber-wash)" />
-          <path d="M-1 1L1 -1 M0 4L4 0 M3 5L5 3" stroke="var(--amber-ink)" strokeWidth="1.7"/>
+          <path d="M-1 1L1 -1 M0 4L4 0 M3 5L5 3" stroke="var(--coral-ink)" strokeWidth="1.7"/>
         </pattern></defs>
         {VITALS.map((v, r) => (
           <g key={v}>
@@ -185,7 +185,7 @@ function MatrixLegend() {
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-ink-muted">
       <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-[var(--missing)] opacity-60" />Not recorded</li>
       <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm bg-amber-mark" />Stale / other flag</li>
-      <li className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm" style={{background:'repeating-linear-gradient(135deg,var(--amber-ink) 0 2px,var(--amber-wash) 2px 4px)'}}/>Frozen</li>
+      <li className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm" style={{background:'repeating-linear-gradient(135deg,var(--coral-ink) 0 2px,var(--amber-wash) 2px 4px)'}}/>Frozen</li>
       <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded-sm border-2 border-ink" />Selected hour</li>
     </ul>
   )

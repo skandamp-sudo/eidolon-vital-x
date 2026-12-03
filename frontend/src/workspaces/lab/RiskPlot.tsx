@@ -8,7 +8,8 @@ import { crossing, faultLabel } from './scenarioView'
 type Props = {
   scenarios: Scenario[]; report: StabilityReport; selected: Scenario; choose: (s: Scenario) => void
 }
-const INITIAL = -0.66
+const FAMILY_INK: Record<string,string> = {Dropout:'var(--orchid-ink)', Stuck:'var(--peach-ink)', 'Under-read':'var(--turquoise-ink)', 'Over-read':'var(--rose-ink)', Drift:'var(--teal-mark)', Spike:'var(--coral-ink)'}
+const INITIAL = -0.73
 const FAULT_ABBREV: Record<string,string> = {Dropout:'Drop', Stuck:'Stuck','Under-read':'−15%','Over-read':'+15%',Drift:'Drift',Spike:'Spike'}
 
 export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
@@ -46,7 +47,7 @@ export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
       <polygon points={pts(floor.map(([x,y])=>[x,y,0]))} fill="var(--surface)" stroke="var(--line-strong)" />
       {measures.map((m,x)=><polyline key={m} points={pts([[x,-.4,0],[x,faults.length-.6,0]])} stroke="var(--line)" />)}
       {faults.map((f,y)=><polyline key={f} points={pts([[-.4,y,0],[measures.length-.6,y,0]])} stroke="var(--line)" />)}
-      <polygon points={pts(floor.map(([x,y])=>[x,y,report.threshold]))} fill="var(--alert)" fillOpacity=".08" stroke="var(--alert)" strokeWidth="1.2" strokeDasharray="5 4" />
+      <polygon points={pts(floor.map(([x,y])=>[x,y,report.threshold]))} fill="var(--alert)" fillOpacity=".13" stroke="var(--alert)" strokeWidth="1.2" strokeDasharray="5 4" />
       {report.baseline_risk!=null && <g><polyline points={pts([[backX,backY,0],[backX,backY,report.baseline_risk]])} stroke="var(--ink)" strokeDasharray="2 3"/><rect x={reference.x-4} y={reference.y-4} width="8" height="8" transform={`rotate(45 ${reference.x} ${reference.y})`} fill="var(--ink)"/><text x={reference.x} y={reference.y-12} textAnchor="middle">Original {pct(report.baseline_risk)}</text></g>}
       <polyline points={pts([[...leftCorner,0],[...leftCorner,max]])} stroke="var(--line-strong)" fill="none"/>
       {[0, 0.5, 1].map(fraction=>{
@@ -56,11 +57,13 @@ export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
       {nodes.map(({s,base,top,v})=>{
         if(v==null)return null
         const active=s.id===selected.id
-        const c=crossing(v,report)===true?'var(--amber-mark)':'var(--teal-mark)'
+        const crossed=crossing(v,report) === true
+        const c=FAMILY_INK[faultLabel(s)]
         return <g key={s.id} data-scenario={s.id} onClick={()=>choose(s)} style={{cursor:'pointer'}} aria-hidden="true">
           <title>{s.measurement} · {faultLabel(s)} · {pct(v,3)}</title>
           <line x1={base.x} y1={base.y} x2={top.x} y2={top.y} stroke={c} strokeOpacity={active ? .9 : .52} strokeWidth={active?4:2.5}/>
           <circle cx={top.x} cy={top.y} r={active?6:4.5} fill={c} stroke="var(--surface)" strokeWidth="1.5"/>
+          {crossed && <path d={`M${top.x-5} ${top.y-8}l5 -4 5 4`} stroke="var(--ink)" strokeWidth="2" fill="none"/>}
           {active && <circle cx={top.x} cy={top.y} r="10" fill="none" stroke="var(--ink)" strokeWidth="1.5"/>}
           <circle cx={top.x} cy={top.y} r="9" fill="transparent"/>
         </g>
@@ -68,6 +71,7 @@ export function SpatialPlot({ scenarios, report, selected, choose }: Props) {
       {measures.map((m,x)=>{const p=project(x,frontY,0);return <text key={m} x={p.x} y={p.y+12} textAnchor="middle">{m}</text>})}
       {faults.map((f,y)=>{const p=project(frontX,y,0);return <text key={f} x={p.x+(frontX<0?-7:7)} y={p.y+3} textAnchor={frontX<0?'end':'start'}>{FAULT_ABBREV[f] ?? f}</text>})}
     </svg>
+    <div className="vx-families">{faults.map(f=><span key={f}><i style={{background:FAMILY_INK[f]}}/>{f}</span>)}<span>⌃ Threshold crossing</span></div>
     <div className="vx-controls vx-camera" aria-label="Camera">
       <Button label="Orbit left" onClick={()=>setAngle(a=>a-.24)}>↶ Orbit</Button><Button label="Orbit right" onClick={()=>setAngle(a=>a+.24)}>Orbit ↷</Button>
       <Button label="Zoom out" disabled={zoom<=.8} onClick={()=>setZoom(z=>Math.max(.8,z-.1))}>−</Button><Button label="Zoom in" disabled={zoom>=1.2} onClick={()=>setZoom(z=>Math.min(1.2,z+.1))}>+</Button>

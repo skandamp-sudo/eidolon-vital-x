@@ -2,6 +2,18 @@
 
 The state of the project for the next engineer or agent (including a future Codex takeover). Read this, then [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/RESEARCH_PROTOCOL.md](docs/RESEARCH_PROTOCOL.md).
 
+## PRISM operator checkpoint · 3 December 2026
+
+Open the [local production preview](http://127.0.0.1:4173). From Overview, select **Signature experiment**, then **Apply temperature under-read**. The last observed temperature in the fault window was at hour 45. It changes from 38.40 °C to 32.64 °C. Both hour-48 temperature fields are missing. The frozen model’s hour-48 risk moves from 3.707% to 1.113%, crossing the 1.664% threshold. **Explore all 36 faults** opens the panel. Select a point or a matrix cell to inspect its returned prediction and paired measurements. **Repeat experiment** issues a fresh request. **Skip reveal** and reduced motion show the returned result immediately.
+
+For a guided presentation, choose **Judge experience**. Left and right arrows navigate, **P** pauses and **Escape** exits. The [offline presentation](docs/submission/presentation.html) contains 12 slides. The [original Overview](docs/design/prism/overview-before.jpg), [updated Overview](docs/design/prism/overview-after.jpg), [desktop view](docs/design/prism/overview-desktop.jpg), [dark theme](docs/design/prism/overview-dark.jpg), [signature](docs/design/prism/signature.jpg) and [landscape](docs/design/prism/landscape.jpg) are captured from the local application.
+
+The conceptual core communicates application state. The patient atlas is illustrative. The signal traces, risk scores and threshold crossings use returned values. PRISM changes the interface only. The frozen model, original policy and recorded scientific comparisons at checkpoint `d3e91bb` retain their original provenance. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md)
+
+**Release verification.** The backend regression suite passed 129 tests with six warnings. Frontend lint, TypeScript and the production build passed. Chrome exercised all six workspaces, the 36-scenario response, hour navigation, both themes, reduced motion, retry after an API error, and the 2D fallback with WebGL disabled. The nine-stage walkthrough was exercised at widths of 375, 768, 1280 and 1440 pixels in both themes. Pause retained the selected hour and fault and stopped Lab requests. Normal-flow browser checks recorded zero console errors or CSP violations.
+
+Across five fresh Chrome contexts on the prepared Mac, median navigation to an available Overview prediction took **280 ms**. With reduced motion or an operator skip, median click to signature verdict took **147 ms**, and median click to the 36-scenario detail panel took **754 ms**. These timings include local API and rendering work. Sustained GPU frame rate, Safari on this build, and readability under venue lighting remain unmeasured.
+
 ## Omega release
 
 Start with [FINAL-SUBMISSION.md](FINAL-SUBMISSION.md) and the [seven-minute operator walkthrough](JUDGE-WALKTHROUGH.md). Engineering checkpoint `39315f4` adds the 24-stay calibration comparison and the streamed request limit. Equilibrium completed the joint evaluation. The private ledger is sealed. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md) The local demo uses the same model and private calibration sample. See [reproduction instructions](REPRODUCIBILITY.md) and [security audit](SECURITY-AUDIT.md).

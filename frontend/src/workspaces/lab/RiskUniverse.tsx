@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../../api/client'
-import type { Scenario, StabilityReport, Timeline, Vital } from '../../api/types'
+import type { Perturbation, Scenario, StabilityReport, Timeline, Vital } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
 import { Button, LoadError, Segmented } from '../../components/ui/kit'
-import { NAMES, pct, UNITS } from '../../lib/format'
+import { NAMES, num, pct, UNITS } from '../../lib/format'
 import { useApp } from '../../state/context'
 import { errorOf, type Load } from '../../state/load'
 import { ScenarioMatrix, SpatialPlot } from './RiskPlot'
@@ -24,6 +24,30 @@ function preferredView(): View {
     } catch { defaultView='matrix' }
   }
   return defaultView
+}
+
+function MeasurementComparison({tl, hour, scenario, paused}: {tl: Timeline; hour: number; scenario: Scenario; paused: boolean}) {
+  const [load,setLoad] = useState<Load<Perturbation>>({state:'loading'})
+  useEffect(()=>{
+    if (paused) return
+    const controller = new AbortController()
+    const {measurement,kind,params} = scenario
+    api.perturb(tl.model_id, tl.patient_ref, hour, {measurement,kind,params}, controller.signal).then(data=>{
+      if (controller.signal.aborted) return
+      if (data.scenario_id !== scenario.id || data.patient_ref !== tl.patient_ref || data.hour !== hour || data.model_id !== tl.model_id) throw Error('Measurement comparison context changed')
+      setLoad({state:'ready',data})
+    }).catch(e=>{if(!controller.signal.aborted)setLoad(errorOf(e))})
+    return ()=>controller.abort()
+  },[tl.model_id,tl.patient_ref,hour,scenario,paused])
+  if (load.state !== 'ready') return <p className="t-small">{load.state === 'loading' ? 'Loading measurement comparison…' : 'Measurement comparison unavailable.'}</p>
+  const data = load.data
+  const row = data.hours.indexOf(hour)
+  const changed = data.hours.reduce((last, h, i) =>
+    h >= scenario.params.start_hour && h <= hour && data.baseline_values[i] !== data.perturbed_values[i] ? i : last, -1)
+  return <div className="vx-pair t-small"><b>{scenario.measurement} at hour {hour}</b> ({UNITS[scenario.measurement]})
+    <div>Recorded {num(data.baseline_values[row],2)} · Perturbed {num(data.perturbed_values[row],2)}</div>
+    {changed >= 0 && changed !== row && <div>Last change at hour {data.hours[changed]}: {num(data.baseline_values[changed],2)} → {num(data.perturbed_values[changed],2)} {UNITS[scenario.measurement]}.</div>}
+  </div>
 }
 
 export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; paused?: boolean }) {
@@ -116,6 +140,7 @@ export default function RiskUniverse({ tl, paused = false }: { tl: Timeline; pau
         <label className="t-small mt-2 block">Measurement <select className="mt-1 block w-full rounded border border-line bg-surface p-2 text-ink" value={s.measurement} onChange={e=>setChoice({...choice,measurement:e.target.value})}>{[...new Set(frame.scenarios.map(s=>s.measurement))].map(v=><option key={v} value={v}>{NAMES[v] ?? v}</option>)}</select></label>
         <label className="t-small mt-2 block">Fault <select className="mt-1 block w-full rounded border border-line bg-surface p-2 text-ink" value={faultLabel(s)} onChange={e=>setChoice({...choice,fault:e.target.value})}>{[...new Set(frame.scenarios.map(faultLabel))].map(v=><option key={v}>{v}</option>)}</select></label>
         <dl className="vx-stats"><div><dt>Scenario risk</dt><dd>{pct(value,3)}</dd></div><div><dt>Original risk</dt><dd>{pct(report.baseline_risk,3)}</dd></div></dl>
+        <MeasurementComparison key={hour+':'+s.id} tl={tl} hour={hour} scenario={s} paused={paused}/>
         <p className="t-small">{s.rationale}.</p>
         <p className="t-small mt-2">{crosses==null ? 'Threshold comparison unavailable at reported precision.' : crosses ? 'This fault changes the alert decision.' : 'The alert decision holds for this fault.'}</p>
         <hr className="my-3 border-line"/>

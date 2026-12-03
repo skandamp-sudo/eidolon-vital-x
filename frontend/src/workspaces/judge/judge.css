@@ -20,3 +20,13 @@
 .judge-hour{font-size:.87rem;border-top:1px solid var(--line);padding-top:8px}.judge-hour input{flex:1;min-width:50px}
 .judge-controls{border-top:1px solid var(--line)}.judge-keys{font-size:.82rem;color:var(--ink-muted)}.judge-paused{padding:30px 0}
 @media(max-width:700px){.judge-opening{grid-template-columns:1fr;gap:22px}.judge-keys{display:none}.judge-splits{grid-template-columns:1fr}.judge-bar,.judge-controls{padding:8px 12px;gap:6px}.judge-bar>div{gap:5px}.judge-bar .research-label{display:none}.judge-bar button{padding:4px 9px}.judge-controls button{font-size:.8rem;padding:5px 9px}.judge-number small{display:block;margin-top:5px}}
+
+.judge-dialog[open]{background:linear-gradient(130deg,var(--canvas) 50%,color-mix(in srgb,var(--orchid-ink) 8%,var(--canvas)))}
+.judge-heading{border-color:var(--line);align-items:baseline}
+.judge-number{color:var(--orchid-ink)}
+.judge-opening{border:0;border-left:4px solid var(--teal-mark);border-radius:0;background:linear-gradient(100deg,var(--teal-wash),var(--surface))}
+.judge-heading h1{font-style:italic}
+.judge-stage .vx-universe-layout{grid-template-columns:minmax(0,1.8fr) minmax(210px,.8fr)}
+@media(max-width:850px){.judge-stage .vx-universe-layout{grid-template-columns:1fr}}
+.judge-brand i{font:600 .55em/1 ui-monospace,monospace;letter-spacing:.1em;color:var(--orchid-ink)}
+.judge-stage[data-workspace=lab] .judge-number{color:var(--peach-ink)}

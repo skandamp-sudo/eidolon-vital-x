@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { VITALS, type Timeline, type Vital } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
 import { NAMES, UNITS, num, pct } from '../../lib/format'
@@ -22,6 +22,20 @@ function FlatBody() {
 function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void;tl:Timeline;i:number}){
   const [flat,setFlat]=useState(false),[unavailable,setUnavailable]=useState(false)
   const [angle,setAngle]=useState(10),[zoom,setZoom]=useState(1)
+  const orbitFrame = useRef(0)
+  const stopOrbit = () => cancelAnimationFrame(orbitFrame.current)
+  useEffect(() => () => cancelAnimationFrame(orbitFrame.current), [])
+  function faceFront() {
+    stopOrbit()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setAngle(0); return }
+    const start = performance.now()
+    function advance(now:number) {
+      const t = Math.min(1, (now-start)/260)
+      setAngle(Math.round(angle*(1-t)**3))
+      if (t<1) orbitFrame.current=requestAnimationFrame(advance)
+    }
+    orbitFrame.current=requestAnimationFrame(advance)
+  }
   const fail=useCallback(()=>setUnavailable(true),[])
   const planar=flat||unavailable
   const drag=useRef<{x:number;a:number}|null>(null)
@@ -30,6 +44,7 @@ function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void
     <div className="atlas-caption"><span>Measurement locations</span><span>{planar?'Anterior · 2D':'Orbit · 3D'}</span></div>
     <div className="atlas-camera" onPointerDown={e=>{
       if(planar||e.target instanceof Element && e.target.closest('[data-pin]'))return
+      stopOrbit()
       e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,a:angle}
     }} onPointerMove={e=>{if(drag.current)setAngle(Math.round(((drag.current.a+(e.clientX-drag.current.x)*.8+540)%360)-180))}}
     onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
@@ -49,7 +64,7 @@ function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void
             aria-label={`Inspect ${NAMES[v]}, ${missing?'not recorded':num(tl.vitals[v][i],1)+' '+UNITS[v]}${warning?', '+alerts.map(f=>f.kind).join(', '):''}`}
             aria-pressed={picked} onClick={()=>select(v)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(v)}}}>
             <rect x={tx-29} y={ty-16} width="58" height="32" fill="transparent"/>
-            <path d={`M${px},${py} L${(px+edge)/2},${ty} H${edge}`} fill="none" stroke="currentColor" opacity={picked ? 0.95 : 0.57}/>
+            <path key={picked && !missing ? tl.hours[i] : v} className={picked && !missing ? "atlas-observed-path" : undefined} pathLength="1" d={`M${px},${py} L${(px+edge)/2},${ty} H${edge}`} fill="none" stroke="currentColor" opacity={picked ? 0.95 : 0.57}/>
             <circle cx={px} cy={py} r={picked?4:2.7} fill={missing?'#10232d':'currentColor'} stroke="currentColor"/>
             {picked && <circle key={tl.hours[i]} cx={px} cy={py} r="8" className="atlas-active-ring" fill="none" stroke="currentColor"/>}
             <rect strokeDasharray={missing?'3 2':undefined} x={tx-23} y={ty-10} width="46" height="20" rx="5" fill={picked?'#1d494d':'#162c37'} stroke="currentColor"/>
@@ -60,7 +75,8 @@ function BodyPlate({selected,select,tl,i}:{selected:Vital;select:(v:Vital)=>void
     </div>
     <div className="atlas-controls">
       {!planar && <>
-        <label>Rotate <input type="range" aria-label="Rotate anatomy" min="-180" max="180" value={angle} onChange={e=>setAngle(Number(e.target.value))}/></label>
+        <label>Rotate <input type="range" aria-label="Rotate anatomy" min="-180" max="180" value={angle} onChange={e=>{stopOrbit();setAngle(Number(e.target.value))}}/></label>
+        <button type="button" onClick={faceFront}>Front view</button>
         <label>Zoom <input type="range" aria-label="Zoom anatomy" min=".80" max="1.12" step=".01" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label>
       </>}
       {unavailable?<span>2D anatomical view</span>:<button type="button" onClick={()=>setFlat(!flat)}>{flat?'3D view':'2D view'}</button>}

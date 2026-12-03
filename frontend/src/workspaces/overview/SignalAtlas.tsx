@@ -28,12 +28,12 @@ export function SignalAtlas({ tl, hour, onHour }: { tl: Timeline; hour: number; 
           if(!k || vals[k-1]==null || tl.hours[k]-tl.hours[k-1]!==1) segments.push([])
           segments.at(-1)?.push(`${x(tl.hours[k])+shift},${floor-height(value)}`)
         })
-        const active=v===selected, color=active?'#64eed4':(i%2===0?'#70a9b8':'#6596c0')
+        const active=v===selected, color=['#6ee7b7','#c4b5fd','#fda4af','#5eead4','#fdba74','#f9a8d4'][i]
         return <g key={v}>
           <path d={`M${44+shift} ${floor} h266`} stroke="#34505b" />
           {segments.map((seg,k)=>{
             const left=seg[0].split(',')[0], right=seg.at(-1)!.split(',')[0]
-            return <g key={k}><polygon points={`${left},${floor} ${seg.join(' ')} ${right},${floor}`} fill={active?'#174f52':'#18383f'} fillOpacity=".84"/>
+            return <g key={k}><polygon points={`${left},${floor} ${seg.join(' ')} ${right},${floor}`} fill={color} fillOpacity={active ? .24 : .13}/>
               {seg.length===1 ? <circle cx={left} cy={seg[0].split(',')[1]} r="1.5" fill={color}/> : <polyline points={seg.join(' ')} fill="none" stroke={color} strokeWidth={active?2.2:1.35}/>}
             </g>
           })}

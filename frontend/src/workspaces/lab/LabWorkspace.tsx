@@ -87,7 +87,7 @@ function LabConsole({ presentation, paused = false }: LabProps) {
     </div>}
     {!presentation && mode !== 'signature' && <PatientPicker />}
     {!tl ? fallback : preset ? <p role="status">Loading the synthetic experiment…</p> :
-      mode==='signature' && tl.patient_ref==='SYN-002' ? <SignatureExperiment key={tl.model_id} tl={tl} reveal={()=>{setHour(48);setMode('universe')}} /> :
+      mode==='signature' && tl.patient_ref==='SYN-002' ? <SignatureExperiment paused={paused} key={tl.model_id} tl={tl} reveal={()=>{setHour(48);setMode('universe')}} /> :
       mode==='designer' ? <Designer key={tl.patient_ref} tl={tl}/> :
       <Suspense fallback={<Skeleton className="h-72"/>}><RiskUniverse key={tl.model_id+'@'+tl.patient_ref} tl={tl} paused={paused}/></Suspense>}
   </div>

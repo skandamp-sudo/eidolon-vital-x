@@ -1,3 +1,4 @@
+import { PrismCore } from '../../components/ui/PrismCore'
 import { SignalAtlas } from './SignalAtlas'
 import { api } from '../../api/client'
 import type { DatasetSummary, EvidenceSummary } from '../../api/types'
@@ -16,24 +17,26 @@ const NAV: { route: Route; title: string; body: string }[] = [
 ]
 
 export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => void; onExperiment: () => void }) {
-  const { model, patients, select, go, reloadAll, timeline, hour, setHour } = useApp()
+  const { model, patients, select, go, reloadAll, timeline, lastExperiment, hour, setHour } = useApp()
   const [evidence] = useLoad(api.evidence)
   const [dataset] = useLoad(api.dataset)
 
   const active = evidence.state === 'ready' ? activeOf(evidence.data) : null
   const tl = timeline?.state === 'ready' && model.state === 'ready' ? timeline.data : null
+  const reviewed = tl && lastExperiment?.model_id === tl.model_id && lastExperiment.patient_ref === tl.patient_ref && lastExperiment.hour === hour ? lastExperiment : null
   return (
     <div className="space-y-6">
       <section className="overview-lead">
         <div className="overview-story">
-          <span className="instrument-label"><span className="series-mark" /> Sepsis risk research</span>
-          <h1>Can we trust <br/>this estimate?</h1>
-          <p>Replay an ICU stay. Perturb a measurement. See whether the model still raises the same alert.</p>
+          <span className="instrument-label"><span className="series-mark" /> VITAL-X PRISM</span>
+          <h1>Can one sensor<br/> <em>change the alert?</em></h1>
+          <p>Replay a recorded ICU stay and change one measurement. Inspect what happens to the model’s sepsis risk estimate.</p>
           <div className="story-actions">{onJudge && <Button variant="primary" onClick={onJudge}><Icon name="play" className="h-4 w-4"/>Judge experience</Button>}
           <Button onClick={onExperiment}><Icon name="flask" className="h-4 w-4"/>Signature experiment</Button></div>
         </div>
-        {tl ? <SignalAtlas tl={tl} hour={hour} onHour={setHour}/> :
-          <div className="atlas"><span className="instrument-label">Patient signal atlas</span><p>{timeline?.state==='error' ? timeline.message : model.state==='error' ? 'Model unavailable' : 'Loading recorded signals…'}</p></div>}
+        <PrismCore phase={reviewed?.verdict === 'verification_recommended' ? 'review' : tl && tl.risk[tl.hours.indexOf(hour)] != null ? 'ready' : timeline?.state === 'loading' ? 'processing' : 'unavailable'}
+          status={reviewed ? 'Temperature experiment · '+reviewed.verdict.replaceAll('_',' ') : tl ? tl.risk[tl.hours.indexOf(hour)] != null ? 'Prediction returned' : 'Risk unavailable' : timeline?.state === 'loading' ? 'Loading replay' : 'Replay unavailable'}
+          detail={tl ? tl.patient_ref+' · '+tl.source+' · Hour '+hour : undefined}/>
       </section>
       {model.state === 'error' && <LoadError message={model.message} status={model.status} onRetry={reloadAll} />}
       <dl className="study-strip">
@@ -43,12 +46,8 @@ export function OverviewWorkspace({ onJudge, onExperiment }: { onJudge?: () => v
         <Metric label="Evaluation" value={evidence.state==='ready' ? (evidence.data.test_evaluation==='complete'?'Complete':'Pending') : '—'} note="Held-out partition"/>
       </dl>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <section className="experiment-entry">
-          <div className="experiment-glyph"><Icon name="flask" className="h-7 w-7"/></div>
-          <p className="instrument-label">Signature experiment · SYN-002</p>
-          <h2>The temperature under-read</h2><p>At ICU hour 48, reduce the recorded temperature by 15% from hour 43. Compare both predictions against the calibrated alert threshold.</p>
-          <Button onClick={onExperiment}>Open the experiment <Icon name="chevron" className="h-4 w-4"/></Button>
-        </section>
+        {tl ? <SignalAtlas tl={tl} hour={hour} onHour={setHour}/> :
+          <div className="atlas"><span className="instrument-label">Patient signal atlas</span><p>{timeline?.state==='error' ? timeline.message : model.state==='error' ? 'Model unavailable' : 'Loading recorded signals…'}</p></div>}
         <section className="surface p-5 sm:p-6" aria-labelledby="demo-h">
           <h2 id="demo-h" className="t-heading">Start with a demonstration case</h2>
           <p className="t-small mt-1">Generated cases, not real patients. Historical stays are in the patient drawer.</p>

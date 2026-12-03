@@ -180,7 +180,7 @@ function VitalPanel({ v, selected, tl, i, hour, hover, setHover, flags }: {
         </div>
       </div>
       <TimeChart compact title={`${NAMES[v]} by hour up to hour ${hour}`} hours={tl.hours} height={150}
-        lines={[{ key: v, label: NAMES[v], values: tl.vitals[v], color: 'var(--ink-muted)', width: 1.75 }]}
+        lines={[{ key: v, label: NAMES[v], values: tl.vitals[v], color: {HR:'var(--coral-ink)',Resp:'var(--orchid-ink)',O2Sat:'var(--turquoise-ink)',MAP:'var(--rose-ink)',SBP:'var(--peach-ink)',Temp:'var(--teal-mark)'}[v], width: 2 }]}
         revealTo={hour} cursor={hour} flags={flags} yFormat={(x) => x.toFixed(v === 'Temp' ? 1 : 0)}
         hoverHour={hover} onHoverHour={setHover} />
     </div>

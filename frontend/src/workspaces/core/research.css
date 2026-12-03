@@ -22,3 +22,13 @@
 .research-register {display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .research-register>div {background:var(--surface);padding:14px 18px}.research-register dt {color:var(--amber-ink)}.research-register dd {margin-top:.2em;line-height:1.45}
 @media(max-width:700px){.method-body,.research-figure{grid-template-columns:1fr}.method-body figure{min-height:160px;border-right:0;border-bottom:1px solid var(--line)}.method-diagram{max-width:240px}.method-stages{grid-template-columns:repeat(3,minmax(0,1fr))}.research-register{grid-template-columns:1fr}}
+
+.method-stages button{border-top:3px solid var(--stage-color,var(--line))}
+.method-body figure{color:var(--stage-color,var(--teal-ink))}
+.research-plate{border-inline:0;border-bottom:0;border-top:2px solid var(--line-strong);border-radius:0}
+.research-plate th[scope=row]{font-weight:580}
+.research-plate th,.research-plate td{padding:.5em .5em .5em 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.research-plate:has(#policy-comparison){border-top-color:var(--peach-ink)}
+.research-plate:has(#independent-results){border-top-color:var(--orchid-ink)}
+.coverage-ink{display:grid;gap:3px;max-width:7rem;font-variant-numeric:tabular-nums}
+.coverage-ink progress{width:100%;height:5px;accent-color:var(--orchid-ink)}

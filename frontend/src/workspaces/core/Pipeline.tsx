@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import type { EvidenceSummary } from '../../api/types'
 import { activeOf, FAMILY } from '../../lib/evidence'
 import { pct } from '../../lib/format'
@@ -40,12 +40,14 @@ export function Pipeline({ ev }: { ev: EvidenceSummary }) {
     ['Risk', 'Hourly sepsis risk', 'Compare the calibrated estimate to the experimental operating threshold. It was chosen on the calibration partition and is specific to this model.', 'Alert threshold', pct(active?.policy?.threshold)],
     ['Stability', 'Controlled sensor faults', 'Lab copies the history through the selected hour, perturbs a measurement and repeats prediction. The observed spread, threshold crossing and unscorable outcomes determine the verification verdict.', 'Instability margin', pct(active?.policy?.instability_delta)],
   ]
+  const colors = ['var(--turquoise-ink)','var(--teal-mark)','var(--orchid-ink)','var(--rose-ink)','var(--coral-ink)','var(--peach-ink)']
+  const stageStyle = (i:number) => ({'--stage-color': colors[i]} as CSSProperties)
   const step = stages[selected]
   return <section className="method-plate" aria-label="Interactive model pipeline">
-    <nav className="method-stages" aria-label="Inspect a pipeline stage">{stages.map(([title],i)=><button key={title} type="button" aria-pressed={selected===i} onClick={()=>setSelected(i)}>
+    <nav className="method-stages" aria-label="Inspect a pipeline stage">{stages.map(([title],i)=><button style={stageStyle(i)} key={title} type="button" aria-pressed={selected===i} onClick={()=>setSelected(i)}>
       <span>{String(i+1).padStart(2,'0')}</span>{title}
     </button>)}</nav>
-    <div className="method-body">
+    <div className="method-body" style={stageStyle(selected)}>
       <figure><MethodDiagram stage={selected} family={active?.family}/><figcaption>Conceptual diagram · {step[0]}</figcaption></figure>
       <div className="method-description" aria-live="polite"><p className="research-label">Pipeline / {String(selected+1).padStart(2,'0')}</p>
         <h2>{step[1]}</h2><p>{step[2]}</p><dl><dt>{step[3]}</dt><dd>{step[4]}</dd></dl>

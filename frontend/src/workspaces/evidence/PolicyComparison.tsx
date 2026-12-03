@@ -17,7 +17,7 @@ export function PolicyComparison() {
       <tbody>{(Object.keys(labels) as (keyof typeof labels)[]).map(key=>{
         const row=development.policies[key]
         return <tr key={key}><th className="py-2" scope="row">{labels[key]}</th><td>{row.requests}/{development.stays}</td>
-          <td>{pct(row.coverage.point,1)}</td><td>{row.missed}/{development.induced}</td><td>{pct(row.selective_error.point,2)}</td></tr>
+          <td><span className="coverage-ink">{pct(row.coverage.point,1)}<progress aria-label={labels[key]+' retained coverage'} value={row.coverage.point} max={1}/></span></td><td>{row.missed}/{development.induced}</td><td>{pct(row.selective_error.point,2)}</td></tr>
       })}</tbody></table></div>
     <p className="t-small">Review and coverage count stays. Retained error counts incorrect fault decisions among scorable decisions left automatic. A review request earns no accuracy credit. All rules preserve the recorded alert.</p>
   </section>

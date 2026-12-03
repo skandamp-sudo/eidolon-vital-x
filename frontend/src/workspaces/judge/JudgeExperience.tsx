@@ -143,7 +143,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
     return ()=>document.removeEventListener('keydown',onKey)
   },[])
   return <dialog className="judge-dialog" ref={dialog} aria-label="Judge experience" onCancel={e=>{e.preventDefault();onClose()}}>
-    <header className="judge-bar"><div><span className="judge-brand">VITAL-X</span><span className="research-label">Judge experience</span></div>
+    <header className="judge-bar"><div><span className="judge-brand">VITAL-X <i>PRISM</i></span><span className="research-label">Judge experience</span></div>
       <div>{document.fullscreenEnabled && <button type="button" onClick={()=>void toggleFullscreen()}>{fullscreen?'Window':'Fullscreen'}</button>}
         <button type="button" ref={pauseButton} aria-pressed={paused} onClick={togglePause}>{paused?'Resume':'Pause'}</button><button type="button" onClick={onClose}>Exit</button></div>
     </header>
@@ -153,7 +153,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
           <div><p className="research-label">{current.workspace} · guided presentation</p><h1>{current.title}</h1></div></div>
         {fullError && <p role="status" className="t-small mb-3">{fullError}</p>}
         {paused && <section className="judge-paused"><h2>Presentation paused</h2><Button onClick={togglePause}>Resume this stage</Button></section>}
-          <div className="judge-stage" key={stage} hidden={paused}>
+          <div className="judge-stage" data-workspace={STAGES[stage].workspace} key={stage} hidden={paused}>
           <p className="judge-cue">{current.cue}</p>
           {(app.connection==='offline' || app.model.state==='error') && <div className="mb-3 flex flex-wrap items-center gap-3" role="status"><span>{app.connection==='offline'?'API offline':'Model unavailable'}</span><Button onClick={retry}>Retry connection</Button></div>}
           {stage===0 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Opening ev={ev}/>}</Reading>}

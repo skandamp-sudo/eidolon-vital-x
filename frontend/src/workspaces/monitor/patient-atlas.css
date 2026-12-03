@@ -13,3 +13,7 @@
 .atlas-controls label{display:flex;align-items:center;gap:.35rem}
 .atlas-controls input{width:50px;accent-color:#7de0d0}
 .atlas-controls button{padding:.15rem .45rem;border:1px solid #6d8990;border-radius:.3rem;color:white}
+.patient-body-plate{background-color:#272135;background-image:radial-gradient(ellipse at 40% 35%,#56465b80,transparent 65%),linear-gradient(#8e799a24 1px,transparent 1px),linear-gradient(90deg,#8e799a24 1px,transparent 1px);background-size:100% 100%,30px 30px,30px 30px}
+.atlas-pin{color:#d0c3d9}.atlas-pin[data-picked=true]{color:#94ebcd}.atlas-pin[data-warning=true]{color:#ffce82}
+.atlas-observed-path{stroke-dasharray:1;animation:observed-path .34s ease-out}
+@keyframes observed-path{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

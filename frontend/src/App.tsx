@@ -134,13 +134,13 @@ function Wordmark({ compact = false }: { compact?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#104e52"/>
-        <path d="m5 9 8 16 6-12m-1-5 8 16m-1-16-4 8" stroke="#8aefdb" fill="none" strokeWidth="2.4" strokeLinecap="round"/>
+        <rect width="32" height="32" rx="8" fill="#30223e"/>
+        <path d="M4 8h5l7 13-3 5z" fill="#99e6c4"/><path d="m13 26 9-18h5L16 26z" fill="#c6b2f3"/><path d="m18 13 3-5 8 16h-5z" fill="#ffb69e"/>
       </svg>
       {compact ? <span className="sr-only">VITAL-X</span> : (
         <span className="leading-tight">
           <span className="block text-[1.24rem] font-bold tracking-[.06em]">VITAL-X</span>
-          <span className="block text-[0.75rem] text-ink-muted">Sensor reliability lab</span>
+          <span className="block text-[0.75rem] text-ink-muted">PRISM</span>
         </span>
       )}
     </span>

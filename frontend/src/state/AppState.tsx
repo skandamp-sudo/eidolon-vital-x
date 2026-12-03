@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api } from '../api/client'
-import type { ActiveModel, Timeline } from '../api/types'
+import type { ActiveModel, StabilityReport, Timeline } from '../api/types'
 import { AppCtx, type Ctx } from './context'
 import { errorOf, ROUTES, useLoad, type Load, type Route, type Theme } from './load'
 
@@ -45,6 +45,7 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [patients, reloadPatients] = useLoad(api.patients)
   const [chosen, setChosen] = useState<string | null>(null)
   const [loaded, setLoaded] = useState<{ ref: string; modelId: string; attempt: number; load: Load<Timeline> } | null>(null)
+  const [lastExperiment,setLastExperiment] = useState<StabilityReport | null>(null)
   const [hour, setHour] = useState(1)
 
   useEffect(() => {
@@ -77,8 +78,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     reloadAll: () => { reloadModel(); reloadPatients() },
     selected, select: setChosen,
     timeline: loaded && loaded.ref === selected && loaded.modelId === modelId && loaded.attempt === attempt ? loaded.load : selected && modelId ? { state: 'loading' } : null,
-    hour, setHour,
-  }), [route, theme, model, connection, patients, reloadModel, reloadPatients, selected, loaded, modelId, attempt, hour])
+    hour, setHour, lastExperiment, setLastExperiment,
+  }), [route, theme, model, connection, patients, reloadModel, reloadPatients, selected, loaded, modelId, attempt, hour, lastExperiment])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

@@ -204,3 +204,50 @@ input[type="range"] { accent-color: var(--teal); }
 .mobile-menu:open {position:fixed;inset:0;border:0;background:transparent;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;padding:0;color:var(--ink)}
 .mobile-menu::backdrop {background:rgb(0 0 0 / .28)}
 body:has(dialog:modal) {overflow:hidden}
+
+/* PRISM. Muted inks on porcelain for daylight use, brighter marks on aubergine. */
+:root {
+  --canvas:#f8f5ef; --surface:#fffdf9; --sunken:#f0ece5; --ink:#282434; --ink-muted:#605968;
+  --line:#dfd9d4; --line-strong:#b8aeb8; --teal-deep:#185340; --teal:#147759;
+  --teal-ink:#146447; --teal-mark:#117b5c; --teal-wash:#e0efe4; --alert:#a93653;
+  --orchid-ink:#7350a1; --coral-ink:#ab4059; --rose-ink:#a73e78; --peach-ink:#98552b;
+  --turquoise-ink:#197678; --amber-mark:#aa7310; --missing:#9b88ae;
+}
+[data-theme="dark"] {
+  --canvas:#191620; --surface:#25212e; --sunken:#302938; --ink:#fcf7ef; --ink-muted:#c8becd;
+  --line:#463d50; --line-strong:#736579; --teal:#69dbaf; --teal-ink:#8fe7c1;
+  --teal-mark:#56d6a2; --teal-deep:#cdf6df; --teal-wash:#213b32; --alert:#fb91a1;
+  --orchid-ink:#bc9efe; --coral-ink:#fb91a1; --rose-ink:#f490c8; --peach-ink:#fdba74;
+  --turquoise-ink:#2dd4bf; --amber-mark:#fbbf24; --missing:#b49dc8;
+}
+.research-rail {background:#211c31;border-color:#443b4f}
+.research-rail nav a,.research-rail .t-small,.research-rail button,.research-rail .text-ink-muted {color:#cfc3d7}
+.research-rail nav a:hover,.research-rail button:hover {background:#382e44}
+.research-rail a[aria-current="page"] {background:#40354e;color:#faf2ff;box-shadow:inset 3px 0 #a78bfa}
+.research-rail .rail-label {color:#baacc6}
+.overview-lead {border-radius:22px;background:var(--surface);box-shadow:0 12px 34px -26px #3c254c;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr)}
+.overview-story {padding:clamp(23px,3.4vw,54px)}
+.overview-story h1 {font-size:clamp(3.05rem,5.1vw,5.55rem);line-height:.99;margin:20px 0 16px}
+.overview-story h1 em {color:var(--teal-ink);font-weight:400}
+.prism-core {position:relative;overflow:hidden;isolation:isolate;display:grid;align-content:center;background:radial-gradient(ellipse at 65% 8%,#523f58 0,transparent 64%),linear-gradient(118deg,#263737,#292433 56%,#3b2936);color:#f4eee8;min-width:0;margin:0}
+.prism-core::before {content:"";position:absolute;inset:0;z-index:-1;opacity:.25;background-image:radial-gradient(#dad0c2 .65px,transparent .8px);background-size:12px 12px}
+.prism-core svg {width:100%;height:clamp(215px,21vw,325px);overflow:visible}
+.prism-orbits {color:#d6cbd1;opacity:.4;stroke-width:.7}
+.prism-shell {transform-origin:50% 50%;animation:prism-arrive .65s ease-out both}
+.prism-core[data-phase=processing] .prism-shell {animation:prism-work 1.2s ease-in-out infinite alternate}
+.prism-core[data-phase=unavailable] .prism-shell {filter:grayscale(.95);opacity:.48}
+.prism-core[data-phase=review] .prism-orbits {color:#fbbf24;opacity:1;stroke-width:1.6}
+.prism-core figcaption {display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0 clamp(16px,2.3vw,34px) 16px;padding-top:11px;border-top:1px solid #95899b66}
+.prism-key,.prism-core small {font:500 .66rem/1.5 ui-monospace,monospace;letter-spacing:.04em;color:#e0d5de}
+.prism-key {text-transform:uppercase}
+.prism-core figcaption strong {font-size:.78rem;grid-column:1;grid-row:2}
+.prism-core figcaption small {align-self:end;grid-column:2;grid-row:1/3}
+@keyframes prism-arrive {from {transform:translateY(7px) rotate(-5deg);opacity:.4}to {transform:none;opacity:1}}
+@keyframes prism-work {to {transform:rotate(7deg)}}
+.atlas {background:linear-gradient(115deg,#292438,#332b42);border-radius:17px}
+.atlas-header {color:#e0d3e4}.atlas .instrument-label {color:#a8edcc}
+.atlas-channels button {border-color:#84758f;color:#f0e5f1}
+.atlas-control {border-color:#63586e}
+.study-strip {background:var(--surface);border-radius:3px;padding-block:18px}
+.study-strip .t-figure {font-family:var(--font-display);font-weight:500}
+@media(max-width:760px){.overview-lead{grid-template-columns:1fr}.overview-story h1 br{display:initial}.prism-core svg{height:200px}.overview-story h1{font-size:clamp(2.8rem,8vw,3.9rem)}}
