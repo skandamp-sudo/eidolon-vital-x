@@ -41,6 +41,16 @@ def test_unknown_path_and_traversal_are_404(client):
     assert client.get("/api/dataset/raw/training_setA/p000001.psv").status_code == 404
 
 
+def test_streamed_request_has_same_size_limit(client):
+    from vitalx.api.security import MAX_BODY_BYTES
+
+    body = iter([b" " * MAX_BODY_BYTES, b" "])
+    response = client.post("/api/core/predict", content=body,
+                           headers={"Content-Type": "application/json"})
+    assert response.status_code == 413
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
 def test_internal_error_hides_details(client, monkeypatch, tmp_path):
     (tmp_path / "processed").mkdir()
     (tmp_path / "processed" / "dataset_summary.json").write_text("{not json")

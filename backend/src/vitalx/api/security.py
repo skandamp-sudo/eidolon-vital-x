@@ -14,11 +14,12 @@ from __future__ import annotations
 import logging
 import os
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.responses import Response
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 log = logging.getLogger("vitalx.api")
 
@@ -47,10 +48,31 @@ def allowed_origins() -> list[str]:
     return [o for o in origins if o and o != "*"]
 
 
+class _BodyLimit:
+    """Count bytes as consumed, including chunked requests without a declared length."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        size = 0
+
+        async def bounded_receive() -> Message:
+            nonlocal size
+            message = await receive()
+            size += len(message.get("body", b""))
+            if size > MAX_BODY_BYTES:
+                raise HTTPException(413, "request body too large")
+            return message
+
+        await self.app(scope, bounded_receive, send)
+
+
 class _Hardening(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         length = request.headers.get("content-length")
-        if length is not None and (not length.isdigit() or int(length) > MAX_BODY_BYTES):
+        if length is not None and (not length.isascii() or not length.isdecimal()
+                                   or len(length) > 20 or int(length) > MAX_BODY_BYTES):
             response: Response = JSONResponse({"detail": "request body too large"}, 413)
         else:
             try:
@@ -64,6 +86,7 @@ class _Hardening(BaseHTTPMiddleware):
 
 
 def install(app: FastAPI) -> None:
+    app.add_middleware(_BodyLimit)
     app.add_middleware(_Hardening)
     app.add_middleware(
         CORSMiddleware,

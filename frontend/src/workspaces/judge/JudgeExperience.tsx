@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
+import calibrationAudit from '../evidence/calibration-audit.json'
 import { api } from '../../api/client'
 import type { EvidenceSummary, Timeline } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
@@ -163,7 +164,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
             <HistoricalReplay key={m.model_id+historical.patient_ref} model={m.model_id} patientRef={historical.patient_ref} integrity={stage===4} index={replayIndex} setIndex={setReplayIndex}/> :
             <Notice tone="amber">Historical replay requires the prepared local calibration sample. You can continue to the synthetic experiment.</Notice>}</Reading>}</Reading>}
           {(stage===5 || stage===6) && <Suspense fallback={<Loading>Opening the live laboratory…</Loading>}><Lab presentation={stage===5?'signature':'universe'} paused={paused}/></Suspense>}
-          {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. The demonstration uses engineering fault scenarios and retrospective data from two hospitals.</Notice></div></>}</Reading>}
+          {stage===7 && <Reading load={evidence} retry={reloadEvidence}>{ev=><><StudyFigures ev={ev}/><div className="mt-3"><Notice tone="info">Held-out evaluation: {ev.test_evaluation}. Development AUROC {fixed(activeOf(ev)?.development?.cv_mean.auroc)}. On the 24 calibration demonstration stays, {calibrationAudit.crossings} of {calibrationAudit.scenarios} fault decisions crossed threshold. The policy requested verification for {calibrationAudit.requests} stays, leaving one automatic decision.</Notice></div></>}</Reading>}
           {stage===8 && <Reading load={evidence} retry={reloadEvidence}>{ev=><Closing ev={ev}/>}</Reading>}
           </div>
       </div></div>

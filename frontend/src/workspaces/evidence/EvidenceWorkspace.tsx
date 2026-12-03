@@ -1,3 +1,4 @@
+import { CalibrationAudit } from './CalibrationAudit'
 import { StudyFigures, FigureRegister } from './StudyFigures'
 import { api } from '../../api/client'
 import type { DatasetSummary, DryRun, EvidenceSummary } from '../../api/types'
@@ -17,6 +18,7 @@ export function EvidenceWorkspace() {
     <div className="space-y-10">
       <StudyFigures ev={ev} />
       <ProtocolStatus ev={ev} />
+      <CalibrationAudit />
       {dataset.state === 'ready' ? <><Provenance d={dataset.data} /><Partitions d={dataset.data} /></>
         : dataset.state === 'error' ? <Notice tone="amber" title="Dataset summary unavailable">{dataset.message}</Notice> : <Skeleton className="h-48" />}
       <Development ev={ev} />
