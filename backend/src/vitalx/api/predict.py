@@ -40,7 +40,14 @@ from vitalx.data.schema import EXPECTED_COLUMNS
 from vitalx.data.split import read_manifest
 from vitalx.guard.engine import GuardEngine
 from vitalx.lab import synthetic
-from vitalx.lab.faults import MAX_HISTORY_HOURS, apply_fault, scenario_id, validate
+from vitalx.lab.faults import (
+    MAX_HISTORY_HOURS,
+    PARAM_BOUNDS,
+    SIMULATABLE,
+    apply_fault,
+    scenario_id,
+    validate,
+)
 from vitalx.lab.scenarios import default_panel
 from vitalx.lab.stability import INSTABILITY_DELTA, assess_stability
 
@@ -225,6 +232,9 @@ def scenarios(hour: int = Query(ge=1, le=MAX_HISTORY_HOURS)) -> dict[str, Any]:
             "scenarios": [{"id": scenario_id(s), "measurement": s.measurement,
                            "kind": s.kind.value, "params": s.params, "rationale": s.rationale}
                           for s in default_panel(hour)],
+            "bounds": {k.value: {p: list(b) for p, b in v.items()}
+                       for k, v in PARAM_BOUNDS.items()},
+            "measurements": sorted(SIMULATABLE),
             "note": "Engineering scenario panel for sensitivity analysis; magnitudes are not "
                     "clinically validated."}
 

@@ -1,5 +1,6 @@
 import type {
-  ActiveModel, PatientList, Perturbation, ScenarioPanel, StabilityReport, Timeline,
+  ActiveModel, DatasetSummary, EvidenceSummary, GuardConfig, PatientList, Perturbation,
+  ScenarioPanel, StabilityReport, Timeline,
 } from './types'
 
 export class ApiError extends Error {
@@ -37,7 +38,11 @@ const q = (o: Record<string, string | number>) =>
 type ScenarioIn = { measurement: string; kind: string; params: Record<string, number> }
 
 export const api = {
+  health: () => call<{ status: string }>('/api/health'),
   model: () => call<ActiveModel>('/api/core/model'),
+  dataset: () => call<DatasetSummary>('/api/dataset/summary'),
+  evidence: () => call<EvidenceSummary>('/api/evidence/summary'),
+  guard: () => call<GuardConfig>('/api/guard/config'),
   patients: () => call<PatientList>('/api/monitor/patients'),
   timeline: (model_id: string, patient_ref: string) =>
     call<Timeline>(`/api/monitor/timeline?${q({ model_id, patient_ref })}`),

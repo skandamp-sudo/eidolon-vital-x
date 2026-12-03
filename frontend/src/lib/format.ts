@@ -4,16 +4,18 @@ export const UNITS: Record<string, string> = {
   HR: 'bpm', O2Sat: '%', Temp: '°C', SBP: 'mmHg', MAP: 'mmHg', Resp: '/min',
 }
 export const NAMES: Record<string, string> = {
-  HR: 'Heart rate', O2Sat: 'SpO₂', Temp: 'Temperature', SBP: 'Systolic BP', MAP: 'Mean arterial',
+  HR: 'Heart rate', O2Sat: 'Oxygen saturation', Temp: 'Temperature', SBP: 'Systolic pressure', MAP: 'Mean arterial pressure',
   Resp: 'Respiration',
 }
 
 /** Risk as a percentage. Small calibrated probabilities need a decimal to be honest. */
-export function pct(p: number | null | undefined): string {
+export function pct(p: number | null | undefined, digits?: number): string {
   if (p == null || !Number.isFinite(p)) return 'Unavailable'
   const v = p * 100
-  return `${v < 10 ? v.toFixed(2) : v.toFixed(1)}%`
+  return `${v.toFixed(digits ?? (v < 10 ? 2 : 1))}%`
 }
+
+export const fixed = (v: number | null | undefined, d = 3) => (v == null || !Number.isFinite(v) ? '—' : v.toFixed(d))
 
 export function num(v: number | null | undefined, digits = 1): string {
   return v == null || !Number.isFinite(v) ? 'no reading' : v.toFixed(digits)

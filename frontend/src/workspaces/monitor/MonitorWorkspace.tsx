@@ -1,183 +1,194 @@
 import { useEffect, useMemo, useState } from 'react'
-import { VITALS, type Timeline } from '../../api/types'
+import { VITALS, type Timeline, type Vital } from '../../api/types'
 import { TimeChart } from '../../charts/TimeChart'
+import { PatientPicker } from '../../components/shell/PatientDrawer'
+import { Button, Icon, Notice, Pill, Section, Segmented } from '../../components/ui/kit'
 import { indexAt, NAMES, num, pct, reducedMotion, UNITS } from '../../lib/format'
+import { useApp } from '../../state/context'
+import { lastRecorded, useTimeline } from './timeline'
 
-type Props = { timeline: Timeline; hour: number; onHour: (h: number) => void }
+type Speed = '1' | '2' | '4'
+const SPEEDS: { value: Speed; label: string }[] = [{ value: '1', label: '1×' }, { value: '2', label: '2×' }, { value: '4', label: '4×' }]
 
-export function ReplayBar({ timeline, hour, onHour, playable = true }: Props & { playable?: boolean }) {
+export function ReplayControls({ tl, playable = true }: { tl: Timeline; playable?: boolean }) {
+  const { hour, setHour } = useApp()
   const [wantPlay, setPlaying] = useState(false)
-  const first = timeline.hours[0] ?? 1
-  const last = timeline.hours[timeline.hours.length - 1] ?? 1
+  const [speed, setSpeed] = useState<Speed>('1')
+  const first = tl.hours[0] ?? 1
+  const last = tl.hours[tl.hours.length - 1] ?? 1
   const playing = wantPlay && hour < last
   useEffect(() => {
     if (!playing) return
-    const t = setTimeout(() => onHour(hour + 1), reducedMotion() ? 600 : 250)
+    const t = setTimeout(() => setHour(hour + 1), (reducedMotion() ? 900 : 550) / Number(speed))
     return () => clearTimeout(t)
-  }, [playing, hour, onHour])
+  }, [playing, hour, speed, setHour])
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="surface flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3">
       {playable && (
-        <button type="button" onClick={() => { if (hour >= last) onHour(first); setPlaying(!playing) }}
-          className="rounded-md bg-cyan/15 px-3 py-1.5 text-sm font-medium text-cyan hover:bg-cyan/25">
-          {playing ? 'Pause replay' : hour >= last ? 'Replay from start' : 'Play replay'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="primary" label={playing ? 'Pause replay' : 'Play replay'}
+            onClick={() => { if (hour >= last) setHour(first); setPlaying(!playing) }}>
+            <Icon name={playing ? 'pause' : 'play'} className="h-4 w-4" />{playing ? 'Pause' : 'Play'}
+          </Button>
+          <Button variant="quiet" label="Reset to the first hour" onClick={() => { setPlaying(false); setHour(first) }}>
+            <Icon name="reset" className="h-4 w-4" />Reset
+          </Button>
+          <Segmented label="Replay speed" value={speed} onChange={setSpeed} options={SPEEDS} />
+        </div>
       )}
-      <label className="flex min-w-60 flex-1 items-center gap-3 text-sm">
-        <span className="text-ink-muted">Hour</span>
-        <input type="range" min={first} max={last} step={1} value={hour} className="flex-1"
-          onChange={(e) => { setPlaying(false); onHour(Number(e.target.value)) }} aria-valuetext={`Hour ${hour} of ${last}`} />
-        <span className="tabular w-20 text-right">{hour} of {last}</span>
+      <label className="flex min-w-[220px] flex-1 items-center gap-3">
+        <span className="t-label whitespace-nowrap">Hour in ICU</span>
+        <input type="range" min={first} max={last} step={1} value={hour} className="h-2 min-w-0 flex-1 accent-[var(--teal)]"
+          onChange={(e) => { setPlaying(false); setHour(Number(e.target.value)) }} aria-valuetext={`Hour ${hour} of ${last}`} />
+        <span className="t-figure whitespace-nowrap text-right text-lg">{hour}<span className="t-small font-sans"> of {last}</span></span>
       </label>
     </div>
   )
 }
 
-export function SourceNotice({ timeline }: { timeline: Timeline }) {
-  return timeline.source === 'synthetic' ? (
-    <p className="hatch-amber rounded-md border border-amber/40 px-3 py-2 text-sm">
-      Synthetic case: generated for demonstration, not a real patient and not a clinical pattern.
-    </p>
-  ) : (
-    <p className="text-sm text-ink-muted">
-      Historical stay from the PhysioNet/CinC 2019 calibration partition, replayed hour by hour.
-    </p>
-  )
+export function SourceNotice({ tl }: { tl: Timeline }) {
+  return tl.source === 'synthetic'
+    ? <Notice tone="synthetic" title="Synthetic case">Generated for demonstration. Not a real patient and not a clinical pattern.</Notice>
+    : <Notice tone="info">Historical stay from the PhysioNet/CinC 2019 calibration partition, replayed one recorded hour at a time. Never seen in model training.</Notice>
 }
 
-export function MonitorWorkspace({ timeline, hour, onHour }: Props) {
-  const i = indexAt(timeline.hours, hour)
-  const risk = i >= 0 ? timeline.risk[i] : null
-  const threshold = timeline.policy.threshold
-  const flagsNow = timeline.flags.filter((f) => f.hour === hour)
-  const byVital = useMemo(() => Object.fromEntries(VITALS.map((v) =>
-    [v, timeline.flags.filter((f) => f.measurement === v)])), [timeline])
-  const riskMax = Math.max(threshold * 2, ...timeline.risk.filter((r): r is number => r != null)) * 1.1
+export function MonitorWorkspace() {
+  const { tl, fallback } = useTimeline()
+  if (!tl) return <div className="space-y-6"><PatientPicker />{fallback}</div>
+  return <MonitorView tl={tl} />
+}
+
+function MonitorView({ tl }: { tl: Timeline }) {
+  const { hour, go } = useApp()
+  const [hover, setHover] = useState<number | null>(null)
+  const i = indexAt(tl.hours, hour)
+  const risk = i >= 0 ? tl.risk[i] : null
+  const t = tl.policy.threshold
+  const allRisk = tl.risk.filter((r): r is number => r != null)
+  const riskMax = Math.max(t * 2.5, ...allRisk) * 1.12
+  const flagsNow = tl.flags.filter((f) => f.hour === hour && f.kind !== 'missing')
+  const byVital = useMemo(() => Object.fromEntries(VITALS.map((v) => [v, tl.flags.filter((f) => f.measurement === v)])), [tl])
+  const above = risk != null && risk >= t
 
   return (
-    <div className="space-y-5">
-      <section className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="font-display text-2xl font-semibold tabular">{timeline.patient_ref}</h2>
-          <SourceNotice timeline={timeline} />
-        </div>
-      </section>
-      <ReplayBar timeline={timeline} hour={hour} onHour={onHour} />
+    <div className="space-y-8">
+      <PatientPicker />
+      <SourceNotice tl={tl} />
+      <ReplayControls tl={tl} />
 
-      <section className="grid gap-4 xl:grid-cols-[1fr_300px]">
-        <div className="panel p-4">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-display font-semibold">Sepsis risk over the stay</h3>
-            <Legend items={[
-              ['line', 'var(--color-cyan-mark)', 'Model risk (calibrated)'],
-              ['dash', 'var(--color-ink-muted)', 'Alert threshold'],
-              ...(timeline.dataset_label ? [['hatch', '', 'Dataset label positive'] as const] : []),
-            ]} />
-          </div>
-          <TimeChart title={`Model risk by hour for ${timeline.patient_ref}`} hours={timeline.hours} height={240}
-            lines={[{ key: 'risk', label: 'Risk', values: timeline.risk, color: 'var(--color-cyan-mark)' }]}
-            yDomain={[0, riskMax]} yFormat={(v) => pct(v)} threshold={{ value: threshold, label: 'threshold' }}
-            labelBand={timeline.dataset_label} revealTo={hour} cursor={hour} />
-          <p className="mt-2 text-xs text-ink-muted">
-            Each hour's risk uses only measurements recorded up to that hour. The shaded label band is the
-            dataset's outcome annotation (6 h before onset onwards), shown for research replay, never used by the model.
-          </p>
-        </div>
-
-        {/* Inline readout. Kavana's RiskStatus component (official phase 1) replaces this block
-            once merged: same inputs (risk, threshold, verdict). */}
-        <aside className="panel p-4" aria-live="polite">
-          <h3 className="text-sm text-ink-muted">Hour {hour}</h3>
-          {risk == null ? (
-            <div className="hatch-grey mt-2 rounded-md border border-rule p-3">
-              <p className="font-display text-xl font-semibold">Risk unavailable</p>
-              <p className="text-sm text-ink-muted">The model produced no estimate. This is not low risk.</p>
-            </div>
-          ) : (
-            <>
-              <p className="font-display mt-1 text-4xl font-semibold tabular">{pct(risk)}</p>
-              <p className="mt-1 text-sm">
-                {risk >= threshold
-                  ? <>At or above the alert threshold of <span className="tabular">{pct(threshold)}</span></>
-                  : <>Below the alert threshold of <span className="tabular">{pct(threshold)}</span></>}
-              </p>
-            </>
-          )}
-          <p className="mt-3 text-xs text-ink-muted">
-            Check how sensitive this estimate is to sensor faults in the Lab workspace.
-          </p>
-          <h4 className="mt-4 text-sm font-semibold">Integrity flags this hour</h4>
-          {flagsNow.length === 0 ? (
-            <p className="text-sm text-ink-muted">None on the monitored vitals.</p>
-          ) : (
-            <ul className="mt-1 space-y-1 text-sm">
-              {flagsNow.map((f, k) => (
-                <li key={k}><span className="font-medium">{NAMES[f.measurement] ?? f.measurement}</span>{' '}
-                  <span className={f.kind === 'missing' ? 'text-ink-muted' : 'text-amber'}>{f.kind}</span>: {f.detail}</li>
-              ))}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="surface min-w-0 p-5 sm:p-6" aria-labelledby="risk-h">
+          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
+            <h2 id="risk-h" className="t-heading">Estimated sepsis risk, hour by hour</h2>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-ink-muted">
+              <li className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-[2.5px] border-teal-mark" />Model risk</li>
+              <li className="flex items-center gap-1.5"><span className="inline-block w-5 border-t-2 border-dashed border-alert" />Alert threshold</li>
+              {tl.dataset_label && <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-5 rounded-sm bg-outcome" />Dataset outcome label</li>}
             </ul>
-          )}
-          <p className="mt-3 text-xs text-ink-muted">Flags mark patterns worth verifying. Abnormal values can be real physiology.</p>
-        </aside>
-      </section>
+          </div>
+          <TimeChart title={`Model risk by hour for ${tl.patient_ref}, alert threshold ${pct(t)}`} hours={tl.hours} height={360}
+            lines={[{ key: 'risk', label: 'Model risk', values: tl.risk, color: 'var(--teal-mark)', width: 2.75 }]}
+            yDomain={[0, riskMax]} yFormat={(v) => pct(v, 1)} threshold={{ value: t, label: `threshold ${pct(t)}` }}
+            outcome={tl.dataset_label} revealTo={hour} cursor={hour} hoverHour={hover} onHoverHour={setHover} />
+          <p className="t-small prose-measure mt-3">
+            Each hour’s estimate uses only measurements recorded up to that hour.
+            {tl.dataset_label && ' The label lane is the dataset’s outcome annotation (positive from 6 h before sepsis onset). It is shown for research replay and is never an input to the model.'}
+          </p>
+        </section>
 
-      <section aria-labelledby="vitals-h">
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-          <h3 id="vitals-h" className="font-display font-semibold">Monitored vitals</h3>
-          <FlagLegend />
-        </div>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {VITALS.map((v) => (
-            <div key={v} className="panel p-3">
-              <div className="flex items-baseline justify-between">
-                <h4 className="text-sm font-medium">{NAMES[v]}</h4>
-                <span className="tabular text-sm">
-                  <VitalReading values={timeline.vitals[v]} hours={timeline.hours} i={i} unit={UNITS[v]} />
-                </span>
+        {/* Selected-hour assessment. Integration slot: Kavana's RiskStatus
+            (frontend/src/components/risk/RiskStatus.tsx, official phase 1) replaces the
+            headline block below once merged. Inputs: risk, threshold, verdict. */}
+        <aside className="surface flex flex-col p-5 sm:p-6" aria-labelledby="hour-h">
+          <h2 id="hour-h" className="t-label">Assessment at hour {hour}</h2>
+          <div aria-live="polite">
+            {risk == null ? (
+              <div className="hatch-grey mt-3 rounded-xl border border-line p-4">
+                <p className="t-title">Risk unavailable</p>
+                <p className="mt-1 text-[0.9375rem]">The model produced no estimate at this hour. This is not low risk.</p>
               </div>
-              <TimeChart compact title={`${NAMES[v]} by hour`} hours={timeline.hours} height={130}
-                lines={[{ key: v, label: NAMES[v], values: timeline.vitals[v], color: 'var(--color-ink-muted)' }]}
-                revealTo={hour} cursor={hour} flags={byVital[v]} yFormat={(x) => x.toFixed(v === 'Temp' ? 1 : 0)} />
-            </div>
-          ))}
+            ) : (
+              <>
+                <p className={`t-figure mt-2 text-[3.25rem] leading-none ${above ? 'text-alert' : ''}`}>{pct(risk)}</p>
+                <p className="mt-3">
+                  {above
+                    ? <Pill tone="alert"><Icon name="alert" className="h-3.5 w-3.5" />At or above the alert threshold</Pill>
+                    : <Pill tone="neutral">Below the alert threshold</Pill>}
+                </p>
+                <p className="mt-3 text-[0.9375rem]">
+                  {above
+                    ? 'In this research setting the model would raise an alert for clinical review.'
+                    : 'The model would not raise an alert. A low estimate is not evidence that the patient is safe.'}
+                </p>
+              </>
+            )}
+          </div>
+          <dl className="rule-t mt-5 grid grid-cols-2 gap-4 pt-4">
+            <div><dt className="t-label">Alert threshold</dt><dd className="t-figure text-lg">{pct(t)}</dd></div>
+            <div><dt className="t-label">Output</dt><dd className="text-[0.9375rem]">{tl.calibrated ? 'Calibrated probability' : 'Uncalibrated score'}</dd></div>
+          </dl>
+          <p className="t-small mt-2">Chosen to flag 80% of positive-label hours in the calibration partition. A research operating point, not a clinical cut-off.</p>
+          <div className="rule-t mt-5 pt-4">
+            <h3 className="font-semibold">Observed patterns at this hour</h3>
+            {flagsNow.length === 0
+              ? <p className="t-small mt-1">No stale or frozen pattern on the monitored vitals.</p>
+              : <ul className="mt-1 space-y-1 text-[0.9375rem]">{flagsNow.map((f, k) => <li key={k}><span className="font-medium">{NAMES[f.measurement] ?? f.measurement}</span>: <span className="text-amber-ink">{f.kind}</span>, {f.detail}</li>)}</ul>}
+            <p className="t-small mt-2">A flag marks a pattern worth verifying at the bedside. It does not mean the sensor is faulty.</p>
+          </div>
+          <div className="mt-auto pt-5">
+            <Button onClick={() => go('lab')} className="w-full"><Icon name="lab" className="h-4 w-4" />Stress-test this hour in the Lab</Button>
+          </div>
+        </aside>
+      </div>
+
+      <Section id="vitals-h" title="Monitored vital signs"
+        description="Hover a chart to inspect that hour across all six. Ticks under each chart: grey means not recorded that hour; amber marks a stale or frozen pattern."
+        actions={<FlagLegend />}>
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {VITALS.map((v) => <VitalPanel key={v} v={v} tl={tl} i={i} hour={hour} hover={hover} setHover={setHover} flags={byVital[v]} />)}
         </div>
-      </section>
-      <p className="text-xs text-ink-muted">{timeline.disclaimer}</p>
+      </Section>
+      {tl.notes.length > 0 && <ul className="t-small list-disc space-y-1 pl-5">{tl.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
+      <p className="t-small">{tl.disclaimer}</p>
     </div>
   )
 }
 
-function VitalReading({ values, hours, i, unit }: { values: (number | null)[]; hours: number[]; i: number; unit: string }) {
-  let k = i
-  while (k >= 0 && values[k] == null) k--
-  if (k < 0) return <span className="text-ink-muted">not yet measured</span>
+function VitalPanel({ v, tl, i, hour, hover, setHover, flags }: {
+  v: Vital; tl: Timeline; i: number; hour: number; hover: number | null; setHover: (h: number | null) => void; flags: Timeline['flags']
+}) {
+  const last = lastRecorded(tl.vitals[v], tl.hours, i)
   return (
-    <>
-      {num(values[k])} <span className="text-ink-muted">{unit}{k !== i ? `, last at ${hours[k]}h` : ''}</span>
-    </>
+    <div className="surface min-w-0 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="font-semibold">{NAMES[v]}</h3>
+          <p className="t-small">{UNITS[v]}</p>
+        </div>
+        <div className="text-right">
+          {last ? (
+            <>
+              <p className="t-figure text-2xl">{num(last.v, v === 'Temp' ? 1 : 0)}</p>
+              <p className={`text-[0.8125rem] ${last.age === 0 ? 'text-ink-muted' : 'text-amber-ink'}`}>
+                {last.age === 0 ? 'recorded this hour' : `recorded ${last.age} h ago`}
+              </p>
+            </>
+          ) : <p className="t-small">not yet recorded</p>}
+        </div>
+      </div>
+      <TimeChart compact title={`${NAMES[v]} by hour up to hour ${hour}`} hours={tl.hours} height={150}
+        lines={[{ key: v, label: NAMES[v], values: tl.vitals[v], color: 'var(--ink-muted)', width: 1.75 }]}
+        revealTo={hour} cursor={hour} flags={flags} yFormat={(x) => x.toFixed(v === 'Temp' ? 1 : 0)}
+        hoverHour={hover} onHoverHour={setHover} />
+    </div>
   )
 }
 
-export function Legend({ items }: { items: readonly (readonly ['line' | 'dash' | 'hatch', string, string])[] }) {
+export function FlagLegend() {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-      {items.map(([kind, color, label]) => (
-        <li key={label} className="flex items-center gap-1.5">
-          {kind === 'hatch' ? <span className="hatch-grey inline-block h-3 w-4 rounded-sm border border-rule" />
-            : <span className="inline-block w-5 border-t-2" style={{ borderColor: color, borderStyle: kind === 'dash' ? 'dashed' : 'solid' }} />}
-          {label}
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-function FlagLegend() {
-  return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
-      <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-1 rounded-sm bg-[#56636f]" />Not measured</li>
-      <li className="flex items-center gap-1.5"><span className="inline-block h-2.5 w-1 rounded-sm bg-amber" />Stale, frozen or unusual pattern</li>
-      <li>Ticks sit under each chart; hover for detail</li>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] text-ink-muted">
+      <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-1.5 rounded-sm bg-[var(--missing)]" />Not recorded</li>
+      <li className="flex items-center gap-1.5"><span className="inline-block h-3 w-1.5 rounded-sm bg-amber-mark" />Stale or frozen</li>
     </ul>
   )
 }

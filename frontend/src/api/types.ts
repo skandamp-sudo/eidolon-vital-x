@@ -128,7 +128,11 @@ export type FaultKind = 'dropout' | 'stale' | 'scale' | 'drift' | 'spike'
 export type Scenario = {
   id: string; measurement: string; kind: FaultKind; params: Record<string, number>; rationale: string
 }
-export type ScenarioPanel = { hour: number; scenarios: Scenario[]; note: string }
+export type ScenarioPanel = {
+  hour: number; scenarios: Scenario[]; note: string
+  bounds: Record<FaultKind, Record<string, [number, number]>>
+  measurements: string[]
+}
 
 export type Perturbation = {
   model_id: string
@@ -145,3 +149,45 @@ export type Perturbation = {
   simulated_flags: IntegrityFlag[]
   note: string
 }
+
+// ---- CORE / EVIDENCE / GUARD presentation routes (backend/src/vitalx/api/workspace.py)
+export type FoldMetrics = { fold: number; rows: number; positives: number; auroc: number; auprc: number; brier: number; ece: number }
+export type SplitMetrics = { rows: number; positives: number; auroc: number; auprc: number; brier: number; ece: number }
+export type DevelopmentReport = {
+  scope: string; config_hash: string; train_patients: number; train_rows: number
+  cv_folds: FoldMetrics[]; cv_mean: { auroc: number; auprc: number; brier: number; ece: number }
+  calibration_patients?: number
+  calibration_split?: { uncalibrated: SplitMetrics; calibrated_in_sample: SplitMetrics }
+  calibration_note?: string; seconds: number; model_id: string
+  config: { model: string; seed: number; feature_version: string; cv_folds: number; calibration: string; params: Record<string, unknown> }
+}
+export type PolicyReport = {
+  model_id: string; threshold: number; target_sensitivity: number; instability_delta: number
+  instability_delta_rule: string; derived_on: string; note: string
+  operating_point_in_sample: { sensitivity: number; specificity: number; ppv: number; flagged_fraction: number }
+}
+export type DryRunSubset = {
+  patients: number
+  hour_level: (SplitMetrics & { at_threshold: PolicyReport['operating_point_in_sample'] }) | string
+  patient_level: {
+    septic_patients: number; septic_flagged_before_onset: number; median_lead_hours_first_alert: number | null
+    non_septic_patients: number; non_septic_with_any_alert: number; non_septic_flagged_hours_per_24h: number
+  }
+}
+export type DryRun = { scope: string; patients: number; positive_from_hour_1: number; threshold: number; subsets: Record<string, DryRunSubset> }
+export type Provenance = {
+  model_id: string; created_at_utc: string; config_hash: string; calibrated: boolean
+  artifact_sha256: string; split_manifest_sha256: string | null; git_commit: string | null; sklearn_version: string
+}
+export type EvidenceModel = {
+  model_id: string; family: string; development: DevelopmentReport | null; policy: PolicyReport | null
+  dry_run: DryRun | null; test: Record<string, unknown> | null; provenance: Provenance | null
+}
+export type EvidenceSummary = {
+  active_model: string | null; models: EvidenceModel[]
+  protocol: { path: string; sha256: string | null }
+  features: { version: string; count: number }
+  test_evaluation: 'pending' | 'complete'; note: string
+}
+export type GuardDetector = { kind: IntegrityKind; enabled: boolean; rule: string; status?: string | null; [k: string]: unknown }
+export type GuardConfig = { detectors: GuardDetector[]; note: string }

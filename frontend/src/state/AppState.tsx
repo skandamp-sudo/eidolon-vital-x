@@ -1,0 +1,63 @@
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { api } from '../api/client'
+import type { Timeline } from '../api/types'
+import { AppCtx, type Ctx } from './context'
+import { errorOf, ROUTES, useLoad, type Load, type Route, type Theme } from './load'
+
+function readRoute(): Route {
+  const r = window.location.hash.replace(/^#\/?/, '') as Route
+  return ROUTES.includes(r) ? r : 'overview'
+}
+
+function readTheme(): Theme {
+  try {
+    const t = localStorage.getItem('vx-theme')
+    if (t === 'light' || t === 'dark') return t
+  } catch { /* storage unavailable */ }
+  return 'light'
+}
+
+export function AppStateProvider({ children }: { children: ReactNode }) {
+  const [route, setRoute] = useState<Route>(readRoute)
+  const [theme, setThemeState] = useState<Theme>(readTheme)
+  const [model, reloadModel] = useLoad(api.model)
+  const [patients, reloadPatients] = useLoad(api.patients)
+  const [chosen, setChosen] = useState<string | null>(null)
+  const [loaded, setLoaded] = useState<{ ref: string; load: Load<Timeline> } | null>(null)
+  const [hour, setHour] = useState(1)
+
+  useEffect(() => {
+    const on = () => setRoute(readRoute())
+    window.addEventListener('hashchange', on)
+    return () => window.removeEventListener('hashchange', on)
+  }, [])
+  useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+
+  const selected = chosen ?? (patients.state === 'ready' ? patients.data.synthetic[1]?.patient_ref ?? null : null)
+  const modelId = model.state === 'ready' ? model.data.model_id : null
+
+  useEffect(() => {
+    if (!modelId || !selected) return
+    let live = true
+    api.timeline(modelId, selected).then((data) => {
+      if (!live) return
+      setLoaded({ ref: selected, load: { state: 'ready', data } })
+      setHour(data.hours[data.hours.length - 1] ?? 1)
+    }, (e) => live && setLoaded({ ref: selected, load: errorOf(e) }))
+    return () => { live = false }
+  }, [modelId, selected])
+
+  const value = useMemo<Ctx>(() => ({
+    route,
+    go: (r) => { window.location.hash = `/${r}`; setRoute(r); window.scrollTo({ top: 0 }) },
+    theme,
+    setTheme: (t) => { setThemeState(t); try { localStorage.setItem('vx-theme', t) } catch { /* ignore */ } },
+    model, patients,
+    reloadAll: () => { reloadModel(); reloadPatients() },
+    selected, select: setChosen,
+    timeline: loaded && loaded.ref === selected ? loaded.load : selected && modelId ? { state: 'loading' } : null,
+    hour, setHour,
+  }), [route, theme, model, patients, reloadModel, reloadPatients, selected, loaded, modelId, hour])
+
+  return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
+}

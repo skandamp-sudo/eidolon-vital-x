@@ -34,3 +34,10 @@ models/
 # OS / editor
 .DS_Store
 .vscode/
+
+# Local tooling output
+.playwright-mcp/
+.claude/launch.json
+.claude/settings.local.json
+docs/design/screenshots/before-*.png
+docs/design/screenshots/after-backend-down-*.png
