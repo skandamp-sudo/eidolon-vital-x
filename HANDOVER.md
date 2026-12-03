@@ -19,7 +19,8 @@ Teammates' official-phase tasks are in `docs/collaboration/<NAME>/PHASE-n/`. **D
 |---|---|
 | 0A foundation | Done: repo, Python 3.12 venv (uv), FastAPI, React + TS + Tailwind |
 | 0B data genesis | **Done:** 40,336 official files verified, 0 ingestion issues, 70/15/15 patient split (0 overlap, reproducible), dataset API, statistics in [docs/DATASET.md](docs/DATASET.md) |
-| 1 ML, integrity and stability foundations | **In progress.** Done and tested on synthetic data: causal features, LR/HGB baselines, train-only preprocessing, separate calibration, guarded artifacts, GUARD detectors, LAB faults, **Risk Stability Engine** (`lab/stability.py`), and **`POST /api/core/predict` and `POST /api/lab/stability`**. Real data: one train-partition smoke test only (below). **Not yet run:** full-train fit, calibration, test evaluation. |
+| 1 ML, integrity and stability foundations | **Done (development stage).** Both baselines fitted on the full train partition and calibrated on the calibration partition. HGB selected by train CV. Threshold and stability policy derived on calibration. Evaluation protocol frozen in [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md). **The test partition is untouched.** |
+| 2 Vertical slice (MONITOR + LAB) | **Done.** Localhost dashboard: synthetic and historical replay, risk trajectory, vitals with GUARD flags, fault panel, stability verdict, empirical range, per-measurement sensitivity, baseline vs fault comparison. |
 
 The organizers' three **official competition phases** are tracked separately in [docs/collaboration/README.md](docs/collaboration/README.md).
 
@@ -32,8 +33,11 @@ The organizers' three **official competition phases** are tracked separately in 
 | `backend/src/vitalx/guard/engine.py` | Missing, stale, frozen, implausible, abrupt-change and drift detectors; configurable; observed-origin flags only |
 | `backend/src/vitalx/lab/faults.py` | Dropout, stale, scale, drift, spike faults; bounded params, deterministic copies |
 | `backend/src/vitalx/lab/stability.py` | Risk Stability Engine: baseline vs scenarios, empirical range (not a CI), measurement ranking, threshold crossing, verdict; time-budgeted |
-| `backend/src/vitalx/api/predict.py` | Predict and stability routes; model chosen by `VITALX_ACTIVE_MODEL` (an ID, checksum-verified); serves calibration and test patients only; never returns raw values |
-| `backend/src/vitalx/api/` | `app.py`, `dataset.py` (status/summary), `security.py` (CORS, headers, CSP, 64 KiB cap, generic 500s), `schemas.py` (strict request models, not yet routed) |
+| `backend/src/vitalx/core/policy.py` | Calibration-derived alert threshold (80% hour-level sensitivity) and instability margin (q95 of hourly risk change) |
+| `backend/src/vitalx/lab/scenarios.py`, `lab/synthetic.py` | Default 36-fault panel with a rationale for each fault; two explicitly synthetic demo cases |
+| `backend/src/vitalx/api/predict.py` | `GET /api/core/model`, `/api/monitor/patients`, `/api/monitor/timeline`, `/api/lab/scenarios`; `POST /api/core/predict`, `/api/lab/stability`, `/api/lab/perturb`. Model chosen by `VITALX_ACTIVE_MODEL` (an ID, checksum-verified). Historical replay serves **calibration-partition patients only** (never train, never test) and returns six monitored vitals, risk and flags: no files, labs or demographics |
+| `backend/src/vitalx/api/` | `app.py`, `dataset.py` (status/summary), `security.py` (CORS, headers, CSP, 64 KiB cap, generic 500s), `schemas.py` (strict request models) |
+| `frontend/src/` | `App.tsx` shell, `shell/PatientRail.tsx`, `workspaces/monitor/`, `workspaces/lab/`, `charts/TimeChart.tsx` (hand-written SVG, no chart library), `api/client.ts` |
 | `backend/src/vitalx/contracts.py`, `frontend/src/api/types.ts` | Shared contracts; change both together |
 
 ## Commands
@@ -52,11 +56,27 @@ cd backend && PYTHONPATH=src uv run python -m vitalx.data.acquire && PYTHONPATH=
 
 The third command rebuilds the data: about 8 minutes of download plus 90 seconds of processing.
 
+Fit, calibrate and derive policy (about 3–4 minutes per model, peak 2–3 GB; test is never read):
+
 ```bash
-cd backend && PYTHONPATH=src uv run python -m vitalx.core.train --model hgb --train-fraction 0.1
+cd backend && PYTHONPATH=src uv run python -m vitalx.core.train --model hgb --train-fraction 1.0 --calibrate --save
 ```
 
-This is a smoke test on the train partition only. It is not a performance estimate.
+```bash
+cd backend && PYTHONPATH=src uv run python -m vitalx.core.policy --model-id hgb-fa94417d2666aacf
+```
+
+Start the demo (two terminals, localhost only, no authentication):
+
+```bash
+cd backend && VITALX_ACTIVE_MODEL=hgb-fa94417d2666aacf PYTHONPATH=src uv run uvicorn vitalx.api.app:app --app-dir src --host 127.0.0.1 --port 8000
+```
+
+```bash
+cd frontend && npm run dev
+```
+
+Open http://127.0.0.1:5173. For the production build under the strict CSP, use `npm run build && npm run preview` (port 4173). Synthetic cases work without the dataset; historical replay needs the prepared data and the model artifact, both local and gitignored.
 
 `PYTHONPATH=src` is needed because the repo sits in an iCloud-managed folder, where macOS hides `.pth` files and breaks editable installs. pytest sets it itself.
 
@@ -69,13 +89,29 @@ This is a smoke test on the train partition only. It is not a performance estima
 5. GUARD flags never assert a sensor is defective. LAB output is always `simulated`.
 6. Never commit `data/`, `models/`, `.env` files or credentials. Push normally only; never force-push. Never touch `~/.git` (the home folder is itself a git repo).
 
+## Development model results (no test data)
+
+Full detail, checksums and the frozen test protocol are in [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md).
+
+| | Logistic | HGB (selected) |
+|---|---|---|
+| Train CV AUROC, 3 patient-grouped folds (mean) | 0.790 | **0.820** |
+| Train CV AUPRC (mean; base rate ~0.018) | 0.081 | **0.095** |
+| Calibration partition, uncalibrated AUROC / AUPRC | 0.798 / 0.085 | 0.835 / 0.111 |
+| Policy threshold (80% hourly sensitivity, calibration) | 0.0113 | 0.0166 |
+| Instability margin (q95 hourly risk change) | 0.0119 | 0.0193 |
+| Fit + CV + calibrate time / peak memory | 185 s / 3.0 GB | 200 s / 2.0 GB |
+
+These are development numbers, not performance claims. Post-calibration metrics on the calibration split are in-sample.
+
 ## Next actions (operator)
 
-1. Real-data smoke test on a deterministic 10% train subset. Then fit both baselines on the full train split, calibrate on the calibration split, and save artifacts. Do not touch test.
-2. Choose the stability scenario set per measurement (documented clinical rationale for each) and justify `INSTABILITY_DELTA`.
-3. Frontend: wire VITAL MONITOR and VITAL LAB to the new routes. Kavana's `RiskStatus` and `IntegrityTimeline` plug in once merged.
-4. GUARD plausible ranges with cited sources (back on the core backlog after the role change).
-5. Consider enabling branch protection on `main` (operator decision).
+1. Run the frozen test evaluation exactly as in EVALUATION_PROTOCOL.md section 2. It needs bootstrap CIs, the utility score and the patient-level metrics, none of which are implemented yet. Run it once and report everything.
+2. Review the instability margin. At 0.019 it marks most assessments `verification_recommended` under the 36-fault panel. Any change must use development data only and happen before test is opened.
+3. Fault-panel magnitudes need a clinical or engineering source per fault (currently engineering choices, labelled as such).
+4. GUARD plausible ranges with cited sources (implausible, abrupt-change and drift detectors are off until then).
+5. Kavana's `RiskStatus` replaces the inline readout in `MonitorWorkspace.tsx`. Her `IntegrityTimeline` can sit under the vitals. Both use the existing `types.ts` contracts.
+6. Consider enabling branch protection on `main` (operator decision).
 
 ## Real-data smoke test (engineering check, not a result)
 
@@ -89,6 +125,7 @@ This shows the pipeline runs end to end on real data. **It is not a performance 
 
 ## Known limitations
 
-- No real-data model results exist yet; nothing about clinical performance can be claimed.
+- No test-set results exist yet; nothing about clinical performance can be claimed.
+- The demo serves calibration-partition patients. The model's alert threshold was chosen on the same partition, so demo behaviour around the threshold is optimistic.
 - Hospital A never records EtCO2. 370 sepsis patients are label-positive from hour 1, so early prediction is impossible for them. Report results with and without them.
 - No authentication: localhost use only. The dev server sends no CSP; `vite preview` does.

@@ -25,7 +25,8 @@ from vitalx.lab.faults import MAX_SCENARIOS, apply_fault, scenario_id
 
 DEFAULT_TIME_BUDGET_S = 10.0
 # A risk shift this large (absolute probability) marks an estimate as unstable even if it
-# does not cross the threshold. Engineering default; to be justified in the evaluation.
+# does not cross the threshold. Fallback only: the API passes the active model's policy value
+# (vitalx.core.policy, derived on the calibration partition).
 INSTABILITY_DELTA = 0.10
 
 
@@ -38,9 +39,12 @@ def _risk_at(model: RiskModel, history: np.ndarray) -> float:
 
 def assess_stability(model: RiskModel, patient_rows: np.ndarray, hour: float,
                      scenarios: list[FaultScenario], threshold: float = 0.5,
-                     time_budget_s: float = DEFAULT_TIME_BUDGET_S) -> StabilityReport:
+                     time_budget_s: float = DEFAULT_TIME_BUDGET_S,
+                     instability_delta: float = INSTABILITY_DELTA) -> StabilityReport:
     if not 0.0 <= threshold <= 1.0:
         raise ValueError("threshold must be in [0, 1]")
+    if not 0.0 < instability_delta < 1.0:
+        raise ValueError("instability_delta must be in (0, 1)")
     if not 1 <= len(scenarios) <= MAX_SCENARIOS:
         raise ValueError(f"between 1 and {MAX_SCENARIOS} scenarios required")
     history = observed_history(patient_rows, hour)  # never look past the assessed hour
@@ -67,7 +71,7 @@ def assess_stability(model: RiskModel, patient_rows: np.ndarray, hour: float,
     lo, hi = float(min(finite)), float(max(finite))
     crosses = lo < threshold <= hi
     any_unscorable = len(finite) - 1 < len(risks)
-    unstable = crosses or (hi - lo) >= INSTABILITY_DELTA or any_unscorable
+    unstable = crosses or (hi - lo) >= instability_delta or any_unscorable
     ranking = sorted(by_measurement.items(), key=lambda kv: (-kv[1], kv[0]))
     return StabilityReport(
         baseline_risk=p0,

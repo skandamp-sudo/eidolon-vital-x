@@ -13,8 +13,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 from sklearn.model_selection import GroupKFold
@@ -86,10 +88,13 @@ def evaluate_holdout(model_id: str, cohort: Cohort, manifest: dict[str, str], *,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Train-partition smoke test (no calibration/test).")
+    ap = argparse.ArgumentParser(description="Fit on train, optionally calibrate. Never uses test.")
     ap.add_argument("--model", choices=["logistic", "hgb"], default="hgb")
     ap.add_argument("--train-fraction", type=float, default=0.1)
-    ap.add_argument("--save", action="store_true", help="save the fitted model artifact")
+    ap.add_argument("--calibrate", action="store_true",
+                    help="fit the probability calibrator on the calibration partition")
+    ap.add_argument("--save", action="store_true",
+                    help="save the model artifact and an aggregate report in experiments/results")
     a = ap.parse_args(argv)
     cfg = ExperimentConfig(model=a.model, train_patient_fraction=a.train_fraction)
     t0 = time.perf_counter()
@@ -98,15 +103,36 @@ def main(argv: list[str] | None = None) -> int:
     patients = select_patients(cohort, manifest, "train", cfg.train_patient_fraction, cfg.seed)
     X, y, groups = rows_for(cohort, patients)
     model, folds = fit_and_select(cfg, X, y, groups)
-    report = {
-        "scope": "SMOKE TEST: train partition only, internal patient-grouped CV. "
-                 "Not a performance estimate.",
+    smoke = cfg.train_patient_fraction < 1
+    report: dict = {
+        "scope": ("SMOKE TEST: train subset, internal patient-grouped CV. Not a performance "
+                  "estimate." if smoke else
+                  "DEVELOPMENT: fitted on the full train partition; CV inside train for model "
+                  "selection; calibrator fitted on the calibration partition. The test "
+                  "partition was not used."),
         "config": json.loads(cfg.to_json()), "config_hash": cfg.config_hash(),
         "train_patients": int(patients.size), "train_rows": int(y.size),
-        "cv_folds": folds, "seconds": round(time.perf_counter() - t0, 1),
+        "cv_folds": folds,
+        "cv_mean": {k: round(float(np.mean([f[k] for f in folds])), 4)
+                    for k in ("auroc", "auprc", "brier", "ece")},
     }
+    del X, y, groups
+    if a.calibrate:
+        cal = select_patients(cohort, manifest, "calibration")
+        Xc, yc, _ = rows_for(cohort, cal)
+        report["calibration_patients"] = int(cal.size)
+        report["calibration_split"] = calibrate(model, Xc, yc)
+        report["calibration_note"] = (
+            "'uncalibrated' = model on unseen calibration patients; 'calibrated_in_sample' is "
+            "measured on the same rows the calibrator was fitted on, so it is optimistic.")
+    report["seconds"] = round(time.perf_counter() - t0, 1)
     if a.save:
-        report["model_id"] = artifacts.save_model(model, extra={"smoke_test": True})
+        report["model_id"] = artifacts.save_model(model, extra={"smoke_test": smoke})
+        results = Path(os.environ.get("VITALX_RESULTS_DIR")
+                       or paths.REPO_ROOT / "experiments" / "results")
+        out = results / f"{report['model_id']}.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
     return 0
 

@@ -1,0 +1,16 @@
+{
+  "model_id": "logistic-c4ee42bdf6e43ebe",
+  "artifact_sha256": "656af6e6cc823d57af045d57c58f746b6055e920e6b45258bbd502c8e79d1b1f",
+  "derived_on": "calibration partition (hour level); test partition not used",
+  "target_sensitivity": 0.8,
+  "threshold": 0.011307,
+  "operating_point_in_sample": {
+    "sensitivity": 0.8128,
+    "specificity": 0.6181,
+    "ppv": 0.0373,
+    "flagged_fraction": 0.3896
+  },
+  "instability_delta": 0.011931,
+  "instability_delta_rule": "q95 of within-patient hour-to-hour |change| in calibrated risk",
+  "note": "In-sample on the calibration partition: describes the policy, not performance."
+}

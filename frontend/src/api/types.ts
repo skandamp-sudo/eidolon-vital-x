@@ -50,7 +50,6 @@ export type DatasetSummary = {
   }
 }
 
-// Contracts for future endpoints (not served yet).
 export type IntegrityKind =
   | 'missing' | 'stale' | 'frozen' | 'implausible' | 'suspicious_change' | 'drift'
 // observed = found in recorded data (may be genuine physiology); simulated = VITAL LAB scenario
@@ -74,11 +73,75 @@ export type StabilityVerdict =
   | 'risk_unavailable' // must never be rendered as "low risk"
 
 export type StabilityReport = {
-  baseline_risk: number
-  scenario_risks: Record<string, number>
-  empirical_range: [number, number] // sensitivity over tested scenarios, NOT a confidence interval
+  model_id: string
+  patient_ref: string
+  hour: number
+  source: PatientSource
+  calibrated: boolean
+  baseline_risk: number | null
+  scenario_risks: Record<string, number | null>
+  empirical_range: [number | null, number | null] // sensitivity over tested scenarios, NOT a CI
+  range_note: string
   threshold: number
+  instability_delta: number
+  policy_source: string
   crosses_threshold: boolean
   measurement_ranking: [string, number][]
   verdict: StabilityVerdict
+  disclaimer: string
+}
+
+// ---- MONITOR / CORE / LAB routes (backend/src/vitalx/api/predict.py)
+export type PatientSource = 'historical' | 'synthetic'
+export type Policy = { threshold: number; instability_delta: number; source: string }
+export type ActiveModel = { model_id: string; calibrated: boolean; policy: Policy; disclaimer: string }
+
+export type SyntheticPatient = {
+  patient_ref: string; source: 'synthetic'; title: string; description: string; hours: number
+}
+export type HistoricalPatient = {
+  patient_ref: string; source: 'historical'; hours: number; hospital: string
+  dataset_label_positive: boolean
+}
+export type PatientList = { synthetic: SyntheticPatient[]; historical: HistoricalPatient[]; note: string }
+
+export const VITALS = ['HR', 'O2Sat', 'Temp', 'SBP', 'MAP', 'Resp'] as const
+export type Vital = (typeof VITALS)[number]
+export type Series = (number | null)[]
+
+export type Timeline = {
+  model_id: string
+  patient_ref: string
+  source: PatientSource
+  calibrated: boolean
+  policy: Policy
+  hours: number[]
+  vitals: Record<Vital, Series>
+  risk: Series
+  dataset_label: Series | null // null for synthetic cases
+  flags: IntegrityFlag[]
+  notes: string[]
+  disclaimer: string
+}
+
+export type FaultKind = 'dropout' | 'stale' | 'scale' | 'drift' | 'spike'
+export type Scenario = {
+  id: string; measurement: string; kind: FaultKind; params: Record<string, number>; rationale: string
+}
+export type ScenarioPanel = { hour: number; scenarios: Scenario[]; note: string }
+
+export type Perturbation = {
+  model_id: string
+  patient_ref: string
+  source: PatientSource
+  hour: number
+  scenario_id: string
+  measurement: string
+  hours: number[]
+  baseline_values: Series
+  perturbed_values: Series
+  baseline_risk: Series
+  perturbed_risk: Series
+  simulated_flags: IntegrityFlag[]
+  note: string
 }

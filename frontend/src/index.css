@@ -1,1 +1,77 @@
 @import "tailwindcss";
+
+/* VITAL-X research console. Obsidian and graphite surfaces; cyan marks the model's own output,
+   amber marks uncertainty (verification, simulated faults, sensitivity ranges). No external
+   fonts: the CSP allows 'self' only, so the type stack uses fonts the OS already ships. */
+@theme {
+  --color-obsidian: #080b0f;
+  --color-graphite: #12171d;
+  --color-graphite-2: #1a2129;
+  --color-rule: #27313b;
+  --color-ink: #e3e8ed;
+  --color-ink-muted: #9aa7b4;
+  --color-cyan: #5cc8db;
+  --color-cyan-mark: #2fa3ba;
+  --color-amber: #e9a23b;
+  --color-amber-mark: #c98422;
+  --font-display: "Avenir Next", "Avenir", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+:root {
+  --label-band: rgb(180 192 204 / 0.16);
+  color-scheme: dark;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-obsidian);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; border-radius: 4px; }
+
+.panel { background: var(--color-graphite); border: 1px solid var(--color-rule); border-radius: 10px; }
+
+/* charts */
+.chart { position: relative; margin: 0; }
+.grid-line { stroke: var(--color-rule); stroke-width: 1; }
+.axis-text { fill: var(--color-ink-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.threshold-line { stroke: var(--color-ink-muted); stroke-width: 1; stroke-dasharray: 3 4; }
+.cursor-line { stroke: var(--color-ink); stroke-width: 1; opacity: 0.7; }
+.hover-line { stroke: var(--color-ink-muted); stroke-width: 1; }
+.flag-tick { fill: #7b8a99; }
+.flag-stale, .flag-frozen, .flag-implausible, .flag-suspicious_change, .flag-drift { fill: var(--color-amber); }
+.flag-missing { fill: #56636f; }
+.flag-sim { fill: var(--color-amber-mark); }
+.tooltip {
+  position: absolute; pointer-events: none; min-width: 150px; z-index: 5;
+  background: var(--color-graphite-2); border: 1px solid var(--color-rule); border-radius: 8px;
+  padding: 6px 8px; font-size: 12px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
+}
+.tooltip-hour { color: var(--color-ink-muted); margin-bottom: 2px; }
+.tooltip-row { display: grid; grid-template-columns: 10px 1fr auto; gap: 6px; align-items: center; }
+.tooltip-flag { color: var(--color-amber); margin-top: 2px; }
+.swatch { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
+
+/* uncertainty: amber hatching marks anything that needs a human to check it */
+.hatch-amber {
+  background-image: repeating-linear-gradient(135deg, rgb(233 162 59 / 0.18) 0 6px, transparent 6px 12px);
+}
+.hatch-grey {
+  background-image: repeating-linear-gradient(135deg, rgb(154 167 180 / 0.16) 0 6px, transparent 6px 12px);
+}
+
+input[type="range"] { accent-color: var(--color-cyan); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
