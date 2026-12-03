@@ -1,12 +1,18 @@
 # ORBITAL · synthetic cloud demonstration
 
-**Release condition:** local rehearsal passed. Hosting account allowances, private volume transfer, the Railpack Linux build and hosted HTTPS checks are pending. Use the [recorded synthetic investigation](design/synapse/investigation.webm) or the [live operator console](http://127.0.0.1:4173/) while those checks are pending. The film is prerecorded and makes no API calls.
+**Hosted outcome, 3 December 2026.** [Open the prerecorded demonstration](https://eidolon-vital-x.vercel.app/). Vercel production deployment `dpl_CxzbuZePpeY5e32xWDGxut2bx2dR` serves the film, its explanation and stylesheet. A fresh signed-out Chrome session played the eight-second film at 375 pixels in the responsive layout. The HTTPS homepage, stylesheet and video matched the local files byte for byte. CSP and HSTS were present. The model, inference endpoints and historical data are absent from this deployment. [Live local operator console](http://127.0.0.1:4173/)
 
-## Account and cost checks
+## Hosting account and cost checks
 
-Use the existing team accounts. Run `vercel login`, then `vercel whoami`. Run `railway login`, then `railway whoami`. With no CLI installed, use the [Vercel dashboard](https://vercel.com/dashboard) and [Railway dashboard](https://railway.com/dashboard). Neither the CLI installations nor authenticated CLI state were present during preflight.
+The existing Vercel Hobby and Railway Trial dashboards were authenticated. Vercel showed 77.18 MB of 10 GB deployment storage used before the upload. Railway showed $4.30 or nine days remaining, but rejected creation of a dedicated VITAL-X project because the plan's resource provisioning limit had been reached. A subsequent listing confirmed the same two preexisting projects. No new Railway service, volume, domain or artifact transfer resulted. No paid plan or add-on was enabled.
 
-Inspect actual remaining credit, expiry, usage, build allowance, volume allowance and spending settings on each account. Proceed only within an existing allowance that can prevent incremental charges. Leave purchases, overages, paid trials and automatic upgrades disabled. Railway's advertised plan credits do not establish the balance of this workspace. [Railway plan details](https://docs.railway.com/pricing/free-plan) · [Vercel spend controls](https://vercel.com/docs/spend-management)
+For future access, use `vercel login` and `railway login` with the existing accounts. Before retrying live hosting, check that the workspace has an available project/service slot and private volume within its remaining allowance. Attach no resources to unrelated projects without explicit authorization. [Railway plan details](https://docs.railway.com/pricing/free-plan) · [Vercel spend controls](https://vercel.com/docs/spend-management)
+
+## Reproduce the four-file recording deployment
+
+Create an empty staging folder. Copy [recorded.html](design/synapse/recorded.html) there as **index.html**, along with [recorded.css](design/synapse/recorded.css), [investigation.webm](design/synapse/investigation.webm) and the static [vercel.json](design/orbital/vercel.json). The explicit homepage rewrite maps the production root to the HTML file. Run `vercel deploy --dry --project eidolon-vital-x --scope skandamp-sudos-projects` from the staging folder and verify exactly four files before publishing. The production video SHA-256 is `15a12778444900d9c4c0e85e0c237bd82ba9cfb3905cdb7b2a25813804a9021e`.
+
+The sections below describe the prepared **live profile**. Hosted Linux execution and end-to-end inference still require a private Railway service.
 
 ## Service boundary
 

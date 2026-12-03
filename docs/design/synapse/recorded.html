@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Recorded synthetic sensor-fault experiment from EIDOLON VITAL-X.">
+<title>VITAL-X · Recorded research demonstration</title><link rel="stylesheet" href="recorded.css"></head>
+<body><main><header><span>EIDOLON VITAL-X</span><strong>Prerecorded research demo</strong></header>
+<section><p class="eyebrow">SYN-002 · Synthetic ICU replay · Hour 48</p>
+<h1>Can one sensor<br>change the alert?</h1>
+<p>This eight-second recording shows the frozen model scoring a generated case. Change the temperature reading on a copy of the stay, then compare the two predictions.</p>
+<video controls preload="metadata" width="1000" height="625" aria-label="Recorded synthetic sensor experiment" src="investigation.webm"></video>
+<p class="note">Recording only. Live inference is unavailable on this hosted page. The experiment is for research demonstration and has no clinical diagnostic use.</p>
+</section><section class="results"><h2>What changed in the recording?</h2>
+<p>From hour 43, the simulated sensor reads 15% low. Both hour-48 temperatures are missing. The last affected reading was at hour 45, when 38.40 °C became 32.64 °C.</p>
+<dl><div><dt>Recorded risk</dt><dd>3.707%</dd></div><div><dt>With under-read</dt><dd>1.113%</dd></div><div><dt>Alert threshold</dt><dd>1.664%</dd></div></dl>
+<p>The estimate crossed the research alert threshold. The individual fault verdict recommended verifying the measurement.</p></section>
+<footer><a href="https://github.com/skandamp-sudo/eidolon-vital-x/blob/6c48c5bbe0394f6daaf453933aa51567588f3cae/docs/design/synapse/README.md">Experiment and evidence</a><a href="https://doi.org/10.13026/v64v-d857">Study data · Reyna et al., PhysioNet 2019</a></footer></main></body></html>
