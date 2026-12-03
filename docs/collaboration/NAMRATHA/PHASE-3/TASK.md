@@ -15,7 +15,7 @@
 |---|---|
 | Security headers and CSP on every response | Check `content-security-policy` contains `default-src 'self'` and `frame-ancestors 'none'`; `x-frame-options` is `DENY` |
 | CORS allowlist | The `Origin: http://127.0.0.1:5173` request gets the header; `https://evil.example` does not; no `*` |
-| Read-only API | POST, PUT, DELETE and PATCH give 405 on every `/api/...` path |
+| Minimal methods | POST, PUT, DELETE and PATCH give 405 on `/api/health` and `/api/dataset/*`; PUT, DELETE and PATCH give 405 on `/api/core/predict` and `/api/lab/stability` |
 | Body cap | 64 KiB + 1 byte gives 413 |
 | No stack traces | Corrupt `dataset_summary.json` (write `{bad` into it) gives a 500 with exactly `{"detail": "internal server error"}` |
 | No file access | `/api/dataset/../../etc/passwd`, URL-encoded `%2e%2e`, and `/data/raw/...` give 404 |

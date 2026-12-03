@@ -28,7 +28,7 @@ Invalid input raises `pydantic.ValidationError`.
 | `GET /api/health` | 200 |
 | `GET /api/dataset/status` | 200; `ready` is false when `VITALX_DATA_DIR` points to an empty folder |
 | `GET /api/dataset/summary` | 503 when the data is missing |
-| Any POST, PUT, DELETE or PATCH | 405 |
+| POST, PUT, DELETE or PATCH on `/api/health` or `/api/dataset/*` | 405 |
 | Request bodies over 64 KiB | 413 |
 
 ## What to test (at least 12 tests)

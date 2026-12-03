@@ -34,12 +34,12 @@ The two must change together, with agreement from all four members.
 | `GET /api/health` | live | `{status: "ok"}` |
 | `GET /api/dataset/status` | live | `DatasetStatus` |
 | `GET /api/dataset/summary` | live, 503 until built | `DatasetSummary` |
-| `POST /api/core/predict` (`PredictRequest` → `PredictResponse`), `POST /api/lab/stability` (`StabilityRequest` → `StabilityReport`) | schemas defined and tested, routes next | see `api/schemas.py` |
+| `POST /api/core/predict` (`PredictRequest` → `PredictResponse`), `POST /api/lab/stability` (`StabilityRequest` → `StabilityReport`) | live; 503 until the operator sets `VITALX_ACTIVE_MODEL`; calibration and test patients only | see `api/schemas.py` |
 | `GET /api/monitor/...`, `/api/guard/...`, `/api/core/...`, `/api/lab/...`, `/api/evidence/...` | planned | specified when each phase starts |
 
 API rules, enforced by `vitalx/api/security.py` and its tests:
 
-- GET only.
+- GET for health and dataset routes; POST only on `/api/core/predict` and `/api/lab/stability`, with strict schemas.
 - Bodies over 64 KiB are rejected.
 - CORS allowlist only.
 - Generic 500 responses with no stack traces.

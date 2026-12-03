@@ -8,7 +8,7 @@ These are progressive measures for a localhost research prototype. **Passing thi
 |---|---|---|
 | Services bind to 127.0.0.1 only | `README.md` run commands, `vite.config.ts` (`host: '127.0.0.1'`) | Manual |
 | CORS allowlist, no wildcard, no credentials | `vitalx/api/security.py` | `test_cors_allows_only_listed_origin` |
-| Read-only API (GET only) | Routers declare GET only | `test_write_methods_rejected` |
+| Minimal methods: GET for data routes; POST only on predict/stability with strict schemas | Routers | `test_write_methods_rejected` |
 | Request body cap (64 KiB) | `security.py` | `test_oversized_body_rejected` |
 | No stack traces in responses | Generic 500 handler | `test_internal_error_hides_details` |
 | Security headers and CSP on API responses | `security.py` | `test_security_headers_present` |
