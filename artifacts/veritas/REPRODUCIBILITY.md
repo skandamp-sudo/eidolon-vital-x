@@ -8,6 +8,8 @@ From backend, run `uv run --no-sync pytest -q`, `uv run --no-sync mypy src` and 
 
 ## Restricted research reproduction
 
+To reproduce the selected synthetic case without any clinical files, use the local Lab instructions in the project README. Alternatively, run `PYTHONPATH=backend/src:scripts OMP_NUM_THREADS=1 backend/.venv/bin/python scripts/veritas_example.py` in a disposable checkout. It verifies a private copy of the three publicly distributed model files.
+
 Raw observations and per-patient outputs are excluded. Authorized researchers need a private copy of the specific PhysioNet source files and both original model packages for the historical regression; the public portable release contains only the HGB. The offline loader also requires the exact original split, raw checksums and the 24-stay historical selection manifest. The complete approved calibration-inventory hashes are recorded in ARTIFACT-INTEGRITY.json. The 24-stay manifest, legacy logistic weights and private source directory are genuine prerequisites. A fresh anonymous clone alone cannot rerun the full historical comparison. Use the official [PhysioNet distribution](https://physionet.org/content/challenge-2019/1.0.0/) subject to its terms. The VERITAS scripts select and hash only calibration observation files and do not open the mixed cohort archive.
 
 Execute in a disposable research checkout to protect the recorded outputs. Use Python 3.12 and the locked environment. On Unix, from the repository root:
@@ -23,6 +25,7 @@ backend/.venv/bin/python scripts/veritas_physical.py
 backend/.venv/bin/python scripts/veritas_example.py
 backend/.venv/bin/python scripts/veritas_alerts.py
 backend/.venv/bin/python scripts/veritas_calibration.py
+backend/.venv/bin/python scripts/veritas_replay.py
 python3 scripts/veritas_figures.py
 ```
 
