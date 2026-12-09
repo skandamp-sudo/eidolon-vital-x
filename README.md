@@ -286,7 +286,7 @@ Review requests earned no correctness credit. This sample measures fault-induced
 | Verification | pytest, Ruff, mypy, TypeScript build, Oxlint, Node relay test and Chrome browser walkthrough |
 | Hosting | Vercel frontend and server-side relay, Railway single-worker API and private mounted volume |
 
-**SYNAPSE** is the current interface edition. The Python package declares `0.0.1`. The portable distribution uses the v1.0.0 release series. The test badge records a local run. [Backend manifest](backend/pyproject.toml) · [Frontend manifest](frontend/package.json)
+**SYNAPSE** is the current interface edition. The portable application and its citation use version 1.0.1. VERITAS research changes are identified by branch and commit. The test badge records a local run. [Backend manifest](backend/pyproject.toml) · [Frontend manifest](frontend/package.json)
 
 <details>
 <summary><strong>Tracked repository layout</strong></summary>
@@ -483,7 +483,7 @@ The hosted end-to-end checks and local timings answer different questions. Netwo
 
 ## Team and event
 
-**Team EIDOLON** · **AI in Healthcare** · **IGNITRON 2K26 — CODE RUSH**, GM University, Davanagere. The project's verified organizer record lists **3 December 2026, 14:00 IST to 4 December 2026, 14:00 IST**. Individual phase windows and tag permissions require organizer confirmation. [Event and submission record](FINAL-SUBMISSION.md)
+**Team EIDOLON** · **AI in Healthcare** · **IGNITRON 2K26 — CODE RUSH**, GM University, Davanagere. The project's verified organizer record lists **3 December 2026, 14:00 IST to 4 December 2026, 14:00 IST**. Individual phase windows and tag permissions require organizer confirmation. [Event and submission record](docs/submission/FINAL-SUBMISSION.md)
 
 | Member | Assigned responsibility | What the integrated history supports |
 |---|---|---|
@@ -514,7 +514,7 @@ Use [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and hackathon originalit
 | Research design, original frozen operating points and known data-read limitations | [Methods](RESEARCH-METHODOLOGY.md) · [Development protocol](docs/EVALUATION_PROTOCOL.md) |
 | Frozen model fingerprints, preregistration, official utility scorer and cluster intervals | [Freeze manifest](experiments/equilibrium/freeze.json) · [Evaluation addendum](docs/EQUILIBRIUM-PROTOCOL.md) · [Pinned official scorer](https://github.com/physionetchallenges/evaluation-2019/blob/467c49b514542be7a4a0bafe40fa2c3b064dda2e/evaluate_sepsis_score.py) |
 | Bootstrap and numerical checks without touching held-out observations | [Reproducibility instructions](REPRODUCIBILITY.md) · [Independent results](docs/EQUILIBRIUM-RESULTS.md) |
-| Judge script, release materials and system ownership | [Walkthrough](JUDGE-WALKTHROUGH.md) · [Presentation](docs/submission/presentation.html) · [Architecture](docs/ARCHITECTURE.md) · [Research report](FINAL-REPORT.md) |
+| Judge script, release materials and system ownership | [Walkthrough](docs/submission/JUDGE-WALKTHROUGH.md) · [Presentation](docs/submission/presentation.html) · [Architecture](docs/ARCHITECTURE.md) · [Research report](FINAL-REPORT.md) |
 | Software used in the model and console | [scikit-learn](https://scikit-learn.org/stable/) · [FastAPI](https://fastapi.tiangolo.com/) · [React](https://react.dev/) · [Vite](https://vite.dev/) |
 
 The published freeze manifest has SHA-256 `9a3300f380871f897d61bf6c2a7116e9be6c8cb946eff57a9652012477eccfca`. The held-out runner reserved access before reading observations and checkpointed by patient under an exclusive lock. This README uses the sealed aggregate output. The original training command loaded a combined cohort before indexing development partitions, and its recorded source tree was dirty. Those facts limit exact reconstruction of the historical training process. [Audit and provenance](RESEARCH-METHODOLOGY.md)

@@ -23,7 +23,7 @@ The Lab uses a native SVG orthographic projection. Its horizontal dimensions are
 
 Changing the hour requests a scenario panel after a 230 ms scrub delay. Playback waits for the current panel to finish. The view retains up to eight hourly reports for the mounted patient and model. Leaving the view cancels client requests. An already-dispatched synchronous backend sweep may finish on the server. A sweep range describes the chosen perturbations and carries no statistical confidence level.
 
-The production preview reproduced the **SYN-002, hour 48** experiment. Multiplying temperature by **0.85** from hour **43** changed **3.707%** to **1.113%** across the **1.664%** threshold. The panel spanned **1.113%–4.259%** and returned `verification_recommended`. Both the faults and the alert threshold are experimental. [Operator sequence](../../ROUND-1-DEMO.md)
+The production preview reproduced the **SYN-002, hour 48** experiment. Multiplying temperature by **0.85** from hour **43** changed **3.707%** to **1.113%** across the **1.664%** threshold. The panel spanned **1.113%–4.259%** and returned `verification_recommended`. Both the faults and the alert threshold are experimental. [Operator sequence](../submission/ROUND-1-DEMO.md)
 
 ## Browser and engineering checks
 

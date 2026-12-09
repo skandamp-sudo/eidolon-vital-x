@@ -11,10 +11,11 @@ from fastapi import FastAPI, Request
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
+from vitalx import __version__
 from vitalx.api import dataset, predict, security, studio, workspace
 
 # Interactive docs are useful locally; disable them for any shared deployment.
-app = FastAPI(title="EIDOLON VITAL-X", version="0.0.1")
+app = FastAPI(title="EIDOLON VITAL-X", version=__version__)
 if os.getenv("VITALX_STUDIO_LOCAL") == "1":
     from vitalx.api import research
 
