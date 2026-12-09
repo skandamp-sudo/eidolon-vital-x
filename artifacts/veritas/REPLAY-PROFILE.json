@@ -1,0 +1,33 @@
+{
+  "verified": [
+    "ALERT-POLICY-RESULTS.json",
+    "BASELINE-COMPARISON.json",
+    "CALIBRATION-ANALYSIS.json",
+    "PHYSICAL-PANEL-RESULTS.json",
+    "POSITIVE-NEGATIVE-FAULT-RESULTS.json",
+    "SYNTHETIC-FLIP.json",
+    "BASELINE-COMPARISON.csv"
+  ],
+  "resources": {
+    "band_baseline": {
+      "seconds": 24.902716251999664,
+      "peak_rss_bytes": 199589888
+    },
+    "veritas_physical": {
+      "seconds": 20.439107064999916,
+      "peak_rss_bytes": 198578176
+    },
+    "veritas_example": {
+      "seconds": 4.378380935000678,
+      "peak_rss_bytes": 190091264
+    },
+    "veritas_alerts": {
+      "seconds": 2.5315343239999493,
+      "peak_rss_bytes": 198791168
+    },
+    "veritas_calibration": {
+      "seconds": 1.7525631660009822,
+      "peak_rss_bytes": 198868992
+    }
+  }
+}

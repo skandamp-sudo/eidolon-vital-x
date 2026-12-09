@@ -112,6 +112,14 @@
     "before_phase_11": {
       "sha256_of_sorted_json_map": "30f4ddcf52fea1ef30b883d319aa88736b58a8069999f6d37e9273f8581bb56f",
       "files_verified": 23
+    },
+    "after_phase_11": {
+      "sha256_of_sorted_json_map": "30f4ddcf52fea1ef30b883d319aa88736b58a8069999f6d37e9273f8581bb56f",
+      "files_verified": 23
+    },
+    "before_phase_12": {
+      "sha256_of_sorted_json_map": "30f4ddcf52fea1ef30b883d319aa88736b58a8069999f6d37e9273f8581bb56f",
+      "files_verified": 23
     }
   }
 }
