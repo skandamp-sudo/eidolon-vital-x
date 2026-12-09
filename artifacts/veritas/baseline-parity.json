@@ -1,0 +1,29 @@
+{
+  "scope": "Phase 0 baseline parity, every calibration stay in original hospital/file order",
+  "patients": 6050,
+  "hours": 234037,
+  "threshold": 0.0166358595194085,
+  "calibration_metrics": {
+    "rows": 234037,
+    "positives": 4183,
+    "auroc": 0.8367,
+    "auprc": 0.1084,
+    "brier": 0.01658,
+    "ece": 0.0
+  },
+  "derived_threshold": 0.0166358595194085,
+  "derived_margin": 0.019253,
+  "operating_point": {
+    "sensitivity": 0.8001,
+    "specificity": 0.7194,
+    "ppv": 0.0493,
+    "flagged_fraction": 0.2899
+  },
+  "features_unequal_by_column": {},
+  "hours_with_different_features": 0,
+  "hours_with_different_risks": 0,
+  "max_absolute_risk_difference": 0.0,
+  "different_alerts_between_feature_paths": 0,
+  "different_alerts_after_timeline_rounding": 0,
+  "elapsed_seconds": 25.40450929600047
+}

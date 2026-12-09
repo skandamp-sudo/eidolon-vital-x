@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import {snapshot} from '../../state/investigation'
 import {PinBoard} from './PinBoard'
 import {VITALS} from '../../api/types'
-import { api } from '../../api/client'
+import { api, localResearch } from '../../api/client'
+import { ResearchLab } from './ResearchLab'
 import type { FaultKind, Perturbation, Scenario, ScenarioPanel, Series, StabilityReport, Timeline } from '../../api/types'
 import { TimeChart, type Line } from '../../charts/TimeChart'
 import { PatientPicker } from '../../components/shell/PatientDrawer'
@@ -18,7 +19,7 @@ import { crossing } from './scenarioView'
 import './universe.css'
 
 const RiskUniverse = lazy(() => import('./RiskUniverse'))
-type LabMode = 'signature' | 'universe' | 'designer'
+type LabMode = 'signature' | 'universe' | 'designer' | 'research'
 
 type Params = Record<string, number>
 type Fault = { measurement: string; kind: FaultKind; params: Params }
@@ -88,10 +89,12 @@ function LabConsole({ presentation, paused = false }: LabProps) {
   return <div className="space-y-4">
     {!presentation && <div className="vx-lab-tabs" role="group" aria-label="Lab experiments">
       {([{value:'universe',label:'Risk universe'},{value:'signature',label:'Signature experiment'},{value:'designer',label:'Fault designer'}] as const).map(item=><Button key={item.value} variant={mode===item.value?'primary':'quiet'} pressed={mode===item.value} onClick={()=>open(item.value)}>{item.label}</Button>)}
+      {localResearch && <Button variant={mode==='research'?'primary':'quiet'} pressed={mode==='research'} onClick={()=>open('research')}>Measurement sensitivity</Button>}
     </div>}
     {!presentation && mode !== 'signature' && <PatientPicker />}
     {!tl ? fallback : preset ? <p role="status">Loading the synthetic experiment…</p> :
       mode==='signature' && tl.patient_ref==='SYN-002' ? <SignatureExperiment paused={paused} key={tl.model_id} tl={tl} reveal={()=>{setHour(48);setMeasurement('Temp');setFamily('Under-read');setMode('universe')}} /> :
+      mode==='research' ? <><ReplayControls tl={tl} playable={false}/><ResearchLab key={tl.patient_ref+'@'+hour} tl={tl} hour={hour}/></> :
       mode==='designer' ? <Designer key={tl.patient_ref} tl={tl} explore={()=>open('universe')}/> :
       <Suspense fallback={<Skeleton className="h-72"/>}><RiskUniverse key={tl.model_id+'@'+tl.patient_ref} tl={tl} paused={paused}/></Suspense>}
   </div>

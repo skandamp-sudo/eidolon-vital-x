@@ -1,0 +1,9 @@
+# Threats to validity
+
+- **Calibration reuse.** The same partition fitted the original isotonic mapping and alert cutoff. Patient-disjoint exploratory folds protect the new policy comparison from direct fitting on its assessment patients, but do not restore independent model validation.
+- **Selection and weighting.** Sampling enriches for ever-septic stays and positive hours. Each fault has equal weight regardless of its likelihood. Case mix, observed chart frequency and synthetic intervention design can dominate retained error.
+- **Circularity.** A panel-aware rule can detect its own simulated threshold crossings. A prospective test should separate interventions available to the policy from interventions or observed errors used to score it.
+- **Provenance.** Thermometer site, acquisition method, device identity, sub-hour synchronization and measured device error are unavailable. Shared-source faults are hypothetical. Physiological extremes may be real. The finite search can miss disconnected or narrow crossings.
+- **Outcome interpretation.** Hourly challenge labels begin six hours before reconstructed onset; some records are already positive at the first row. A negative reference label is not proof that a clinician should ignore deterioration. Sparse notification pulses and hourly utility measure different objectives.
+- **Uncertainty.** Patient-cluster intervals account for repeated hours and scenarios within patients. They do not capture sampling a different hospital or panel, uncertainty in fitted model parameters, or multiplicity among secondary outcomes.
+- **Human and clinical outcomes.** No reader study, adjudication, prospective implementation, device-level validation, treatment effect or clinical benefit was measured. An alert witness can explain sensitivity without improving a reader's decision.

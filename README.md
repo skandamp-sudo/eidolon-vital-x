@@ -7,7 +7,7 @@
 Install **Git**, **Node.js 24 LTS** with npm, and **uv**. Setup uses uv to select or install CPython 3.12 and installs locked dependencies. A 64-bit CPU and a current browser are sufficient for the synthetic demonstration. The initial setup needs internet access. After setup, the application runs on loopback with the included frozen model. [Node.js](https://nodejs.org/) · [uv installation](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
-git clone https://github.com/skandamp-sudo/eidolon-vital-x.git
+git clone --branch research/veritas https://github.com/skandamp-sudo/eidolon-vital-x.git
 cd eidolon-vital-x
 ```
 
@@ -33,7 +33,7 @@ Open **[the local console](http://127.0.0.1:4173/)** when the launcher prints **
 
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-26495f) ![FastAPI 0.165.0](https://img.shields.io/badge/FastAPI-0.165.0-16665f) ![React 19.3.1](https://img.shields.io/badge/React-19.3.1-265a73) ![TypeScript 7.0.2](https://img.shields.io/badge/TypeScript-7.0.2-305680) ![scikit-learn 1.9.1](https://img.shields.io/badge/scikit--learn-1.9.1-765341)
 
-![Research prototype](https://img.shields.io/badge/status-research_prototype-705479) ![Local backend snapshot, 149 tests passed](https://img.shields.io/badge/local_pytest-149_passed-226951) ![Current edition SYNAPSE](https://img.shields.io/badge/edition-SYNAPSE-364860)
+![Research prototype](https://img.shields.io/badge/status-research_prototype-705479) ![Local backend snapshot, 164 tests passed](https://img.shields.io/badge/local_pytest-164_passed-226951) ![Current edition SYNAPSE](https://img.shields.io/badge/edition-SYNAPSE-364860)
 
 > **Research use only.** VITAL-X has no clinical diagnostic validation. The public console uses synthetic patients. Evidence displays previously computed study aggregates. A judge pass unlocks live inference. Visitors can view the labeled recording without a pass.
 
@@ -44,6 +44,16 @@ Open **[the local console](http://127.0.0.1:4173/)** when the launcher prints **
 | [Interactive showcase](#interactive-showcase) | [Scientific results](#scientific-results) | [Cloud, security and privacy](#cloud-security-and-privacy) |
 | [Signature experiment](#signature-experiment) | [Architecture](#architecture) | [Engineering verification](#engineering-verification) |
 | [Team and event](#team-and-event) | [Limitations and future work](#limitations-and-future-work) | [Stack and repository](#stack-and-repository) · [Documentation](#documentation-and-reproducibility) |
+
+## VERITAS exploratory results
+
+At equal workload, both the original stability rule and a threshold-distance band flagged **295 of 295 newly induced errors**. Each requested **194 reviews out of 245 assessments**. The original rule retained fewer wrong fault decisions, **21.57% versus 49.02%**. The paired difference was **−27.45 percentage points** (95% patient-bootstrap interval −40.64 to −12.73). The prespecified incremental capture advantage was absent. The experiment used 200 exploratory assessment stays disjoint from the 200 development stays. Both groups came from the partition used for original probability calibration.
+
+In the local console, open **Lab → Measurement sensitivity**. Choose the **Gradual deterioration** synthetic case, set **ICU hour 37**, select **Temp** and enter a search radius of **0.1 °C**. The engine searches both directions, shows tested resolution and reports a witnessed threshold crossing. Switch to **Physical-unit panel v1** for 34 additional interventions. **Guard** separates clinical and measurement concerns. **Evidence** shows coverage, errors and calibration alongside the original sealed record.
+
+![Local synthetic temperature flip with the frozen calibrated HGB](artifacts/veritas/synthetic-flip.png)
+
+A six-hour offset of −0.1 °C changes two recorded observations and moves the prediction from **1.807% to 1.319%**. This selected example establishes a model response. Its frequency in real devices is unknown. [Research report](artifacts/veritas/EXECUTIVE-SUMMARY.md) · [Committed protocol](artifacts/veritas/RESEARCH-PROTOCOL.md) · [Machine-readable results](artifacts/veritas/BASELINE-COMPARISON.csv) · [Reproducibility](artifacts/veritas/REPRODUCIBILITY.md) · [Limitations](artifacts/veritas/THREATS-TO-VALIDITY.md)
 
 ## Abstract and problem
 
@@ -286,7 +296,7 @@ Review requests earned no correctness credit. This sample measures fault-induced
 | Verification | pytest, Ruff, mypy, TypeScript build, Oxlint, Node relay test and Chrome browser walkthrough |
 | Hosting | Vercel frontend and server-side relay, Railway single-worker API and private mounted volume |
 
-**SYNAPSE** is the current interface edition. The Python package declares `0.0.1`. The portable distribution uses the v1.0.0 release series. The test badge records a local run. [Backend manifest](backend/pyproject.toml) · [Frontend manifest](frontend/package.json)
+**SYNAPSE** is the current interface edition. The portable application and its citation use version 1.0.1. VERITAS research changes are identified by branch and commit. The test badge records a local run. [Backend manifest](backend/pyproject.toml) · [Frontend manifest](frontend/package.json)
 
 <details>
 <summary><strong>Tracked repository layout</strong></summary>
@@ -483,7 +493,7 @@ The hosted end-to-end checks and local timings answer different questions. Netwo
 
 ## Team and event
 
-**Team EIDOLON** · **AI in Healthcare** · **IGNITRON 2K26 — CODE RUSH**, GM University, Davanagere. The project's verified organizer record lists **3 December 2026, 14:00 IST to 4 December 2026, 14:00 IST**. Individual phase windows and tag permissions require organizer confirmation. [Event and submission record](FINAL-SUBMISSION.md)
+**Team EIDOLON** · **AI in Healthcare** · **IGNITRON 2K26 — CODE RUSH**, GM University, Davanagere. The project's verified organizer record lists **3 December 2026, 14:00 IST to 4 December 2026, 14:00 IST**. Individual phase windows and tag permissions require organizer confirmation. [Event and submission record](docs/submission/FINAL-SUBMISSION.md)
 
 | Member | Assigned responsibility | What the integrated history supports |
 |---|---|---|
@@ -514,7 +524,7 @@ Use [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and hackathon originalit
 | Research design, original frozen operating points and known data-read limitations | [Methods](RESEARCH-METHODOLOGY.md) · [Development protocol](docs/EVALUATION_PROTOCOL.md) |
 | Frozen model fingerprints, preregistration, official utility scorer and cluster intervals | [Freeze manifest](experiments/equilibrium/freeze.json) · [Evaluation addendum](docs/EQUILIBRIUM-PROTOCOL.md) · [Pinned official scorer](https://github.com/physionetchallenges/evaluation-2019/blob/467c49b514542be7a4a0bafe40fa2c3b064dda2e/evaluate_sepsis_score.py) |
 | Bootstrap and numerical checks without touching held-out observations | [Reproducibility instructions](REPRODUCIBILITY.md) · [Independent results](docs/EQUILIBRIUM-RESULTS.md) |
-| Judge script, release materials and system ownership | [Walkthrough](JUDGE-WALKTHROUGH.md) · [Presentation](docs/submission/presentation.html) · [Architecture](docs/ARCHITECTURE.md) · [Research report](FINAL-REPORT.md) |
+| Judge script, release materials and system ownership | [Walkthrough](docs/submission/JUDGE-WALKTHROUGH.md) · [Presentation](docs/submission/presentation.html) · [Architecture](docs/ARCHITECTURE.md) · [Research report](FINAL-REPORT.md) |
 | Software used in the model and console | [scikit-learn](https://scikit-learn.org/stable/) · [FastAPI](https://fastapi.tiangolo.com/) · [React](https://react.dev/) · [Vite](https://vite.dev/) |
 
 The published freeze manifest has SHA-256 `9a3300f380871f897d61bf6c2a7116e9be6c8cb946eff57a9652012477eccfca`. The held-out runner reserved access before reading observations and checkpointed by patient under an exclusive lock. This README uses the sealed aggregate output. The original training command loaded a combined cohort before indexing development partitions, and its recorded source tree was dirty. Those facts limit exact reconstruction of the historical training process. [Audit and provenance](RESEARCH-METHODOLOGY.md)

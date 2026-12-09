@@ -1,4 +1,5 @@
 import { PolicyComparison } from './PolicyComparison'
+import {VeritasResults} from './VeritasResults'
 import { CalibrationAudit } from './CalibrationAudit'
 import { HeldoutResults } from './HeldoutResults'
 import { StudyFigures } from './StudyFigures'
@@ -21,6 +22,7 @@ export function EvidenceWorkspace() {
       <StudyFigures ev={ev} />
       <ProtocolStatus ev={ev} />
       <HeldoutResults ev={ev} />
+      <VeritasResults/>
       <PolicyComparison />
       <CalibrationAudit />
       {dataset.state === 'ready' ? <><Provenance d={dataset.data} /><Partitions d={dataset.data} /></>

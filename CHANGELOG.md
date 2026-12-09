@@ -1,5 +1,9 @@
 # Release history
 
+## Unreleased · VERITAS research branch
+
+Added an independently replayed comparison of verification policies, a versioned GUARD research configuration, physical-unit fault experiments, a bounded flip search and local console integration. The new assessment includes positive and negative hours. The matched threshold band captured all newly induced errors at the same workload as V1. V1 had lower retained error. The repository contains aggregate results, source references and a protocol for independent replication. The original model, panel, evaluation and competition checkpoint retain their recorded hashes. [VERITAS research report](artifacts/veritas/EXECUTIVE-SUMMARY.md)
+
 ## v1.0.1 · 9 December 2026
 
 Sorted four import blocks flagged by the final lint check. The distributed model and scientific reports have identical checksums to v1.0.0.

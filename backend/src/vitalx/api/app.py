@@ -11,11 +11,15 @@ from fastapi import FastAPI, Request
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import JSONResponse, Response
 
+from vitalx import __version__
 from vitalx.api import dataset, predict, security, studio, workspace
 
 # Interactive docs are useful locally; disable them for any shared deployment.
-app = FastAPI(title="EIDOLON VITAL-X", version="0.0.1")
+app = FastAPI(title="EIDOLON VITAL-X", version=__version__)
 if os.getenv("VITALX_STUDIO_LOCAL") == "1":
+    from vitalx.api import research
+
+    app.include_router(research.router)
     app.include_router(studio.router)
     slots = BoundedSemaphore(2)
     loopback = {"localhost", "127.0.0.1", "::1"}
@@ -37,7 +41,8 @@ if os.getenv("VITALX_STUDIO_LOCAL") == "1":
             return JSONResponse({"detail": "JSON required"}, 415)
         if request.url.path not in {"/api/studio/library", "/api/studio/preview", "/api/studio/process",
                                      "/api/monitor/timeline", "/api/lab/perturb", "/api/lab/stability",
-                                     "/api/core/predict"}:
+                                     "/api/core/predict", "/api/lab/flip", "/api/lab/physical",
+                                     "/api/guard/research"}:
             return await call_next(request)
         if not slots.acquire(blocking=False):
             return JSONResponse({"detail": "Studio is busy. Retry shortly."}, 429)

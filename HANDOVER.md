@@ -28,11 +28,11 @@ Across five fresh Chrome contexts on the prepared Mac, median navigation to an a
 
 ## Omega release
 
-Start with [FINAL-SUBMISSION.md](FINAL-SUBMISSION.md) and the [seven-minute operator walkthrough](JUDGE-WALKTHROUGH.md). Engineering checkpoint `39315f4` adds the 24-stay calibration comparison and the streamed request limit. Equilibrium completed the joint evaluation. The private ledger is sealed. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md) The local demo uses the same model and private calibration sample. See [reproduction instructions](REPRODUCIBILITY.md) and [security audit](SECURITY-AUDIT.md).
+Start with [FINAL-SUBMISSION.md](docs/submission/FINAL-SUBMISSION.md) and the [seven-minute operator walkthrough](docs/submission/JUDGE-WALKTHROUGH.md). Engineering checkpoint `39315f4` adds the 24-stay calibration comparison and the streamed request limit. Equilibrium completed the joint evaluation. The private ledger is sealed. [Equilibrium results](docs/EQUILIBRIUM-RESULTS.md) The local demo uses the same model and private calibration sample. See [reproduction instructions](REPRODUCIBILITY.md) and [security audit](SECURITY-AUDIT.md).
 
 ## Operator checkpoint · 3 December 2026
 
-Open the local production preview at `http://127.0.0.1:4173` and choose **Judge experience**. The nine-stage sequence, three reproducible cases and exact restart commands are in [ROUND-1-DEMO.md](ROUND-1-DEMO.md). For the fastest demonstration, choose **Signature experiment**, apply the temperature under-read and explore the 36 faults. The **Fault designer** tab contains the original custom single-fault controls.
+Open the local production preview at `http://127.0.0.1:4173` and choose **Judge experience**. The nine-stage sequence, three reproducible cases and exact restart commands are in [ROUND-1-DEMO.md](docs/submission/ROUND-1-DEMO.md). For the fastest demonstration, choose **Signature experiment**, apply the temperature under-read and explore the 36 faults. The **Fault designer** tab contains the original custom single-fault controls.
 
 The recovery branch `recovery/pre-transcendence` points to `834bfc9a28a03bdf2061ff1cd1e802eddfabb423`, including Kavana's move of the unfinished RiskStatus component. The visual release uses the same local model, backend and frozen protocols. Full checkpoint details, browser measurements and verification limits are in the [interface verification record](docs/design/TRANSCENDENCE.md).
 
@@ -104,7 +104,7 @@ cd backend && PYTHONPATH=src uv run python -m vitalx.core.train --model hgb --tr
 cd backend && PYTHONPATH=src uv run python -m vitalx.core.policy --model-id hgb-fa94417d2666aacf
 ```
 
-For Round 1 use [ROUND-1-DEMO.md](ROUND-1-DEMO.md) for calibration-isolated startup and the verified Chrome sequence.
+For Round 1 use [ROUND-1-DEMO.md](docs/submission/ROUND-1-DEMO.md) for calibration-isolated startup and the verified Chrome sequence.
 
 Start the general development demo (two terminals, localhost only, no authentication):
 

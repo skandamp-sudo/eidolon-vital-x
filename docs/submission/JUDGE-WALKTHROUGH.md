@@ -6,7 +6,7 @@
 2. **1:00–2:00** Open **Monitor**, select a channel and move the replay hour. Open **Guard** to inspect its flags, then **Lab → Risk universe**. Select and pin a fault, or move through time to see how its sensitivity changes.
 3. **2:00–3:00** Open **Data Studio → Editor**. Enter HR 82 at hour 1, add an hour and enter HR 95. Leave unknown cells blank. Validate, score and open Overview. For the signature comparison, importing the supplied synthetic deterioration CSV returns 3.707% at hour 48.
 
-The hosted walkthrough uses built-in synthetic cases. Use the prepared local machine for historical files. [LIVEWIRE operator guide](docs/LIVEWIRE.md)
+The hosted walkthrough uses built-in synthetic cases. Use the prepared local machine for historical files. [LIVEWIRE operator guide](../LIVEWIRE.md)
 
 
 ## Three minutes

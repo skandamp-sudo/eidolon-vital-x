@@ -1,0 +1,631 @@
+{
+  "assessment_stays": 200,
+  "recorded_hours": 8810,
+  "definition": "One positive notification pulse at eligible recorded hours; underlying model alerts remain visible.",
+  "elapsed_seconds": 2.562240577999546,
+  "policies": {
+    "hourly": {
+      "sensitivity": {
+        "point": 0.8108108108108109,
+        "ci95": [
+          0.7157379203694395,
+          0.8912190669194016
+        ],
+        "defined_draws": 1000
+      },
+      "specificity": {
+        "point": 0.5789410493456597,
+        "ci95": [
+          0.514565323108434,
+          0.6450525210846816
+        ],
+        "defined_draws": 1000
+      },
+      "ppv": {
+        "point": 0.10007698229407236,
+        "ci95": [
+          0.08015218264490334,
+          0.12515971517238364
+        ],
+        "defined_draws": 1000
+      },
+      "npv": {
+        "point": 0.9814777121921433,
+        "ci95": [
+          0.9720477338337576,
+          0.9893629170495511
+        ],
+        "defined_draws": 1000
+      },
+      "false_notifications_per_recorded_day": {
+        "point": 9.553688989784336,
+        "ci95": [
+          7.985019799136846,
+          11.073828458184527
+        ],
+        "defined_draws": 1000
+      },
+      "notifications_per_recorded_day": {
+        "point": 10.6161180476731,
+        "ci95": [
+          9.132795326244498,
+          12.075610175082995
+        ],
+        "defined_draws": 1000
+      },
+      "never_septic_notification_rate": {
+        "point": 0.6666666666666666,
+        "ci95": [
+          0.5933333333333334,
+          0.74
+        ],
+        "defined_draws": 1000
+      },
+      "detectable_onset_stay_detection": {
+        "point": 0.9333333333333333,
+        "ci95": [
+          0.8535936689154126,
+          1.0
+        ],
+        "defined_draws": 1000
+      },
+      "challenge_utility": {
+        "point": 0.599890919007363,
+        "ci95": [
+          0.50618379486151,
+          0.6765730086270124
+        ],
+        "defined_draws": 1000
+      },
+      "detected": 42,
+      "eligible_septic": 45,
+      "lost_pre_onset_detection": 0,
+      "missed_positive_hours": 91,
+      "suppressed_baseline_positive_alert_hours": 0,
+      "lead_hours_quartiles": [
+        12.0,
+        40.5,
+        100.75
+      ],
+      "delay_hours_paired_detections_quartiles": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "two_of_three": {
+      "sensitivity": {
+        "point": 0.7796257796257796,
+        "ci95": [
+          0.6789219530706471,
+          0.8679245283018868
+        ],
+        "defined_draws": 1000
+      },
+      "specificity": {
+        "point": 0.6093168447592748,
+        "ci95": [
+          0.5413617998390142,
+          0.6781083038128984
+        ],
+        "defined_draws": 1000
+      },
+      "ppv": {
+        "point": 0.10333425186001653,
+        "ci95": [
+          0.08166768095271049,
+          0.13200458542837026
+        ],
+        "defined_draws": 1000
+      },
+      "npv": {
+        "point": 0.9795406292221579,
+        "ci95": [
+          0.9700546227300705,
+          0.9876191297300855
+        ],
+        "defined_draws": 1000
+      },
+      "false_notifications_per_recorded_day": {
+        "point": 8.864472190692394,
+        "ci95": [
+          7.245446743411831,
+          10.462729340715349
+        ],
+        "defined_draws": 1000
+      },
+      "notifications_per_recorded_day": {
+        "point": 9.886038592508513,
+        "ci95": [
+          8.315845074872954,
+          11.380921647584437
+        ],
+        "defined_draws": 1000
+      },
+      "never_septic_notification_rate": {
+        "point": 0.5133333333333333,
+        "ci95": [
+          0.4266666666666667,
+          0.5933333333333334
+        ],
+        "defined_draws": 1000
+      },
+      "detectable_onset_stay_detection": {
+        "point": 0.9111111111111111,
+        "ci95": [
+          0.8222222222222222,
+          0.9791772959183673
+        ],
+        "defined_draws": 1000
+      },
+      "challenge_utility": {
+        "point": 0.5813403326970277,
+        "ci95": [
+          0.48758618543712995,
+          0.6624134707627037
+        ],
+        "defined_draws": 1000
+      },
+      "detected": 41,
+      "eligible_septic": 45,
+      "lost_pre_onset_detection": 1,
+      "missed_positive_hours": 106,
+      "suppressed_baseline_positive_alert_hours": 15,
+      "lead_hours_quartiles": [
+        13.0,
+        39.0,
+        101.0
+      ],
+      "delay_hours_paired_detections_quartiles": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "two_consecutive": {
+      "sensitivity": {
+        "point": 0.7713097713097713,
+        "ci95": [
+          0.6715169198123744,
+          0.8586720139054745
+        ],
+        "defined_draws": 1000
+      },
+      "specificity": {
+        "point": 0.6143594669227999,
+        "ci95": [
+          0.5466989800766948,
+          0.6829072746590633
+        ],
+        "defined_draws": 1000
+      },
+      "ppv": {
+        "point": 0.10354451576890873,
+        "ci95": [
+          0.08179349840869168,
+          0.13251585878863342
+        ],
+        "defined_draws": 1000
+      },
+      "npv": {
+        "point": 0.9789554237612397,
+        "ci95": [
+          0.9694722492114387,
+          0.9871216867333799
+        ],
+        "defined_draws": 1000
+      },
+      "false_notifications_per_recorded_day": {
+        "point": 8.75005675368899,
+        "ci95": [
+          7.14080140391343,
+          10.333813326745995
+        ],
+        "defined_draws": 1000
+      },
+      "notifications_per_recorded_day": {
+        "point": 9.760726447219069,
+        "ci95": [
+          8.207450694380217,
+          11.257043038834754
+        ],
+        "defined_draws": 1000
+      },
+      "never_septic_notification_rate": {
+        "point": 0.5133333333333333,
+        "ci95": [
+          0.4266666666666667,
+          0.5933333333333334
+        ],
+        "defined_draws": 1000
+      },
+      "detectable_onset_stay_detection": {
+        "point": 0.9111111111111111,
+        "ci95": [
+          0.8222222222222222,
+          0.9791772959183673
+        ],
+        "defined_draws": 1000
+      },
+      "challenge_utility": {
+        "point": 0.5735069539132807,
+        "ci95": [
+          0.4792455665143398,
+          0.654038089526898
+        ],
+        "defined_draws": 1000
+      },
+      "detected": 41,
+      "eligible_septic": 45,
+      "lost_pre_onset_detection": 1,
+      "missed_positive_hours": 110,
+      "suppressed_baseline_positive_alert_hours": 19,
+      "lead_hours_quartiles": [
+        13.0,
+        39.0,
+        101.0
+      ],
+      "delay_hours_paired_detections_quartiles": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "cooldown_6h": {
+      "sensitivity": {
+        "point": 0.1392931392931393,
+        "ci95": [
+          0.11875,
+          0.15670103092783505
+        ],
+        "defined_draws": 1000
+      },
+      "specificity": {
+        "point": 0.9137951734902149,
+        "ci95": [
+          0.9040994104293687,
+          0.9240743181424553
+        ],
+        "defined_draws": 1000
+      },
+      "ppv": {
+        "point": 0.08535031847133757,
+        "ci95": [
+          0.06758228585128609,
+          0.10618572343797417
+        ],
+        "defined_draws": 1000
+      },
+      "npv": {
+        "point": 0.9484112149532711,
+        "ci95": [
+          0.9422363340784393,
+          0.9538491345156893
+        ],
+        "defined_draws": 1000
+      },
+      "false_notifications_per_recorded_day": {
+        "point": 1.9559591373439273,
+        "ci95": [
+          1.713409484143561,
+          2.1889644340810293
+        ],
+        "defined_draws": 1000
+      },
+      "notifications_per_recorded_day": {
+        "point": 2.1384790011350736,
+        "ci95": [
+          1.9016753888512787,
+          2.357464960616738
+        ],
+        "defined_draws": 1000
+      },
+      "never_septic_notification_rate": {
+        "point": 0.6666666666666666,
+        "ci95": [
+          0.5933333333333334,
+          0.74
+        ],
+        "defined_draws": 1000
+      },
+      "detectable_onset_stay_detection": {
+        "point": 0.9333333333333333,
+        "ci95": [
+          0.8535936689154126,
+          1.0
+        ],
+        "defined_draws": 1000
+      },
+      "challenge_utility": {
+        "point": 0.1038314698663758,
+        "ci95": [
+          0.08378227264803424,
+          0.12084245507593497
+        ],
+        "defined_draws": 1000
+      },
+      "detected": 42,
+      "eligible_septic": 45,
+      "lost_pre_onset_detection": 0,
+      "missed_positive_hours": 414,
+      "suppressed_baseline_positive_alert_hours": 323,
+      "lead_hours_quartiles": [
+        12.0,
+        40.5,
+        100.75
+      ],
+      "delay_hours_paired_detections_quartiles": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rising_edge": {
+      "sensitivity": {
+        "point": 0.0395010395010395,
+        "ci95": [
+          0.024844720496894408,
+          0.05613597972972973
+        ],
+        "defined_draws": 1000
+      },
+      "specificity": {
+        "point": 0.9645815824228599,
+        "ci95": [
+          0.9596505912375148,
+          0.9694818978426326
+        ],
+        "defined_draws": 1000
+      },
+      "ppv": {
+        "point": 0.06050955414012739,
+        "ci95": [
+          0.03797283832158542,
+          0.08728960615931299
+        ],
+        "defined_draws": 1000
+      },
+      "npv": {
+        "point": 0.9456214689265536,
+        "ci95": [
+          0.9388344628336212,
+          0.951646434937421
+        ],
+        "defined_draws": 1000
+      },
+      "false_notifications_per_recorded_day": {
+        "point": 0.8036322360953462,
+        "ci95": [
+          0.6944951907267034,
+          0.9139986035288958
+        ],
+        "defined_draws": 1000
+      },
+      "notifications_per_recorded_day": {
+        "point": 0.8553916004540295,
+        "ci95": [
+          0.7408040741680333,
+          0.970596222631892
+        ],
+        "defined_draws": 1000
+      },
+      "never_septic_notification_rate": {
+        "point": 0.6666666666666666,
+        "ci95": [
+          0.5933333333333334,
+          0.74
+        ],
+        "defined_draws": 1000
+      },
+      "detectable_onset_stay_detection": {
+        "point": 0.9333333333333333,
+        "ci95": [
+          0.8535936689154126,
+          1.0
+        ],
+        "defined_draws": 1000
+      },
+      "challenge_utility": {
+        "point": 0.026383965094082366,
+        "ci95": [
+          0.01182238845691224,
+          0.04311224267361386
+        ],
+        "defined_draws": 1000
+      },
+      "detected": 42,
+      "eligible_septic": 45,
+      "lost_pre_onset_detection": 0,
+      "missed_positive_hours": 462,
+      "suppressed_baseline_positive_alert_hours": 371,
+      "lead_hours_quartiles": [
+        12.0,
+        40.5,
+        100.75
+      ],
+      "delay_hours_paired_detections_quartiles": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "budget_one": {
+      "sensitivity": {
+        "point": 0.010395010395010396,
+        "ci95": [
+          0.002066115702479339,
+          0.01914710217402744
+        ],
+        "defined_draws": 1000
+      },
+      "specificity": {
+        "point": 0.9829511345899868,
+        "ci95": [
+          0.9806322746375057,
+          0.9851372823025937
+        ],
+        "defined_draws": 1000
+      },
+      "ppv": {
+        "point": 0.034013605442176874,
+        "ci95": [
+          0.006802721088435374,
+          0.06429727646454264
+        ],
+        "defined_draws": 1000
+      },
+      "npv": {
+        "point": 0.9450536765554658,
+        "ci95": [
+          0.9380759597948035,
+          0.9513067379213007
+        ],
+        "defined_draws": 1000
+      },
+      "false_notifications_per_recorded_day": {
+        "point": 0.38683314415437003,
+        "ci95": [
+          0.338013842929937,
+          0.43662692280975274
+        ],
+        "defined_draws": 1000
+      },
+      "notifications_per_recorded_day": {
+        "point": 0.4004540295119183,
+        "ci95": [
+          0.3471543647037738,
+          0.4522753304490405
+        ],
+        "defined_draws": 1000
+      },
+      "never_septic_notification_rate": {
+        "point": 0.6666666666666666,
+        "ci95": [
+          0.5933333333333334,
+          0.74
+        ],
+        "defined_draws": 1000
+      },
+      "detectable_onset_stay_detection": {
+        "point": 0.9333333333333333,
+        "ci95": [
+          0.8535936689154126,
+          1.0
+        ],
+        "defined_draws": 1000
+      },
+      "challenge_utility": {
+        "point": 0.006074447777474767,
+        "ci95": [
+          -0.0002808450322131979,
+          0.013459385929311514
+        ],
+        "defined_draws": 1000
+      },
+      "detected": 42,
+      "eligible_septic": 45,
+      "lost_pre_onset_detection": 0,
+      "missed_positive_hours": 476,
+      "suppressed_baseline_positive_alert_hours": 385,
+      "lead_hours_quartiles": [
+        12.0,
+        40.5,
+        100.75
+      ],
+      "delay_hours_paired_detections_quartiles": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "hysteresis": {
+      "sensitivity": {
+        "point": 0.035343035343035345,
+        "ci95": [
+          0.02259201024924296,
+          0.050314465408805034
+        ],
+        "defined_draws": 1000
+      },
+      "specificity": {
+        "point": 0.9659022691799736,
+        "ci95": [
+          0.9612607548257994,
+          0.9705051330346238
+        ],
+        "defined_draws": 1000
+      },
+      "ppv": {
+        "point": 0.05647840531561462,
+        "ci95": [
+          0.03483667874966111,
+          0.08196850597300512
+        ],
+        "defined_draws": 1000
+      },
+      "npv": {
+        "point": 0.9454695028793043,
+        "ci95": [
+          0.9388939784508822,
+          0.9515641320820905
+        ],
+        "defined_draws": 1000
+      },
+      "false_notifications_per_recorded_day": {
+        "point": 0.7736662883087401,
+        "ci95": [
+          0.6707974196497379,
+          0.8803154943478112
+        ],
+        "defined_draws": 1000
+      },
+      "notifications_per_recorded_day": {
+        "point": 0.819977298524404,
+        "ci95": [
+          0.7092865178316632,
+          0.9309969033366099
+        ],
+        "defined_draws": 1000
+      },
+      "never_septic_notification_rate": {
+        "point": 0.6666666666666666,
+        "ci95": [
+          0.5933333333333334,
+          0.74
+        ],
+        "defined_draws": 1000
+      },
+      "detectable_onset_stay_detection": {
+        "point": 0.9333333333333333,
+        "ci95": [
+          0.8535936689154126,
+          1.0
+        ],
+        "defined_draws": 1000
+      },
+      "challenge_utility": {
+        "point": 0.023104717752931565,
+        "ci95": [
+          0.009381543491020909,
+          0.039995191535930674
+        ],
+        "defined_draws": 1000
+      },
+      "detected": 42,
+      "eligible_septic": 45,
+      "lost_pre_onset_detection": 0,
+      "missed_positive_hours": 464,
+      "suppressed_baseline_positive_alert_hours": 373,
+      "lead_hours_quartiles": [
+        12.0,
+        40.5,
+        100.75
+      ],
+      "delay_hours_paired_detections_quartiles": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  }
+}

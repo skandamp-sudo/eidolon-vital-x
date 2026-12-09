@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react'
-import { api } from '../../api/client'
+import { api, localResearch } from '../../api/client'
+import { ResearchGuard } from './ResearchGuard'
 import { VITALS, type GuardConfig, type IntegrityFlag, type IntegrityKind, type Timeline, type Vital } from '../../api/types'
 import {EventInspector} from './EventInspector'
 import { SignalComparison } from './SignalComparison'
@@ -22,12 +23,14 @@ const KIND_HELP: Partial<Record<IntegrityKind, string>> = {
 }
 
 export function GuardWorkspace() {
+  const {hour} = useApp()
   const { tl, fallback } = useTimeline()
   const [config] = useLoad(api.guard)
   return (
     <div className="space-y-8">
       <PatientPicker />
       {tl ? <GuardView tl={tl} /> : fallback}
+      {localResearch && tl && <ResearchGuard tl={tl} hour={hour}/>}
       <DetectorPanel config={config} />
     </div>
   )
