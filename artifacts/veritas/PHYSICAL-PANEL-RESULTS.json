@@ -1,0 +1,46 @@
+{
+  "physical0": {
+    "hours": 195,
+    "faults": 6630,
+    "induced": 182,
+    "corrected": 57,
+    "requests": 145,
+    "positives": 0,
+    "median_width": 0.022042224666278504,
+    "brier": 0.0012573117033714877,
+    "mean_risk": 0.019794074194756477
+  },
+  "legacy0": {
+    "hours": 195,
+    "faults": 7020,
+    "induced": 260,
+    "corrected": 62,
+    "requests": 148,
+    "positives": 0,
+    "median_width": 0.02321120682056183,
+    "brier": 0.0012855106059191654,
+    "mean_risk": 0.02012874497950153
+  },
+  "physical1": {
+    "hours": 50,
+    "faults": 1700,
+    "induced": 21,
+    "corrected": 15,
+    "requests": 46,
+    "positives": 1700,
+    "median_width": 0.05496269741046245,
+    "brier": 0.8849770851387596,
+    "mean_risk": 0.06089934009931617
+  },
+  "legacy1": {
+    "hours": 50,
+    "faults": 1800,
+    "induced": 35,
+    "corrected": 26,
+    "requests": 46,
+    "positives": 1800,
+    "median_width": 0.05589938190311447,
+    "brier": 0.8844833345949955,
+    "mean_risk": 0.061197106999400605
+  }
+}
