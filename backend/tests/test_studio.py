@@ -63,9 +63,9 @@ def test_history_approval_and_preview(tmp_path: Path, monkeypatch: pytest.Monkey
     values = ["NaN"] * 41
     values[0], values[-2], values[-1] = "78", "3", "0"
     psv = "|".join(EXPECTED_COLUMNS) + "\n" + "|".join(values) + "\n"
-    (inputs / "p000001.psv").write_text(psv)
+    (inputs / "p000001.psv").write_bytes(psv.encode())
     inventory = raw / "MANIFEST.csv"
-    with inventory.open("w") as file:
+    with inventory.open("w", newline="") as file:
         csv.writer(file).writerows(
             [
                 ["set_dir", "name", "sha256"],

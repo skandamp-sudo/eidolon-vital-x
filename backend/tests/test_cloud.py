@@ -3,7 +3,7 @@
 import asyncio
 import hashlib
 import secrets
-import time
+from threading import Event
 from pathlib import Path
 
 import pytest
@@ -94,14 +94,20 @@ def test_timeout_keeps_worker_slot(service, monkeypatch):
     monkeypatch.setattr(cloud, "DEADLINE", 0.01)
     monkeypatch.setattr(cloud, "WORKERS", 1)
 
+    release = Event()
+
     async def exercise():
         with pytest.raises(HTTPException) as timed:
-            await cloud.score(time.sleep, 0.08)
+            await cloud.score(release.wait, 5)
         assert timed.value.status_code == 504
         with pytest.raises(HTTPException) as busy:
             await cloud.score(lambda: 1)
         assert busy.value.status_code == 429
-        await asyncio.sleep(0.12)
+        release.set()
+        async with asyncio.timeout(5):
+            while cloud.app.state.jobs:
+                await asyncio.sleep(0.01)
+        monkeypatch.setattr(cloud, "DEADLINE", 5)
         assert await cloud.score(lambda: 2) == 2
 
     asyncio.run(exercise())

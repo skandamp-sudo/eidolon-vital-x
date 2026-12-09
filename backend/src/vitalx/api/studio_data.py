@@ -28,6 +28,7 @@ MAX_BYTES = 48 * 1024
 MAX_HOURS = 96
 SPLIT_SHA = "f87315d69cb492612aecbee817efc225b8aeb1bfed57c464ff66af6e8f3a4017"
 RAW_SHA = "d466c1b25e16c51770484087ec121612b0a8922b5c461d4450df1df2e9ca60f7"
+INVENTORY_SHA = "74d27f97855711616c103beea04647cdb30c3bfe8821f083ccded73d1bcd5389"
 UNITS = (
     "bpm",
     "%",
@@ -83,6 +84,21 @@ def pinned(path: Path, expected: str, limit: int) -> bytes:
     if len(data) > limit or hashlib.sha256(data).hexdigest() != expected:
         raise ValueError("Source fingerprint mismatch")
     return data
+
+
+def verified_inventory(path: Path) -> bytes:
+    # Download status describes this installation. All inventory fields identifying
+    # files and their bytes must match the recorded official inventory.
+    with path.open("rb") as handle:
+        raw = handle.read(12_000_001)
+    if len(raw) > 12_000_000:
+        raise ValueError("Source inventory exceeds limit")
+    if hashlib.sha256(raw).hexdigest() == RAW_SHA:
+        return raw
+    canonical = re.sub(rb",(?:cached|downloaded)\r?\n", b",ok\n", raw)
+    if hashlib.sha256(canonical).hexdigest() != INVENTORY_SHA:
+        raise ValueError("Source fingerprint mismatch")
+    return raw
 
 
 def check_model(root: Path) -> None:
@@ -162,7 +178,7 @@ class Stay:
 @lru_cache(maxsize=1)
 def library(root: Path) -> dict[str, Stay]:
     split = pinned(root / "processed/split_manifest.csv", SPLIT_SHA, 8_000_000)
-    raw = pinned(root / "raw/MANIFEST.csv", RAW_SHA, 12_000_000)
+    raw = verified_inventory(root / "raw/MANIFEST.csv")
     hashes = {
         (r["set_dir"], r["name"]): r["sha256"] for r in csv.DictReader(io.StringIO(raw.decode()))
     }
