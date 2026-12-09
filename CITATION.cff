@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this software release and the PhysioNet/CinC 2019 dataset when reporting results."
+title: "EIDOLON VITAL-X: sensor-failure-aware sepsis risk research console"
+type: software
+version: "1.0.0"
+date-released: 2026-12-09
+authors:
+  - name: "Team EIDOLON"
+repository-code: "https://github.com/skandamp-sudo/eidolon-vital-x"
+references:
+  - type: data
+    title: "Early Prediction of Sepsis from Clinical Data: The PhysioNet/Computing in Cardiology Challenge 2019"
+    authors:
+      - family-names: Reyna
+        given-names: Matthew
+      - name: "PhysioNet/CinC Challenge 2019 investigators"
+    doi: "10.13026/v64v-d857"
+    version: "1.0.0"

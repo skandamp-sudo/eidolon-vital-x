@@ -1,18 +1,21 @@
 # Reproduce the demonstration and engineering study
 
-On the prepared Intel Mac use two terminals from the repository root. First check listeners with `lsof -nP -iTCP:8000 -iTCP:4173 -sTCP:LISTEN`. Reuse an existing healthy instance.
+For the portable release, follow the [local quick start](README.md#run-the-local-console). Run the [synthetic smoke check](scripts/portable_smoke.py) against your running instance. It compares the original and altered probabilities, requires exactly 36 fault scores and checks that a manually entered history can be replayed.
+
+## Independent model development
+
+The original fitted model is included, so reproducing inference requires no training. For an independent methodological replication, obtain the data under its terms and run acquisition and preprocessing as described in the [dataset guide](README.md#optional-historical-research). Use a separate research checkout with enough memory for full-cohort feature construction. From its root on Unix:
 
 ```sh
-cd backend
-VITALX_ACTIVE_MODEL=hgb-fa94417d2666aacf VITALX_DATA_DIR=../artifacts/round1 OMP_NUM_THREADS=1 PYTHONPATH=src .venv/bin/python -m uvicorn vitalx.api.app:app --app-dir src --host 127.0.0.1 --port 8000 --no-access-log
+export PYTHONPATH="$PWD/backend/src"
+export VITALX_MODELS_DIR="$PWD/artifacts/independent-fit/models"
+export VITALX_RESULTS_DIR="$PWD/artifacts/independent-fit/results"
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+uv run --project backend --no-sync python -m vitalx.core.train --model hgb --train-fraction 1 --calibrate --save
+uv run --project backend --no-sync python -m vitalx.core.policy --model-id hgb-fa94417d2666aacf
 ```
 
-```sh
-cd frontend
-npm run build && npm run preview
-```
-
-Check `curl -fsS http://127.0.0.1:4173/api/core/model` and open `http://127.0.0.1:4173/`. If the proxy fails, check `http://127.0.0.1:8000/api/health` directly. An unavailable model requires the original checksum-verified local artifact. The offline presentation needs only its packaged images. [Preparation and recovery](ROUND-1-DEMO.md)
+This procedure fits on the training partition and derives calibration and operating policy on the calibration partition. Any new fit is a distinct artifact, even if it shares the configuration ID. Use the release bytes for exact signature reproduction. The portable release acceptance tests exercise the original model. They do not repeat full training or open the held-out observations.
 
 ## Repeat the calibration comparison
 

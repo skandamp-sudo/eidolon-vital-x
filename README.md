@@ -2,6 +2,31 @@
 
 ![EIDOLON VITAL-X · SYNAPSE edition. Living clinical intelligence. Beyond prediction. Towards reliability.](docs/showcase/synapse.svg)
 
+## Run the local console
+
+Install **Git**, **Node.js 24 LTS** with npm, and **uv**. Setup uses uv to select or install CPython 3.12 and installs locked dependencies. A 64-bit CPU and a current browser are sufficient for the synthetic demonstration. The initial setup needs internet access. After setup, the application runs on loopback with the included frozen model. [Node.js](https://nodejs.org/) · [uv installation](https://docs.astral.sh/uv/getting-started/installation/)
+
+```sh
+git clone https://github.com/skandamp-sudo/eidolon-vital-x.git
+cd eidolon-vital-x
+```
+
+**macOS and Linux** (Terminal)
+
+```sh
+./setup.sh
+./start.sh
+```
+
+**Windows** (Command Prompt)
+
+```bat
+setup.bat
+start.bat
+```
+
+Open **[the local console](http://127.0.0.1:4173/)** when the launcher prints **Ready**. Choose **Judge experience** for the guided experiment, or **Data Studio → Editor** to construct synthetic hourly observations. Both use the calibrated CPU model. Press **Ctrl+C** in the launcher terminal to stop both services. Run the start command again to restart. GitHub, a judge pass, clinical files and cloud credentials are unnecessary at runtime.
+
 **Would the same sepsis alert fire if one sensor read low?** At hour 48 of a synthetic ICU stay, VITAL-X estimates **3.707%** risk. A temperature under-read at an earlier hour lowers that estimate to **1.113%**, across the frozen **1.664%** alert threshold. The console lets you find the reading, change it on a copy and inspect both predictions.
 
 [**Open the live judge console**](https://eidolon-vital-x.vercel.app/) · [Watch the eight-second investigation](docs/design/synapse/investigation.webm) · [Local Data Studio](docs/LIVEWIRE.md) · [Reproduce the signature](#signature-experiment) · [Read the independent results](#scientific-results)
@@ -261,7 +286,7 @@ Review requests earned no correctness credit. This sample measures fault-induced
 | Verification | pytest, Ruff, mypy, TypeScript build, Oxlint, Node relay test and Chrome browser walkthrough |
 | Hosting | Vercel frontend and server-side relay, Railway single-worker API and private mounted volume |
 
-**SYNAPSE** is the current interface edition. The Python package declares `0.0.1`. GitHub had no published release at this documentation checkpoint. The test badge records a local run. [Backend manifest](backend/pyproject.toml) · [Frontend manifest](frontend/package.json)
+**SYNAPSE** is the current interface edition. The Python package declares `0.0.1`. The portable distribution uses the v1.0.0 release series. The test badge records a local run. [Backend manifest](backend/pyproject.toml) · [Frontend manifest](frontend/package.json)
 
 <details>
 <summary><strong>Tracked repository layout</strong></summary>
@@ -287,12 +312,13 @@ frontend/
     charts/           Research plots
     components/       Interface, controls and shared visual components
     state/            Patient, replay and investigation context
-    workspaces/       Overview, Monitor, Guard, Core, Lab, Evidence and Judge
+    workspaces/       Overview, Monitor, Guard, Core, Lab, Evidence, Studio and Judge
   vercel.json         Hosting and response headers
 experiments/
   results/            Model development reports, policies and aggregate test reports
   equilibrium/        Frozen evaluation inputs, development and held-out aggregates
-scripts/              Offline preparation and evaluation entry points
+release-models/       Owner-approved frozen HGB, metadata and operating policy
+scripts/              Local startup, smoke checks, preparation and evaluation
 docs/
   design/             Versioned visual evidence, recording and interaction notes
   showcase/           README banner, subsystem diagrams and hosted screenshots
@@ -300,78 +326,85 @@ docs/
   submission/         Offline presentation
 ```
 
-Private raw records, processed observations, patient checkpoints and serialized models are excluded from Git. The diagrams and gallery are portable repository assets.
+The release-models directory contains the three approved frozen HGB files. Clinical records, processed observations, per-patient checkpoints and other model binaries stay outside Git. The diagrams and gallery are portable repository assets.
 
 </details>
 
 ## Local installation
 
-### LIVEWIRE Data Studio
+The [quick start](#run-the-local-console) is the standard installation on Windows, macOS and Linux. Use Command Prompt on Windows 10/11, or prefix the batch filenames with `.\` in PowerShell. The Unix launchers work in a POSIX shell. From a source ZIP without execute bits, use `sh setup.sh` and `sh start.sh`. Setup is safe to rerun after upgrading; stop your own running instance first. See [CI](https://github.com/skandamp-sudo/eidolon-vital-x/actions/workflows/portable.yml) for tested platform combinations. Windows desktop editions and Linux distributions beyond the CI runners require separate validation.
 
-On the prepared judge machine, open **http://127.0.0.1:4174/#/studio**. Search 96 approved calibration histories, drop a matching PSV or CSV, or construct a synthetic history across all 40 input fields. Preview missing measurements and their units before scoring with the frozen calibrated model. The active history follows you through Overview, Monitor, Guard and the temporal fault landscape. Local processing is opt-in. The cloud edition remains restricted to its built-in synthetic cases. [Operator setup, screenshots and file formats](docs/LIVEWIRE.md)
+### Frozen model and local data
 
-### Fresh clone
+The release includes the original HGB estimator, isotonic calibration, metadata and operating policy in `release-models/hgb-fa94417d2666aacf/`. Setup verifies the three files using their published sizes and SHA-256 values. At startup the launcher copies only verified bytes into a temporary private directory and serves this model using scikit-learn 1.9.1. The model binary SHA-256 is `0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8`. Obtain the repository from its official release. [File checksums](backend/cloud/model-files.json) · [Distribution and attribution](THIRD-PARTY-NOTICES.md)
 
-Use Git, **CPython 3.12**, **uv**, npm and **Node 22.12+** on a supported Node major (the Vite lock also supports 20.19.x and later 20.x). From a new directory:
+SYN-001 and SYN-002 are generated in memory. The editor supports 40 input fields, explicit missing observations and up to 96 consecutive hourly rows. Choose **Validate history → Run frozen model**, then open Monitor, Guard or Lab. Evidence displays the published aggregate snapshot even on a machine with no ICU records. The historical library is empty on a fresh clone. [Data Studio](docs/LIVEWIRE.md)
 
-```sh
-git clone https://github.com/skandamp-sudo/eidolon-vital-x.git
-cd eidolon-vital-x
-(cd backend && uv sync --frozen --python 3.12)
-(cd frontend && npm ci)
-(cd backend && uv run --frozen pytest -q)
-(cd frontend && npm run build && npm run lint && node --test relay.test.mjs)
-```
+### Manual setup and verification
 
-A fresh clone can run fixture tests and build the interface. For real inference, including synthetic replay, obtain the **trusted original** `model.joblib`, `metadata.json` and `policy.json` from the project operator. Place them in `models/hgb-fa94417d2666aacf/` under the clone, or set `VITALX_MODELS_DIR` to the parent of that model directory. Check all three digests against the committed pins **before loading** them. The model SHA-256 is `0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8`. [File sizes and all SHA-256 pins](backend/cloud/model-files.json)
-
-```sh
-# From the repository root on macOS
-shasum -a 256 models/hgb-fa94417d2666aacf/{model.joblib,metadata.json,policy.json}
-```
-
-<details>
-<summary><strong>Prepare data for an independent installation</strong></summary>
-
-Synthetic cases are generated in memory. For local historical replay, obtain the operator's calibration-only prepared directory, or follow the acquisition procedure on a separate research machine. The data preparation commands below download and process the full public development release. Keep that corpus outside the demo service. An operator protecting an existing sealed evaluation should use the prepared replay package.
-
-```sh
-# In a fresh clone for independent data preparation
-(cd backend && PYTHONPATH=src uv run --frozen python -m vitalx.data.acquire)
-(cd backend && PYTHONPATH=src uv run --frozen python -m vitalx.data.pipeline)
-# From the root, choose a NEW destination for the calibration-only sample
-PYTHONPATH=backend/src backend/.venv/bin/python scripts/prepare_round1.py artifacts/round1
-```
-
-The acquisition step verifies source files. The pipeline produces the aggregate dataset summary, split manifest and private cohort. The preparation script creates a new directory and selects 24 calibration stays. Keep raw data, processed records and model binaries out of commits. Training a new artifact would create a separate research result. [Dataset procedure](docs/DATASET.md) · [Research reproduction and provenance limits](REPRODUCIBILITY.md)
-
-</details>
-
-### Prepared Mac and current local checkout
-
-Check for existing listeners first. Reuse a healthy instance. On the prepared Round 1 Mac the console originally ran at **http://127.0.0.1:4173/**. Start the backend in one terminal at the repository root:
+From the repository root, the following steps build the Python environment and the local frontend on any supported OS. The setup scripts perform these commands and also verify the model files.
 
 ```sh
 cd backend
-VITALX_ACTIVE_MODEL=hgb-fa94417d2666aacf VITALX_DATA_DIR=../artifacts/round1 OMP_NUM_THREADS=1 PYTHONPATH=src .venv/bin/python -m uvicorn vitalx.api.app:app --app-dir src --host 127.0.0.1 --port 8000 --no-access-log
+uv sync --locked --no-install-project --python 3.12
+cd ../frontend
+npm ci --no-audit --no-fund
+npm run build:local
+cd ..
 ```
 
-For the **current main branch**, use the development frontend for local inference. Its same-origin proxy sends API requests to port 8000. In another terminal:
+Start both processes with `backend/.venv/bin/python scripts/local.py start` on Unix or `backend\.venv\Scripts\python.exe scripts\local.py start` on Windows. The launcher binds Uvicorn and the Vite preview to 127.0.0.1 and checks that the selected model is calibrated and the frontend proxy responds. The hosted frontend build is a separate target.
+
+Run these checks from the repository root after setup. Keep the portable console running for the final command. The tests use generated fixtures. The smoke check uses the actual distributed model.
 
 ```sh
-cd frontend
-npm run dev
-# Open http://127.0.0.1:5173/
+cd backend
+uv run --no-sync python -m pytest -q
+cd ..
+node --test frontend/relay.test.mjs
+uv run --project backend --no-sync python scripts/portable_smoke.py
 ```
 
-The prepared **pre-ORBITAL** checkout used `cd frontend && npm run build && npm run preview` at port 4173. On current main that command still builds and previews production assets, but the production bundle uses the judge gate and Vercel serverless relay. Plain Vite preview does not run that function. For the full production experience, use the hosted console. [Vite configuration](frontend/vite.config.ts) · [Production routing switch](frontend/src/api/judgeAccess.ts) · [Original demo runbook](ROUND-1-DEMO.md)
+### Optional historical research
 
-| Symptom | Check |
+Read the [official PhysioNet terms](https://physionet.org/content/challenge-2019/1.0.0/) and the [acquisition guide](docs/DATASET.md) before downloading. The download and preprocessing commands below obtain and prepare the full official public training cohort. They are optional, take substantially more time and disk space, and should be run on an authorized research machine. Normal startup and tests never perform them.
+
+From the repository root on Unix, run the following with a fresh data directory. On Windows use `set PYTHONPATH=%CD%\backend\src` in Command Prompt and run the same three `uv` commands. Leave `VITALX_DATA_DIR` unset during this preparation so output goes to `data/`.
+
+```sh
+export PYTHONPATH="$PWD/backend/src"
+uv run --project backend --no-sync python -m vitalx.data.acquire
+uv run --project backend --no-sync python -m vitalx.data.pipeline
+uv run --project backend --no-sync python scripts/prepare_round1.py artifacts/portable-replay
+```
+
+Choose a new replay directory if the destination exists. Set `VITALX_STUDIO_SOURCE` to the absolute path to the resulting `data` directory before starting the console to enable approved PSV/CSV matching. The catalog checks the frozen split, inventory and per-file hashes. It offers eligible calibration histories only. Keep source data outside Git and share links to PhysioNet. The live replay endpoint requires a calibration-only cohort. See [independent training and evaluation protocol](REPRODUCIBILITY.md) for development work. Use a separate checkout and output directories for new fits.
+
+### Configuration
+
+Set optional environment variables in the terminal that launches the app. The [.env.example](.env.example) is a reference and contains no credentials.
+
+| Variable | Local behavior |
 |---|---|
-| API offline | Run `curl -fsS http://127.0.0.1:8000/api/health`. On macOS, `lsof -nP -iTCP:8000 -sTCP:LISTEN` identifies the listener. |
-| Health responds but model unavailable | Check `curl -fsS http://127.0.0.1:8000/api/core/model`, the active model ID, file digests, model root and pinned environment. Health alone verifies only the API process. |
-| Public pass works online but local preview fails | Run the development frontend on 5173 for the local API. The pass alone cannot provide the server-side relay. |
-| No historical replay | Check `VITALX_DATA_DIR` and the calibration-only package. Hosted replay intentionally offers only SYN-001 and SYN-002. |
+| `VITALX_LOCAL_WEB_PORT`, `VITALX_LOCAL_API_PORT` | Default 4173 and 8000. Choose distinct free ports between 1024 and 65535. |
+| `VITALX_DATA_DIR` | The launcher defaults to `artifacts/portable-replay`. Set an absolute calibration-only replay path for a different prepared cohort. |
+| `VITALX_STUDIO_SOURCE` | Optional absolute source root with `raw/` and `processed/` for local historical imports. |
+| `VITALX_PORTABLE`, `VITALX_STUDIO_LOCAL` | The launcher sets both to 1 to serve published aggregates and enable loopback-only Studio. |
+| `VITALX_ACTIVE_MODEL`, `VITALX_MODELS_DIR` | The launcher selects the frozen HGB and temporary verified copy. Independent training uses a separate output folder. |
+| `VITALX_RESULTS_DIR` | Optional directory for separate research reports outside portable mode. |
+| `VITALX_ALLOWED_ORIGINS` | Optional explicit local CORS allowlist for manual development. The normal UI uses the same-origin proxy. |
+
+Hosted service-only variables are documented in the [deployment record](docs/ORBITAL.md). They are unnecessary for this edition.
+
+### Troubleshooting
+
+| Symptom | Action |
+|---|---|
+| Missing uv or npm | Install the prerequisites, reopen the terminal, run `uv --version` and `node --version`, then rerun setup. |
+| Port already in use | Stop your previous launcher with Ctrl+C, or set the two local port variables and restart. |
+| API offline or checksum mismatch | Inspect startup output. Restore the three model files from the same official release. Run setup again. The local API’s `/api/core/model` reports the loaded model and calibration state. |
+| Empty historical library | Use **Editor** for synthetic inputs, or follow the optional data preparation steps above. |
+| Pass screen on localhost | Run the start script after `npm run build:local`. Use the loopback URL printed by the launcher. |
 
 ## Research API
 
@@ -427,13 +460,15 @@ The hosted production build uses Vercel for the frontend and relay, and Railway 
 
 | Boundary | Implemented controls | Operational limit |
 |---|---|---|
-| Local operator API | Loopback startup, explicit CORS origins, strict request schemas, 64 KiB request-body cap including streamed bodies, bounded fault parameters | Local artifact verification trusts local metadata. Use only authenticated, pinned project artifacts. The operator API is intended for a trusted host. |
+| Local operator API | Loopback startup, explicit CORS origins, strict request schemas, 64 KiB request-body cap including streamed bodies, bounded fault parameters | Portable startup checks committed file pins before creating a private model snapshot. Use only authenticated, pinned project artifacts. The operator API is intended for a trusted host. |
 | Browser and relay | HTTPS, production CSP, frame and MIME protections, route and method allowlists, bounded body and upstream timeout | A judge pass is a bearer credential. Share privately and rotate after disclosure. |
 | Cloud inference | Synthetic patient allowlist, one worker process, two model jobs, up to 12 active API requests, per-judge limit of 120 requests/minute, generic cloud error responses | Quotas are process-local. No measured multi-replica coordination, sustained public load guarantee or production clinical service agreement. |
 
 Service availability depends on the existing hosting allowances. The Railway backend was deployed on trial credits. If live inference is unavailable, the landing page includes a labeled recording. [Local security review](SECURITY-AUDIT.md) · [Backend middleware](backend/src/vitalx/api/security.py)
 
 ## Engineering verification
+
+Portable release verification exercised all seven workspaces and the guided presentation in Chrome on Intel macOS. GitHub Actions ran setup, regression tests, the local launcher, manual synthetic inference, the two synthetic cases and the 36-scenario signature check on Ubuntu 24.04, Windows Server 2022 and macOS 15. [Verification run](https://github.com/skandamp-sudo/eidolon-vital-x/actions/runs/48290417966)
 
 | Check | Result and conditions |
 |---|---|
@@ -458,6 +493,10 @@ The hosted end-to-end checks and local timings answer different questions. Netwo
 | [Namratha G R](https://github.com/namrathagr2005) | QA and security | Added the QA package initializer. The assigned API-validation test module was absent from integrated main at review. |
 
 Commit authorship establishes the uploaded change. It cannot establish independent completion or official phase eligibility. [Contributor evidence and commit references](docs/collaboration/OMEGA-STATUS.md) · [Team contribution guide](docs/collaboration/README.md)
+
+## Contribution, citation and license
+
+Use [CONTRIBUTING.md](CONTRIBUTING.md) for contribution and hackathon originality rules, [SECURITY.md](SECURITY.md) for confidential reporting and [CITATION.cff](CITATION.cff) for software citation. Project-wide source license selection awaits owner approval. The original authors authorized distribution of the pinned trained model. [Third-party and model notices](THIRD-PARTY-NOTICES.md)
 
 ## Limitations and future work
 

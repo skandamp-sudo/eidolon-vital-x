@@ -43,7 +43,7 @@ npm run build:local
 VITALX_LOCAL_API_PORT=8001 npm run preview -- --port 4174 --outDir dist-local
 ```
 
-The pinned original model files and two private directories must already be prepared. `VITALX_STUDIO_SOURCE` points to the source data root containing both frozen manifests and raw calibration files. `VITALX_DATA_DIR` points to the smaller calibration-only replay directory. Loading the full mixed cohort through the Studio-enabled replay service is rejected. A missing or mismatched source disables the library. The editor can still operate with the verified model and without a library. [Preparation guide](../README.md#local-installation)
+The portable release includes the pinned original model. Two private directories are optional for users who independently obtain historical data. `VITALX_STUDIO_SOURCE` points to the source data root containing both frozen manifests and raw calibration files. `VITALX_DATA_DIR` points to the smaller calibration-only replay directory. Loading the full mixed cohort through the Studio-enabled replay service is rejected. A missing or mismatched source disables the library. The editor can still operate with the verified model and without a library. [Preparation guide](../README.md#local-installation)
 
 ## Privacy and recovery
 
