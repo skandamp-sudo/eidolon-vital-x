@@ -28,6 +28,7 @@ from vitalx.data.ingest import COL, Cohort, Issue, build_cohort, iter_records
 from vitalx.data.schema import FEATURES, LABEL, TIME_COLUMN
 from vitalx.data.split import SEED, make_splits, verify_disjoint, write_manifest
 
+
 def peak_rss_mb() -> float | None:
     if sys.platform == "win32":
         return None

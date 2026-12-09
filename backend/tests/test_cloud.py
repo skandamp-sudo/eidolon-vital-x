@@ -3,8 +3,8 @@
 import asyncio
 import hashlib
 import secrets
-from threading import Event
 from pathlib import Path
+from threading import Event
 
 import pytest
 from fastapi import HTTPException

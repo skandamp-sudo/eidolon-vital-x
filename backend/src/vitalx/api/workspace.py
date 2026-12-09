@@ -17,9 +17,9 @@ from typing import Any
 
 from fastapi import APIRouter
 
+from vitalx.api.portable import published
 from vitalx.core import artifacts
 from vitalx.core.features import FEATURE_NAMES, FEATURE_VERSION
-from vitalx.api.portable import published
 from vitalx.data import paths
 from vitalx.guard.engine import GuardConfig
 

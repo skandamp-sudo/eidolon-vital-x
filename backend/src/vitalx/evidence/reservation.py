@@ -1,9 +1,9 @@
 """Single-writer, durable SQLite evaluation ledger, reserved before observation access."""
 
 import errno
-import sys
 import json
 import sqlite3
+import sys
 from contextlib import closing, contextmanager
 from pathlib import Path
 
