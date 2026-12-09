@@ -21,6 +21,7 @@ artifacts/
 models/
 *.pkl
 *.joblib
+!/release-models/hgb-fa94417d2666aacf/model.joblib
 *.onnx
 *.pt
 *.sqlite

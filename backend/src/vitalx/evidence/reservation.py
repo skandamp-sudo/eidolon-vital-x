@@ -1,6 +1,7 @@
 """Single-writer, durable SQLite evaluation ledger, reserved before observation access."""
 
-import fcntl
+import errno
+import sys
 import json
 import sqlite3
 from contextlib import closing, contextmanager
@@ -11,7 +12,18 @@ from pathlib import Path
 def reserve(directory: Path, identity: str, resume: bool):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (directory / "execution.lock").open("a+b") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if sys.platform == "win32":
+            import msvcrt
+            lock.seek(0)
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError as exc:
+                if exc.errno == errno.EACCES:
+                    raise BlockingIOError("evaluation already reserved") from exc
+                raise
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         with closing(sqlite3.connect(directory / "run.sqlite")) as db:
             db.execute("PRAGMA synchronous=FULL")
             with db:

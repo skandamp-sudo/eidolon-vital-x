@@ -19,6 +19,7 @@ from fastapi import APIRouter
 
 from vitalx.core import artifacts
 from vitalx.core.features import FEATURE_NAMES, FEATURE_VERSION
+from vitalx.api.portable import published
 from vitalx.data import paths
 from vitalx.guard.engine import GuardConfig
 
@@ -56,6 +57,9 @@ def _metadata(model_id: str) -> dict[str, Any] | None:
 
 @router.get("/api/evidence/summary")
 def evidence_summary() -> dict[str, Any]:
+    snapshot = published("evidence")
+    if snapshot is not None:
+        return snapshot
     d = _results_dir()
     models = []
     for mid in _model_ids():

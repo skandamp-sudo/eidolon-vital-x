@@ -36,6 +36,8 @@ def schema() -> dict[str, Any]:
 
 @router.get("/library")
 def library() -> list[dict[str, Any]]:
+    if os.getenv("VITALX_PORTABLE") == "1" and not os.getenv("VITALX_STUDIO_SOURCE"):
+        return []
     return [stay.details for stay in data.catalog().values()]
 
 

@@ -14,7 +14,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-import resource
 import sys
 import time
 from collections import Counter
@@ -28,6 +27,14 @@ from vitalx.data import paths
 from vitalx.data.ingest import COL, Cohort, Issue, build_cohort, iter_records
 from vitalx.data.schema import FEATURES, LABEL, TIME_COLUMN
 from vitalx.data.split import SEED, make_splits, verify_disjoint, write_manifest
+
+def peak_rss_mb() -> float | None:
+    if sys.platform == "win32":
+        return None
+    import resource
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss /
+                 (1024 * 1024 if sys.platform == "darwin" else 1024), 1)
+
 
 PUBLISHED = {"A": 20336, "B": 20000, "total": 40336}
 QUANTILES = (1, 5, 25, 50, 75, 95, 99)
@@ -150,8 +157,7 @@ def run(raw: Path | None = None, out: Path | None = None) -> dict:
         },
         "label_semantics": "SepsisLabel=1 for t >= t_sepsis - 6 h (sepsis patients); used unshifted",
         "build_seconds": round(time.perf_counter() - t0, 1),
-        "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-                             / (1024 * 1024 if sys.platform == "darwin" else 1024), 1),
+        "peak_rss_mb": peak_rss_mb(),
     }
     text = json.dumps(summary, indent=2) + "\n"
     (out / "dataset_summary.json").write_text(text)

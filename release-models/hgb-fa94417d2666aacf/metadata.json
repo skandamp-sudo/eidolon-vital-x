@@ -1,0 +1,27 @@
+{
+  "model_id": "hgb-fa94417d2666aacf",
+  "created_at_utc": "2026-12-03T10:28:35+00:00",
+  "config": {
+    "calibration": "isotonic",
+    "cv_folds": 3,
+    "feature_version": "causal-v1",
+    "model": "hgb",
+    "params": {
+      "class_weight": "balanced",
+      "l2_regularization": 1.0,
+      "learning_rate": 0.1,
+      "max_iter": 200,
+      "max_leaf_nodes": 31,
+      "min_samples_leaf": 100
+    },
+    "seed": 42,
+    "train_patient_fraction": 1.0
+  },
+  "config_hash": "fa94417d2666aacf",
+  "calibrated": true,
+  "artifact_sha256": "0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8",
+  "split_manifest_sha256": "f87315d69cb492612aecbee817efc225b8aeb1bfed57c464ff66af6e8f3a4017",
+  "git_commit": "763fe700a8d685642751e8216f24517f7f01de68",
+  "sklearn_version": "1.9.1",
+  "smoke_test": false
+}

@@ -93,7 +93,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
   const pausePosition=useRef<{scroll:number; focus:HTMLElement|null}|null>(null)
   const didFullscreen=useRef(false)
   const current=STAGES[stage]
-  const historical=app.patients.state==='ready'?(hosted ? app.patients.data.synthetic.find(p=>p.patient_ref==='SYN-002') : app.patients.data.historical[0]):undefined
+  const historical=app.patients.state==='ready'?(hosted ? app.patients.data.synthetic.find(p=>p.patient_ref==='SYN-002') : app.patients.data.historical[0] ?? app.patients.data.synthetic.find(p=>p.patient_ref==='SYN-002')):undefined
   useEffect(()=>{
     const element=dialog.current
     const focused=document.activeElement
@@ -156,7 +156,7 @@ export default function JudgeExperience({onClose}:{onClose:()=>void}) {
     <div className="judge-scroll" ref={scene}>
       <div className="judge-content">
         <div className="judge-heading"><span className="judge-number">{String(stage+1).padStart(2,'0')}<small> / 09</small></span>
-          <div><p className="research-label">{current.workspace} · guided presentation</p><h1>{current.title}</h1></div></div>
+          <div><p className="research-label">{current.workspace} · guided presentation</p><h1>{stage===3 && historical?.source==='synthetic'?'Replay a synthetic stay':current.title}</h1></div></div>
         {fullError && <p role="status" className="t-small mb-3">{fullError}</p>}
         {paused && <section className="judge-paused"><h2>Presentation paused</h2><Button onClick={togglePause}>Resume this stage</Button></section>}
           <div className="judge-stage" data-workspace={STAGES[stage].workspace} key={stage} hidden={paused}>

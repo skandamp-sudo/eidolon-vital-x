@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
+from vitalx.api.portable import published
 from vitalx.data import paths
 
 router = APIRouter(prefix="/api/dataset", tags=["dataset"])
@@ -52,6 +53,9 @@ def status() -> dict[str, Any]:
 
 @router.get("/summary")
 def summary() -> dict[str, Any]:
+    snapshot = published("dataset")
+    if snapshot is not None:
+        return snapshot
     data = _load_summary(paths.summary_path())
     if data is None:
         raise HTTPException(status_code=503, detail="dataset summary not available; see /api/dataset/status")

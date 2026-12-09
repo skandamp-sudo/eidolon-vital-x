@@ -72,7 +72,7 @@ function LocalStudio() {
     studioRequest<Stay[]>('library', undefined, control.signal)
       .then((data) => {
         setCatalog(data)
-        setLibraryStatus(data.length + ' approved calibration stays')
+        setLibraryStatus(data.length ? data.length + ' approved calibration stays' : 'No local calibration library is configured. Choose Editor to construct a synthetic history.')
       })
       .catch((e) => {
         if (!control.signal.aborted) setLibraryStatus(message(e))

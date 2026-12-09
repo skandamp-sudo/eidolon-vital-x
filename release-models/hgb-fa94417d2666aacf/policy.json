@@ -1,0 +1,16 @@
+{
+  "model_id": "hgb-fa94417d2666aacf",
+  "artifact_sha256": "0977b94c2640f3d8a8f5ff9e3aff93caa4c3d8b710a4951634314af8f504aea8",
+  "derived_on": "calibration partition (hour level); test partition not used",
+  "target_sensitivity": 0.8,
+  "threshold": 0.0166358595194085,
+  "operating_point_in_sample": {
+    "sensitivity": 0.8001,
+    "specificity": 0.7194,
+    "ppv": 0.0493,
+    "flagged_fraction": 0.2899
+  },
+  "instability_delta": 0.019253,
+  "instability_delta_rule": "q95 of within-patient hour-to-hour |change| in calibrated risk",
+  "note": "In-sample on the calibration partition: describes the policy, not performance."
+}
