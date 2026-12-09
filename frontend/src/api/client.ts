@@ -66,6 +66,13 @@ async function evidence(): Promise<EvidenceSummary> {
 const q = (o: Record<string, string | number>) =>
   new URLSearchParams(Object.entries(o).map(([k, v]) => [k, String(v)])).toString()
 
+export const localResearch = import.meta.env.MODE === 'livewire' &&
+  ['localhost','127.0.0.1','[::1]'].includes(window.location.hostname)
+
+export function researchPost<T>(route:'lab/physical'|'lab/flip'|'guard/research', body:object, signal:AbortSignal) {
+  return call<T>('/api/'+route,{method:'POST',body:JSON.stringify(body),signal})
+}
+
 type ScenarioIn = { measurement: string; kind: string; params: Record<string, number> }
 
 export const api = {
