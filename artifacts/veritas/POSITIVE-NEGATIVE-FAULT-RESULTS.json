@@ -1,0 +1,20 @@
+{
+  "0": {
+    "assessment_hours": 195,
+    "scorable": 7020,
+    "baseline_errors": 63,
+    "induced": 260,
+    "corrected": 62,
+    "unchanged_correct": 4492,
+    "unchanged_wrong": 2206
+  },
+  "1": {
+    "assessment_hours": 50,
+    "scorable": 1800,
+    "baseline_errors": 8,
+    "induced": 35,
+    "corrected": 26,
+    "unchanged_correct": 1477,
+    "unchanged_wrong": 262
+  }
+}
