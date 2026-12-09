@@ -1,4 +1,5 @@
 """Preregistered calibration-only study. Writes aggregate outputs only."""
+
 import csv
 import hashlib
 import json
@@ -21,14 +22,18 @@ def rank(salt, ref):
 
 def cohorts():
     patients, hashes = inputs("calibration")
-    prior = read_checked(ROOT / "artifacts/round1/processed/split_manifest.csv",
-                         "52e5a5ff02bd863fcde9aee220fb03e311b6790e70c47f57619be4723646e8e3")
+    prior = read_checked(
+        ROOT / "artifacts/round1/processed/split_manifest.csv",
+        "52e5a5ff02bd863fcde9aee220fb03e311b6790e70c47f57619be4723646e8e3",
+    )
     pool = set(patients) - {r["patient_id"] for r in prior}
     pool.difference_update(sorted(pool, key=key)[:600])
     folds = [[], []]
     for group, size in [(0, 300), (1, 100)]:
-        refs = sorted((r for r in pool if int(patients[r]["sepsis"]) == group),
-                      key=lambda r: rank("stay", r))[:size]
+        refs = sorted(
+            (r for r in pool if int(patients[r]["sepsis"]) == group),
+            key=lambda r: rank("stay", r),
+        )[:size]
         if len(refs) != size:
             raise ValueError("insufficient eligible stays")
         for i, ref in enumerate(refs):
@@ -38,8 +43,12 @@ def cohorts():
 
 def hours(ref, rows):
     for y in [0, 1]:
-        eligible = np.flatnonzero((rows[:, LABEL_IDX] == y) & (rows[:, TIME_IDX] >= 1)
-                                  & (rows[:, TIME_IDX] <= 400) & (np.arange(len(rows)) < 400))
+        eligible = np.flatnonzero(
+            (rows[:, LABEL_IDX] == y)
+            & (rows[:, TIME_IDX] >= 1)
+            & (rows[:, TIME_IDX] <= 400)
+            & (np.arange(len(rows)) < 400)
+        )
         if len(eligible):
             yield int(eligible[int(rank(f"hour{y}", ref), 16) % len(eligible)])
 
@@ -49,12 +58,15 @@ def collect(model, patients, hashes, fold):
     for ref, group in fold:
         stay = read_stay(ref, patients, hashes)
         for row in hours(ref, stay):
-            prefix = stay[:row + 1]
+            prefix = stay[: row + 1]
             start = perf_counter()
             p = model.predict_hourly(prefix)[-1]
             base_ms = (perf_counter() - start) * 1000
             result = panel(model, prefix)
-            if result["base"] != p or not np.isfinite(np.asarray(result["scores"], float)).all():
+            if (
+                result["base"] != p
+                or not np.isfinite(np.asarray(result["scores"], float)).all()
+            ):
                 raise ValueError("incomplete or inconsistent panel; suspend comparison")
             records.append(dict(result, ref=ref, group=group, row=row, base_ms=base_ms))
     return records
@@ -65,8 +77,10 @@ def write(name, value):
 
 
 def band_width(distances, target):
-    candidates = np.r_[0., np.nextafter(np.unique(distances), np.inf)]
-    return float(min(candidates, key=lambda k: (abs(np.mean(distances < k) - target), k)))
+    candidates = np.r_[0.0, np.nextafter(np.unique(distances), np.inf)]
+    return float(
+        min(candidates, key=lambda k: (abs(np.mean(distances < k) - target), k))
+    )
 
 
 def characterize(records, tau, margin):
@@ -81,13 +95,23 @@ def characterize(records, tau, margin):
     tie = np.array([rank("tie", f"{r['ref']}/{r['row']}") for r in records])
     rnd = np.array([rank(f"random{SEED}", f"{r['ref']}/{r['row']}") for r in records])
     distance = abs(base - tau)
-    return dict(distance=distance, V1=cross.any(1) | (width >= margin), GUARD=flags.any(1),
-                crossing=cross.any(1), integrity_crossing=(cross & flags).any(1),
-                ranked_order=np.lexsort((tie, -width, -cross.sum(1))),
-                band_order=np.lexsort((tie, distance)), random_order=np.argsort(rnd),
-                wrong=wrong, induced=wrong & cross, corrected=~wrong & cross,
-                unchanged_correct=~wrong & ~cross, unchanged_wrong=wrong & ~cross,
-                y=y, baseline_wrong=(base >= tau) != y)
+    return dict(
+        distance=distance,
+        V1=cross.any(1) | (width >= margin),
+        GUARD=flags.any(1),
+        crossing=cross.any(1),
+        integrity_crossing=(cross & flags).any(1),
+        ranked_order=np.lexsort((tie, -width, -cross.sum(1))),
+        band_order=np.lexsort((tie, distance)),
+        random_order=np.argsort(rnd),
+        wrong=wrong,
+        induced=wrong & cross,
+        corrected=~wrong & cross,
+        unchanged_correct=~wrong & ~cross,
+        unchanged_wrong=wrong & ~cross,
+        y=y,
+        baseline_wrong=(base >= tau) != y,
+    )
 
 
 def top(order, count):
@@ -102,8 +126,10 @@ def ratio(a, b):
 
 def percentile(values):
     valid = values[np.isfinite(values)]
-    return {"ci95": np.quantile(valid, [.025, .975]).tolist() if len(valid) else None,
-            "defined_draws": len(valid)}
+    return {
+        "ci95": np.quantile(valid, [0.025, 0.975]).tolist() if len(valid) else None,
+        "defined_draws": len(valid),
+    }
 
 
 def cluster_weights(records):
@@ -125,20 +151,29 @@ def stats(d, review, w):
     captured = harm * review
     retained = wrong * ~review
     scorable = (~review).astype(int) * d["wrong"].shape[1]
+
     def rate(num, den):
         a, b = w @ num.astype(int), w @ den.astype(int)
         draws = np.divide(a, b, out=np.full(len(w), np.nan), where=b != 0)
         return {"point": ratio(num.sum(), den.sum()), **percentile(draws)}, draws
+
     capture, capture_draw = rate(captured, harm)
     error, error_draw = rate(retained, scorable)
     coverage, _ = rate(~review, np.ones(len(review)))
     precision, _ = rate(review & (harm > 0), review)
-    result = dict(reviews=int(review.sum()), coverage=coverage, capture=capture,
-                  retained_error=error, retained_wrong=int(retained.sum()),
-                  retained_scorable=int(scorable.sum()), verification_precision_hours=precision,
-                  induced_flagged=int(captured.sum()), induced_missed=int((harm-captured).sum()),
-                  false_alerts_flagged=int(captured[d["y"] == 0].sum()),
-                  missed_alerts_flagged=int(captured[d["y"] == 1].sum()))
+    result = dict(
+        reviews=int(review.sum()),
+        coverage=coverage,
+        capture=capture,
+        retained_error=error,
+        retained_wrong=int(retained.sum()),
+        retained_scorable=int(scorable.sum()),
+        verification_precision_hours=precision,
+        induced_flagged=int(captured.sum()),
+        induced_missed=int((harm - captured).sum()),
+        false_alerts_flagged=int(captured[d["y"] == 0].sum()),
+        missed_alerts_flagged=int(captured[d["y"] == 1].sum()),
+    )
     return result, (capture_draw, error_draw)
 
 
@@ -154,46 +189,99 @@ def run():
     weights = cluster_weights(assess)
     n = len(assess)
     start_policies = perf_counter()
-    rules = {name: b[name] for name in ("V1", "GUARD", "crossing", "integrity_crossing")}
+    rules = {
+        name: b[name] for name in ("V1", "GUARD", "crossing", "integrity_crossing")
+    }
     rules.update(no_review=np.zeros(n, bool), band_fixed=b["distance"] < k)
     for order in ("band", "random", "ranked"):
-        rules[order+"_matched"] = top(b[order+"_order"], b["V1"].sum())
-        for budget in sorted(set(range(0,101,10)) | {25}):
-            rules[f"{order}_{budget}"] = top(b[order+"_order"], n*budget//100)
-    decision_ms = (perf_counter()-start_policies)*1000
+        rules[order + "_matched"] = top(b[order + "_order"], b["V1"].sum())
+        for budget in sorted(set(range(0, 101, 10)) | {25}):
+            rules[f"{order}_{budget}"] = top(b[order + "_order"], n * budget // 100)
+    decision_ms = (perf_counter() - start_policies) * 1000
     results, draws = {}, {}
     for name, mask in rules.items():
         results[name], draws[name] = stats(b, mask, weights)
     paired = {}
     for i, metric in enumerate(["capture", "retained_error"]):
         u, v = results["V1"][metric]["point"], results["band_matched"][metric]["point"]
-        paired[metric] = {"point": u-v if u is not None and v is not None else None,
-                          **percentile(draws["V1"][i] - draws["band_matched"][i])}
+        paired[metric] = {
+            "point": u - v if u is not None and v is not None else None,
+            **percentile(draws["V1"][i] - draws["band_matched"][i]),
+        }
     transitions = {}
     for label in (0, 1):
         select = b["y"] == label
-        transitions[str(label)] = dict(assessment_hours=int(select.sum()),
-            scorable=int(select.sum()*36), baseline_errors=int(b["baseline_wrong"][select].sum()),
-            **{key: int(b[key][select].sum()) for key in
-               ("induced", "corrected", "unchanged_correct", "unchanged_wrong")})
-    primary = dict(protocol_sha256=hashlib.sha256((OUT/"RESEARCH-PROTOCOL.md").read_bytes()).hexdigest(),
-        model=MODEL, threshold=tau, development_stays=len(folds[0]), assessment_stays=len(folds[1]),
-        development_hours=len(dev), assessment_hours=n, band_k=k,
-        dev_v1_reviews=int(a["V1"].sum()), bootstrap_replicates=1000, seed=SEED,
-        timing_ms_median={c: float(np.median([r[c] for r in assess])) for c in
-                          ["base_ms", "panel_ms", "guard_ms"]},
-        policy_mask_construction_batch_ms=decision_ms, paired_v1_minus_matched_band=paired,
-        elapsed_seconds=perf_counter()-start, policies=results)
+        transitions[str(label)] = dict(
+            assessment_hours=int(select.sum()),
+            scorable=int(select.sum() * 36),
+            baseline_errors=int(b["baseline_wrong"][select].sum()),
+            **{
+                key: int(b[key][select].sum())
+                for key in (
+                    "induced",
+                    "corrected",
+                    "unchanged_correct",
+                    "unchanged_wrong",
+                )
+            },
+        )
+    primary = dict(
+        protocol_sha256=hashlib.sha256(
+            (OUT / "RESEARCH-PROTOCOL.md").read_bytes()
+        ).hexdigest(),
+        model=MODEL,
+        threshold=tau,
+        development_stays=len(folds[0]),
+        assessment_stays=len(folds[1]),
+        development_hours=len(dev),
+        assessment_hours=n,
+        band_k=k,
+        dev_v1_reviews=int(a["V1"].sum()),
+        bootstrap_replicates=1000,
+        seed=SEED,
+        timing_ms_median={
+            c: float(np.median([r[c] for r in assess]))
+            for c in ["base_ms", "panel_ms", "guard_ms"]
+        },
+        policy_mask_construction_batch_ms=decision_ms,
+        paired_v1_minus_matched_band=paired,
+        elapsed_seconds=perf_counter() - start,
+        policies=results,
+    )
     write("BASELINE-COMPARISON.json", primary)
-    write("POSITIVE-NEGATIVE-FAULT-RESULTS.json",transitions)
-    with (OUT/"BASELINE-COMPARISON.csv").open("w", newline="") as f:
+    write("POSITIVE-NEGATIVE-FAULT-RESULTS.json", transitions)
+    with (OUT / "BASELINE-COMPARISON.csv").open("w", newline="") as f:
         writer = csv.writer(f)
-        writer.writerow(["policy","reviews","coverage","capture","retained_error","precision_hours",
-                         "induced_flagged","induced_missed"])
+        writer.writerow(
+            [
+                "policy",
+                "reviews",
+                "coverage",
+                "capture",
+                "retained_error",
+                "precision_hours",
+                "induced_flagged",
+                "induced_missed",
+            ]
+        )
         for name, r in results.items():
-            writer.writerow([name,r["reviews"],*[r[k]["point"] for k in
-                ["coverage","capture","retained_error","verification_precision_hours"]],
-                r["induced_flagged"],r["induced_missed"]])
+            writer.writerow(
+                [
+                    name,
+                    r["reviews"],
+                    *[
+                        r[k]["point"]
+                        for k in [
+                            "coverage",
+                            "capture",
+                            "retained_error",
+                            "verification_precision_hours",
+                        ]
+                    ],
+                    r["induced_flagged"],
+                    r["induced_missed"],
+                ]
+            )
     return primary
 
 
