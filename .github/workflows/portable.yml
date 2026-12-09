@@ -28,7 +28,7 @@ jobs:
         run: setup.bat
       - name: Backend regression
         working-directory: backend
-        run: uv run --locked --no-install-project python -m pytest -q
+        run: uv run --no-sync python -m pytest -q
       - run: node --test frontend/relay.test.mjs
       - if: runner.os != 'Windows'
         run: |

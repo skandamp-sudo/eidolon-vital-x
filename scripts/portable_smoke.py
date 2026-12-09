@@ -17,7 +17,7 @@ def api(route, body=None):
 
 
 def main():
-    deadline = time.monotonic() + 90
+    deadline = time.monotonic() + 200
     while True:
         try:
             assert api("core/model")["model_id"] == model

@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -64,7 +65,12 @@ def port(name, default):
     return value
 
 
+def stop_on_signal(signum, frame):
+    raise KeyboardInterrupt
+
+
 def start():
+    signal.signal(signal.SIGTERM, stop_on_signal)
     api, web = port("VITALX_LOCAL_API_PORT", 8000), port("VITALX_LOCAL_WEB_PORT", 4173)
     if api == web:
         raise ValueError("Choose distinct API and web ports.")
@@ -86,10 +92,11 @@ def start():
             jobs.append(subprocess.Popen([executable("node"), "node_modules/vite/bin/vite.js",
                                          "preview", "--host", "127.0.0.1", "--port", str(web),
                                          "--strictPort", "--outDir", "dist-local"], env=env, cwd=FRONT))
-            deadline = time.monotonic() + 60
+            deadline = time.monotonic() + 180
+            print("Loading the verified model. The first startup may take a few minutes.", flush=True)
             while all(job.poll() is None for job in jobs):
                 try:
-                    with HTTP.open(url + "/api/core/model", timeout=2) as response:
+                    with HTTP.open(f"http://127.0.0.1:{api}/api/core/model", timeout=5) as response:
                         model = json.load(response)
                     if model.get("model_id") == MODEL and model.get("calibrated"):
                         break
@@ -100,6 +107,9 @@ def start():
                 time.sleep(0.25)
             if any(job.poll() is not None for job in jobs):
                 raise ValueError("A service exited during startup. Check the output above.")
+            with HTTP.open(url + "/api/health", timeout=5) as response:
+                if json.load(response).get("status") != "ok":
+                    raise ValueError("The frontend proxy failed its readiness check.")
             print(f"Ready: {url}/   API: http://127.0.0.1:{api}/docs   Stop with Ctrl+C.", flush=True)
             while all(job.poll() is None for job in jobs):
                 time.sleep(0.5)
